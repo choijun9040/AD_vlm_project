@@ -105,7 +105,7 @@ def _psave(tag, i, n, obj):
 
 
 @torch.no_grad()
-def profile_ops(tower, cache, fwd, fmax, target=2.0, tag=None):
+def profile_ops(tower, cache, fwd, fmax, target=2.0, tag=None, return_vals=False):
     """모든 연산 출력의 이미지별 max|x|. 실행 순서대로 지점 목록과 처음 넘는 지점을 돌려준다.
 
     크기는 넘치지 않는 형식(bf16)에서 재고 `fmax`(목표 형식의 상한 또는 가상 상한)로 판정한다.
@@ -161,8 +161,13 @@ def profile_ops(tower, cache, fwd, fmax, target=2.0, tag=None):
     if order and all(len(vals[k]) == n for k in order):
         hit = [any((not math.isfinite(vals[k][i])) or vals[k][i] > fmax for k in order if not upcast[k]) for i in range(n)]
         any_rate = sum(hit) / n
+    # 개정 43 ①(2026-11-16): 입력별 최댓값(모든 연산 중 최대 — global_max와 같은 집계) — 표본 수·시드 민감도를 다시 뽑아 계산한다
+    per_input = None
+    if order and all(len(vals[k]) == n for k in order):
+        per_input = [max(vals[k][i] for k in order) for i in range(n)]
     return {"n_points": len(rows), "first_exceed": first, "first_exceed_no_upcast": first_any,
-            "global_max": top, "any_exceed_rate": any_rate,
+            "global_max": top, "any_exceed_rate": any_rate, "per_input_max": per_input,
+            **({"vals": vals} if return_vals else {}),                      # 개정 43: 연산별 입력별 값(FLUX는 흐름 연산만으로 M을 정한다)
             "risky_points": risky, "fmax": fmax, "rows": rows}
 
 

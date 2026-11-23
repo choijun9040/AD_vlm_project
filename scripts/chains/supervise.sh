@@ -20,5 +20,6 @@ for c in qwen gemma trt idle sdxl sdxl_cococ sdxl_lpips rev35; do
   setsid nohup bash scripts/chains/$c.sh >> logs/chain_$c.log 2>&1 < /dev/null &
   line="$line $c:**재시작($((n+1)))**"
 done
+line="$line | $(bash scripts/chains/rev43_supervise.sh 2>&1 | tail -1)"   # 개정 43 사슬 감시(2026-11-16)
 gpu=$(nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits 2>/dev/null | head -1)
 echo "$(date '+%F %T') gpu=${gpu}MiB load=$(cut -d' ' -f1 /proc/loadavg)$line"

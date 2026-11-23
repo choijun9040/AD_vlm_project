@@ -148,7 +148,7 @@
 
 | # | 확인 출처 | 비고 |
 |---|---|---|
-| 1·2·7·12·16·17·24·25·33 | 2026-09-16 원문·게재처 조회 (`archive/thesis_ch5_ch6_draft.md` 서지 확인 기록) | 1은 arXiv 저자가 **S. Bai 외 27인**(2026-10-07 API 재확인: Shuai Bai, Keqin Chen, Xuejing Liu, Jialin Wang …). **2026-10-07 `Qwen Team` → `S. Bai, K. Chen, X. Liu, et al.`로 교체**(사용자 결정). **단 이 목록의 다른 다저자 문헌은 「3인 + et al.」이다**(31 `P. Wang, S. Bai, S. Tan, et al.` · 34 `S. Bai, Y. Cai, R. Chen, et al.` · 40·41은 팀명 + 3인 + et al.). 항목 1만 **1인 + et al.**이라 형식이 다르고, **34는 첫 저자가 같아 나란히 놓이면 눈에 띈다.** 심사 규정이 저자 수를 정하면 그때 전체를 통일한다 — 3인으로 맞출 경우 `S. Bai, K. Chen, X. Liu, et al.`이다 |
+| 1·2·7·12·16·17·24·25·33 | 2026-09-16 원문·게재처 조회 (`archive/thesis_ch5_ch6_draft.md` 서지 확인 기록) | 1은 arXiv 저자가 **S. Bai 외 27인**(2026-10-07 API 재확인: Shuai Bai, Keqin Chen, Xuejing Liu, Jialin Wang …). **2026-10-07 `Qwen Team` → `S. Bai, K. Chen, X. Liu, et al.`로 교체**(사용자 결정). **단 이 목록의 다른 다저자 문헌은 「3인 + et al.」이다**(31 `P. Wang, S. Bai, S. Tan, et al.` · 34 `S. Bai, Y. Cai, R. Chen, et al.` · 40·41은 팀명 + 3인 + et al.). 항목 1만 <strong>1인 + et al.</strong>이라 형식이 다르고, **34는 첫 저자가 같아 나란히 놓이면 눈에 띈다.** 심사 규정이 저자 수를 정하면 그때 전체를 통일한다 — 3인으로 맞출 경우 `S. Bai, K. Chen, X. Liu, et al.`이다 |
 | 3 | arxiv.org/abs/2601.21288 (+html) | 저자 15인. **두 교사–학생 쌍 중 하나가 Qwen2.5-VL-7B→3B** — 본문을 그렇게 고쳤다 |
 | 4 | arxiv.org/abs/2403.19838 | 게재처는 arXiv comments의 CVPR 2024 워크숍 |
 | 5 | arxiv.org/abs/2409.07267 | 게재처 표기 없음 → 프리프린트로 인용 |
@@ -191,7 +191,7 @@
 | 67 | github.com/drawthingsai/draw-things-community (main b002b883, Flux1.swift 마지막 수정 커밋 060f99d6, 2026-10-12) | 블로그(52)가 이 저장소의 Flux1.swift를 직접 가리킨다(블로그 시점 커밋 0054f779 497행). README 5행이 「앱 내부 구현의 재구현」이라 밝힌다. 정밀도 처리 대조 기록은 `docs/dt_code_check_20261106.md`. (처음에는 liuliu/swift-diffusion을 넣었으나 README에 Draw Things 언급이 없어 바꾸었다, 2026-11-06) |
 
 **저자 표기 규칙 — 6인 이내 기재로 변경 (2026-10-27, 사용자 승인 「권고대로 적용」).** 충북대 대학원 「석·박사학위논문 작성 방법」
-다.(1)-3) 「저자는 6명 이내로 기재하며 그 이상의 저자는 …et al.로 표시」에 따라 **6인 이하는 전부, 7인 이상은 처음 6인 + et al.**로
+다.(1)-3) 「저자는 6명 이내로 기재하며 그 이상의 저자는 …et al.로 표시」에 따라 <strong>6인 이하는 전부, 7인 이상은 처음 6인 + et al.</strong>로
 바꾸었다(아래 2026-10-07 규칙을 대체). et al.을 쓰던 34개 문헌의 저자 목록을 arXiv API(export.arxiv.org)로 다시 받았고, 34개 모두
 제목이 원고와 일치하였다(24·25·33은 원고에 arXiv 번호가 없어 2312.14150·2305.14836·2306.00978로 조회). 6인 이하로 전부 적은 것이
 13개(2·5·7·8·9·11·12·14·15·25·36 등), 6인 + et al.이 21개다. 팀명은 기존 규칙대로 한 자리로 센다(40의 「:」 항목은 저자가 아니다).

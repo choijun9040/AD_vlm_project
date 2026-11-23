@@ -1,7 +1,7 @@
 # 학위 논문 초록 초안 (2026-11-06 전면 수정)
 
 > **이 문서의 위치.** 국문·영문 초록. 합본에는 영문 초록만 싣는다(2026-10-30 사용자 결정). 구조는 지도교수 피드백(2026-10-19)의
-> 「연구 내용·필요성 → 기존 연구의 문제점 → 제안 → 기존 대비 실험 결과 → 결론」 다섯 단락을 유지한다. 주장은 「원래 출력을 지킨다」이며
+> 「연구 내용·필요성 → 기존 연구의 문제점 → 제안 → 기존 대비 실험 결과 → 결론」 다섯 단락을 유지한다. 주장은 「원본 출력과의 수치적 차이를 작게 유지한다」이며
 > 정확도·화질 향상을 주장하지 않는다(`docs/manuscript_rules.md`). **학교 규정에서 확인할 것**: 분량 상한·단락 수·주요어 개수·영문 초록 형식.
 > 이전 초록(학생 모델 중심)은 git 이력에 있다.
 
@@ -22,12 +22,12 @@ fp32 경로가 필요하거나, 모델의 출력을 변경하거나, 모델마�
 본 논문은 평가와 겹치지 않는 입력 100개(진단 집합)를 bf16으로 측정해 오버플로 지점과 최댓값을 찾는 진단과, 그 최댓값으로 정한 배수 c만큼
 잔차 흐름을 축소하면서 fp32 함수를 유지하는 학습 없는 **잔차 재조정**을 제안한다. 교정할 층은 연산 그래프에서 자동으로 탐색한다.
 
-잔차 재조정은 모든 대상에서 fp16 출력 상실을 없앴고, 기존 처방보다 원본 fp32 출력에 가까웠다. SDXL VAE에서 원본 출력 대비 PSNR 중앙값은
+잔차 재조정을 적용하면 모든 대상의 평가 입력에서 fp16 출력 상실이 관측되지 않았고, 기존 처방보다 원본 fp32 출력에 가까웠다. SDXL VAE에서 원본 출력 대비 PSNR 중앙값은
 67.2 dB로 SDXL-VAE-FP16-Fix의 46.1 dB보다 높았고, FLUX.1-schnell에서 최종 잠재 상대 오차 중앙값은 0.0602로 Draw Things 공개 설정의 0.306보다
 작았다. VLM에서는 bf16 대비 약 1/3의 오차를 보였고, 교정한 Qwen 비전 인코더는 A100과 Jetson Orin Nano의 TensorRT fp16 엔진에서 모든
-이미지의 출력을 유지하였다.
+이미지의 출력 상실이 관측되지 않았다.
 
-이 결과는 오버플로가 잔차 흐름에 있을 때 학습 없이 원본 출력을 지키면서 fp16 상실을 없앨 수 있음을 보여 준다.
+이 결과는 오버플로가 잔차 흐름에 있을 때 학습 없이 원본 출력과의 수치적 차이를 작게 유지하면서 평가한 입력에서 fp16 상실이 관측되지 않는 교정이 가능함을 보여 준다.
 
 **주요어**: fp16 오버플로, 오버플로 진단, 잔차 재조정, 저정밀 배포, 비전-언어 모델, 확산 모델
 
@@ -57,13 +57,13 @@ This thesis proposes a bf16 diagnostic that locates overflowing operations and t
 evaluation data, and **residual rescaling**, a training-free edit that shrinks the residual stream by a factor c set from that maximum
 while leaving the fp32 function unchanged. The layers to edit are found automatically from the operation graph.
 
-Residual rescaling removed fp16 output loss on every target and stayed closer to the original fp32 output than existing remedies: a
+With residual rescaling, no fp16 output loss was observed on the evaluation inputs of any target, and the output was closer to the original fp32 output than with existing remedies: a
 median PSNR of 67.2 dB versus 46.1 dB for SDXL-VAE-FP16-Fix, and a median final-latent error of 0.0602 versus 0.306 for Draw Things on
-FLUX.1-schnell. On the VLMs, its error was about one third of that of bf16, and the corrected Qwen vision encoder kept its output on all
-images with TensorRT fp16 engines on an A100 and a Jetson Orin Nano.
+FLUX.1-schnell. On the VLMs, its error was about one third of that of bf16, and the corrected Qwen vision encoder showed no output loss on any
+image with TensorRT fp16 engines on an A100 and a Jetson Orin Nano.
 
-When the overflow lies in the residual stream, fp16 output loss can thus be removed without training while preserving the original
-output.
+When the overflow lies in the residual stream, a training-free correction can thus keep the numerical difference from the original
+output small while no fp16 output loss is observed on the evaluated inputs.
 
 **Keywords**: fp16 overflow, overflow diagnosis, residual rescaling, low-precision deployment, vision-language model, diffusion model
 

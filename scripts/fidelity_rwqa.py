@@ -52,6 +52,7 @@ def main():
     ap.add_argument("--calib_q", default=None)
     ap.add_argument("--out", required=True)
     ap.add_argument("--no_tf32", action="store_true", help="개정 40: 행렬곱·합성곱 TF32 끔(기준 fp32를 순수 fp32로 — Qwen 패치 임베딩은 Conv3d)")
+    ap.add_argument("--c_list", default="", help="개정 43 ②: 여유 민감도 — 이 c들로도 fp16 교정본을 실행해 fp16_resid_c<c>로 저장(예: 0.5,0.25,0.125)")
     ap.add_argument("--per_image", action="store_true", help="개정 37 ④: 형식별 이미지 단위 값을 결과에 저장")
     ap.add_argument("--forms", default="bf16,fp16,fp16_resid",
                     help="잴 형식(쉼표). 개정 35: fp32_resid = (R)을 fp32로 — 원래 fp32와의 등가성(799장 전체)")
@@ -121,17 +122,22 @@ def main():
     c = res["calib"]["c"]
     print(f"[측정용] 최대 {res['calib']['max_worst']:,.0f} @ {res['calib']['point']} · c = {c}", flush=True)
     # 평가용 — 같은 입력을 형식마다
+    outs = {}
+    cvals = {}                                          # 개정 43 ②: 형식 이름 → c (진단 집합의 c 대신)
+    for cs in filter(None, a.c_list.split(",")):
+        nm = f"fp16_resid_c{float(cs):g}"; cvals[nm] = float(cs)
+        if nm not in forms:
+            forms.append(nm)
     todo = [f for f in forms if f not in res]
     x32 = prep(ev, "float32") if todo else []
-    outs = {}
     for name, dt, do_fix in (("fp32", "float32", False), ("bf16", "bfloat16", False), ("fp16", "float16", False), ("fp16_resid", "float16", True),
-                             ("fp32_resid", "float32", True)):
+                             ("fp32_resid", "float32", True)) + tuple((nm, "float16", True) for nm in cvals):
         if name != "fp32" and name not in todo:
             continue
         if name == "fp32" and not todo:
             continue
         if do_fix:
-            m = fix(mk("float32"), c).to(getattr(torch, dt))
+            m = fix(mk("float32"), cvals.get(name, c)).to(getattr(torch, dt))
         else:
             m = mk(dt)
         with torch.no_grad():

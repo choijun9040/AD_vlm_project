@@ -423,6 +423,21 @@ def main():
     # 2026-10-28: 굵게 끝에 붙은 인용 번호는 굵게 밖으로 — `**NuScenes-QA[3]**는`은 닫는 `**` 앞이 `]`라
     # 마크다운에서 굵게가 닫히지 않고 별표가 글자로 남는다. `**NuScenes-QA**[3]는`이면 정상이다
     main_text = re.sub(r"\*\*([^*\n]+?)((?:\[\d+(?:[,–-]\s*\d+)*\])+)\*\*", r"**\1**\2", main_text)
+    # 2026-11-16 (지도교수 피드백 3): 인용 번호 바로 뒤의 괄호는 마크다운 링크 `[13](GPU)`가 되어 대괄호가 사라지고
+    # 「Orin Nano13」으로 보인다. 괄호 설명을 번호 앞으로 옮긴다 — `Orin Nano(GPU)[13]`
+    main_text = re.sub(r"((?:\[\d+(?:[,–-]\s*\d+)*\])+)(\((?:[^()]|\([^()]*\))*\))", r"\2\1", main_text)
+    if re.search(r"\[\d+(?:[,–-]\s*\d+)*\]\(", main_text):
+        raise SystemExit("인용 번호 뒤에 괄호가 붙어 마크다운 링크가 된다 — 괄호를 번호 앞으로 옮긴다")
+    # 2026-11-23: 닫는 `**` 앞이 문장부호이고 뒤에 조사가 붙으면(「…RR)**이다」) CommonMark에서 굵게가 닫히지 않아 `**`가 글자로 보인다.
+    # 미리보기(VS Code)와 같은 markdown-it으로 렌더링해 남은 `**`를 찾는다 — markdown-it이 없으면(CI) 건너뛴다
+    try:
+        from markdown_it import MarkdownIt
+        _h = re.sub(r"<code>.*?</code>", "", MarkdownIt("commonmark").enable("table").render(main_text), flags=re.S)
+        _left = [re.sub(r"<[^>]+>", "", _h[max(0, m.start() - 40):m.start() + 20]).replace("\n", " ") for m in re.finditer(r"\*\*", _h)]
+        if _left:
+            raise SystemExit("굵게가 닫히지 않아 `**`가 글자로 남는다 — 굵게를 용어에만 씌우고 괄호·조사는 밖으로: " + " | ".join(_left[:5]))
+    except ImportError:
+        pass
 
     refs = parse_references()
     uncited = sorted(set(refs) - set(order))

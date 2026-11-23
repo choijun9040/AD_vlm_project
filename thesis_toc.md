@@ -1,10 +1,10 @@
-<!-- 자동 생성: scripts/build_thesis.py (2026-11-12). 직접 고치지 말 것 — 장별 초안을 고치고 다시 생성한다. -->
+<!-- 자동 생성: scripts/build_thesis.py (2026-11-23). 직접 고치지 말 것 — 장별 초안을 고치고 다시 생성한다. -->
 
 # 비전-언어 모델과 확산 모델의 저정밀 배포를 위한 오버플로 진단 및 잔차 재조정
 
 *Overflow Diagnosis and Residual Rescaling for Low-Precision Deployment of Vision-Language and Diffusion Models*
 
-석사학위논문 목차 · 합본 생성 2026-11-12 · 학교 양식 적용 전
+석사학위논문 목차 · 합본 생성 2026-11-23 · 학교 양식 적용 전
 
 ---
 
@@ -83,13 +83,13 @@ This thesis proposes a bf16 diagnostic that locates overflowing operations and t
 evaluation data, and **residual rescaling**, a training-free edit that shrinks the residual stream by a factor c set from that maximum
 while leaving the fp32 function unchanged. The layers to edit are found automatically from the operation graph.
 
-Residual rescaling removed fp16 output loss on every target and stayed closer to the original fp32 output than existing remedies: a
+With residual rescaling, no fp16 output loss was observed on the evaluation inputs of any target, and the output was closer to the original fp32 output than with existing remedies: a
 median PSNR of 67.2 dB versus 46.1 dB for SDXL-VAE-FP16-Fix, and a median final-latent error of 0.0602 versus 0.306 for Draw Things on
-FLUX.1-schnell. On the VLMs, its error was about one third of that of bf16, and the corrected Qwen vision encoder kept its output on all
-images with TensorRT fp16 engines on an A100 and a Jetson Orin Nano.
+FLUX.1-schnell. On the VLMs, its error was about one third of that of bf16, and the corrected Qwen vision encoder showed no output loss on any
+image with TensorRT fp16 engines on an A100 and a Jetson Orin Nano.
 
-When the overflow lies in the residual stream, fp16 output loss can thus be removed without training while preserving the original
-output.
+When the overflow lies in the residual stream, a training-free correction can thus keep the numerical difference from the original
+output small while no fp16 output loss is observed on the evaluated inputs.
 
 **Keywords**: fp16 overflow, overflow diagnosis, residual rescaling, low-precision deployment, vision-language model, diffusion model
 
