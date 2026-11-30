@@ -1,0 +1,28 @@
+% 원고 <표 5> — scripts/tables_to_latex.py가 thesis_full_draft.md에서 생성. 컴파일: xelatex table_05.tex
+\documentclass[border=8pt,varwidth=18cm]{standalone}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Noto Serif CJK KR}
+\setCJKmainfont{Noto Serif CJK KR}
+\setmonofont{DejaVu Sans Mono}
+\xeCJKsetup{CJKspace=true, CJKecglue={}}
+\xeCJKDeclareCharClass{Default}{"00B7}
+\xeCJKDeclareCharClass{Default}{"AC00 -> "D7A3, "3131 -> "318E}
+\usepackage{booktabs,tabulary,array}
+\renewcommand{\arraystretch}{1.15}
+\hyphenpenalty=10000
+\setlength{\tymin}{2.4cm}
+\begin{document}
+\small
+\noindent\textbf{<표 5>} SDXL VAE 디코더 실행 결과 (생성 잠재 100개, 원본 fp32 출력 대비)\par\smallskip
+\begin{tabular}{lccc}
+\toprule
+\textbf{디코더} & \textbf{상실} & \textbf{상대 오차 중앙 (최대)} & \textbf{PSNR 중앙 (최소)} \\
+\midrule
+원본 VAE bf16 & 0/100 & 0.0195 (0.0478) & 49.6 dB (41.7) \\
+원본 VAE fp16 & 100/100 & — & — \\
+SDXL-VAE-FP16-Fix[10] fp16 & 0/100 & 0.0292 (0.0773) & 46.1 dB (39.5) \\
+fp16 + RR (c = 1/64) & 0/100 & 0.00262 (0.00585) & 67.2 dB (59.1) \\
+\bottomrule
+\end{tabular}
+\end{document}

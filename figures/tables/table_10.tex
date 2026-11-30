@@ -1,0 +1,28 @@
+% 원고 <표 10> — scripts/tables_to_latex.py가 thesis_full_draft.md에서 생성. 컴파일: xelatex table_10.tex
+\documentclass[border=8pt,varwidth=18cm]{standalone}
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Noto Serif CJK KR}
+\setCJKmainfont{Noto Serif CJK KR}
+\setmonofont{DejaVu Sans Mono}
+\xeCJKsetup{CJKspace=true, CJKecglue={}}
+\xeCJKDeclareCharClass{Default}{"00B7}
+\xeCJKDeclareCharClass{Default}{"AC00 -> "D7A3, "3131 -> "318E}
+\usepackage{booktabs,tabulary,array}
+\renewcommand{\arraystretch}{1.15}
+\hyphenpenalty=10000
+\setlength{\tymin}{2.4cm}
+\begin{document}
+\small
+\noindent\textbf{<표 10>} Gemma 4 비전 인코더 출력 차이 (경로 (ii), 799장, 원본 fp32 출력 대비)\par\smallskip
+\begin{tabulary}{17cm}{lCCCcCC}
+\toprule
+\textbf{모델 · 비전 토큰} & \textbf{무교정 fp16 상실} & \textbf{bf16 상대 오차 중앙 (최대)} & \textbf{bf16 코사인 최소} & \textbf{RR 상실} & \textbf{RR 상대 오차 중앙 (최대)} & \textbf{RR 코사인 최소} \\
+\midrule
+26B-A4B · 280 & 799/799 & 0.119 (0.248) & 0.9693 & 0/799 & 0.0381 (0.0929) & 0.9957 \\
+26B-A4B · 1,120 & 799/799 & 0.130 (0.194) & 0.9811 & 0/799 & 0.0432 (0.0778) & 0.9970 \\
+31B · 280 & 799/799 & 0.119 (0.219) & 0.9760 & 0/799 & 0.0380 (0.0904) & 0.9959 \\
+31B · 1,120 & 799/799 & 0.131 (0.193) & 0.9813 & 0/799 & 0.0433 (0.0764) & 0.9971 \\
+\bottomrule
+\end{tabulary}
+\end{document}
