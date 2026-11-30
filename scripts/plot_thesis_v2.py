@@ -135,7 +135,7 @@ KFONT = "Noto Sans CJK JP"                                   # 한국어 라벨 
 
 
 def teaser():
-    """그림 1-1: (a) 세 형식의 비트 구성과 상한, (b) SDXL VAE 디코더 복호 예 — 원본 fp32 / fp16 무교정 / fp16 + RR."""
+    """그림 1-1: (a) 세 형식의 비트 구성과 상한, (b) DriveLM 전방 카메라 이미지에 대한 Qwen2.5-VL-3B 생성 답 — 원본 fp32 / fp16 무교정 / fp16 + RR."""
     from PIL import Image
     fig = plt.figure(figsize=(7.2, 2.5))
     ax = fig.add_axes([0.0, 0.0, 0.52, 1.0]); ax.set_xlim(0, 100); ax.set_ylim(5, 40); ax.axis("off")
@@ -152,14 +152,29 @@ def teaser():
             x += w * unit
         ax.text(x + 1.5, y + 2.2, mx, fontsize=7.4, va="center", color=COL["fp16"] if n == "fp16" else "#333")
     ax.text(0, 38.5, "(a) Floating-point formats and their limits", fontsize=8.5)
-    G = Image.open(OUT / "fig_sdxl_gen_view.png").convert("RGB"); col = 3; s = 256
-    tiles = [(G.crop((s * col, s * r, s * col + s, s * r + s)), lab) for r, lab in ((0, "original fp32"), (1, "fp16 (uncorrected)"), (3, "fp16 + RR"))]
-    for j, (im, lab) in enumerate(tiles):
-        a = fig.add_axes([0.54 + j * 0.153, 0.14, 0.145, 0.72]); a.imshow(im); a.set_xticks([]); a.set_yticks([])
-        for sp in a.spines.values():
-            sp.set_visible(True); sp.set_color(COL["fp16"] if j == 1 else (COL["R"] if j == 2 else "#999")); sp.set_linewidth(1.2)
-        a.set_title(lab, fontsize=7.4, color=COL["fp16"] if j == 1 else (COL["R"] if j == 2 else "#333"))
-    fig.text(0.54, 0.95, "(b) SDXL VAE decoder, same latent", fontsize=8.5)
+    # (b) 2026-11-30 피드백 「그림이 자율주행과 관련이 없다」: SDXL 복호 예 → DriveLM 전방 카메라에서의 Qwen 생성 답(그림 5-5와 같은 결과 파일·선정 규칙의 첫 문항)
+    import sys, textwrap
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from dataloader import build_token_to_images
+    first = {}
+    for q in json.load(open(ROOT / "data/nuscenes_qa/NuScenes_val_questions.json"))["questions"]:
+        first.setdefault(q["sample_token"], q["question"])
+    rows = [{"image": str(c["CAM_FRONT"]), "q": first.get(t)} for t, c in
+            build_token_to_images(str(ROOT / "data/QA_dataset_nus/v1_1_val_nus_q_only.json")).items() if "CAM_FRONT" in c]
+    g = J("env4/dlm_gen_qwen.json"); P = g["predictions"]
+    i0 = [i for i, b in enumerate(g["fp16"]["per_q_bad"]) if b][0]         # 무교정 fp16이 상실한 첫 문항(평가 순서)
+    a = fig.add_axes([0.545, 0.40, 0.20, 0.44]); im = Image.open(rows[i0]["image"]).convert("RGB"); im.thumbnail((640, 360))
+    a.imshow(im); a.axis("off")
+    fig.text(0.545, 0.40, "nuScenes front camera\n(DriveLM val)", fontsize=6.6, color="#555", va="top")
+    t = fig.add_axes([0.765, 0.04, 0.235, 0.84]); t.axis("off"); t.set_xlim(0, 1); t.set_ylim(0, 1)
+    t.text(0, 1.0, textwrap.fill("Q: " + rows[i0]["q"], 34), fontsize=6.8, fontweight="bold", va="top")
+    for j, (key, lab, c) in enumerate((("fp32", "original fp32", "#2f2f2f"), ("fp16", "fp16 (uncorrected)", COL["fp16"]),
+                                       ("fp16_resid", "fp16 + RR", COL["R"]))):
+        yy = 0.80 - j * 0.27
+        t.text(0, yy, lab, fontsize=6.8, color=c, fontweight="bold", va="top")
+        ans = "!" * 26 + "…" if key == "fp16" else textwrap.shorten(P[key][i0].replace("\n", " "), 92, placeholder="…")
+        t.text(0, yy - 0.075, textwrap.fill(ans, 34), fontsize=6.6, color=c if key == "fp16" else "#222", va="top", linespacing=1.2)
+    fig.text(0.545, 0.95, "(b) Qwen2.5-VL-3B, fp16 vision encoder", fontsize=8.5)
     save(fig, "fig_teaser")
 
 
