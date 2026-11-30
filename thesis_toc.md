@@ -1,10 +1,10 @@
-<!-- 자동 생성: scripts/build_thesis.py (2026-11-23). 직접 고치지 말 것 — 장별 초안을 고치고 다시 생성한다. -->
+<!-- 자동 생성: scripts/build_thesis.py (2026-11-30). 직접 고치지 말 것 — 장별 초안을 고치고 다시 생성한다. -->
 
 # 비전-언어 모델과 확산 모델의 저정밀 배포를 위한 오버플로 진단 및 잔차 재조정
 
 *Overflow Diagnosis and Residual Rescaling for Low-Precision Deployment of Vision-Language and Diffusion Models*
 
-석사학위논문 목차 · 합본 생성 2026-11-23 · 학교 양식 적용 전
+석사학위논문 목차 · 합본 생성 2026-11-30 · 학교 양식 적용 전
 
 ---
 
@@ -48,7 +48,8 @@ Abstract
     2. FLUX.1-schnell: Draw Things 대비  
     3. 공식 모델 진단과 교정  
     4. 배포 런타임과 엣지 보드  
-    5. 자동 구성 도구 결과
+    5. 자동 구성 도구 결과  
+    6. 진단 표본 수와 안전 여유
 
 
 Ⅵ. 결론  
@@ -102,7 +103,7 @@ output small while no fp16 output loss is observed on the evaluated inputs.
 표 1. fp16 오버플로 처방 비교  
 표 2. 대상 모델에서 잔차 재조정이 변경하는 층  
 표 3. 대상 모델과 형식을 변경한 범위  
-표 4. 평가 데이터와 진단 집합  
+표 4. 평가 데이터, 진단 집합, 후보 집합  
 표 5. SDXL VAE 디코더 실행 결과 (생성 잠재 100개, 원본 fp32 출력 대비)  
 표 6. COCO val2017 재구성 결과 (5,000장, 원문 조건, LPIPS는 원문 재현 설정)  
 표 7. FLUX.1-schnell 변환기 구성별 결과 (PartiPrompts 100개, 4스텝, 원본 fp32 출력 대비)  
@@ -112,6 +113,8 @@ output small while no fp16 output loss is observed on the evaluated inputs.
 표 11. A100 TensorRT 엔진 상실과 지연 (공식 Qwen 비전 인코더, 799장, 896×1596)  
 표 12. Jetson Orin Nano 상실과 지연 (공식 Qwen 비전 인코더, 799장, 896×1596, 15W)  
 표 13. 자동 구성 도구 결과 (다섯 대상, 진단 집합 100개로 구성, 코사인과 상실은 평가 입력)  
+표 14. N개로 결정한 c가 본 논문의 c와 일치한 횟수 (시드 1,000개 중, 후보 집합 1,000개에서 재표집)  
+표 15. 목표 여유별 c와 평가 입력 결과 (원본 fp32 출력 대비)  
 부록 표 1. 측정 환경
 
 ---

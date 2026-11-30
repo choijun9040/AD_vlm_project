@@ -469,3 +469,56 @@
       render:
       - '{v:,.0f} /'
     tol: 0.5
+- id: rev43_sensitivity
+  where: 5.6절 — 개정 43 진단 표본 수(후보 집합 1,000개 재표집)와 안전 여유(목표 1·2·4배)
+  values:
+  - claim: COCO 인코더 N=10 본 논문 c 횟수
+    from: eval_results/cmp/env7/sens_coco.json::encoder.analysis.by_n.10.0.03125
+    expect: 259
+    docs: {files: [thesis_ch5_draft.md], render: ['| {v:.0f} |']}
+  - claim: COCO 인코더 N=100 본 논문 c 횟수
+    from: eval_results/cmp/env7/sens_coco.json::encoder.analysis.by_n.100.0.03125
+    expect: 963
+    docs: {files: [thesis_ch5_draft.md], render: ['| {v:.0f} |']}
+  - claim: COCO 인코더 N=100 한 단계 큰 c 횟수
+    from: eval_results/cmp/env7/sens_coco.json::encoder.analysis.by_n.100.0.0625
+    expect: 37
+    docs: {files: [thesis_ch5_draft.md], render: ['{v:.0f}회']}
+  - claim: COCO 디코더 N=10 본 논문 c 횟수
+    from: eval_results/cmp/env7/sens_coco.json::decoder.analysis.by_n.10.0.03125
+    expect: 980
+    docs: {files: [thesis_ch5_draft.md], render: ['| {v:.0f} |']}
+  - claim: SDXL 생성 잠재 N=10 본 논문 c 횟수
+    from: eval_results/cmp/env7/sens_sdxl.json::analysis.by_n.10.0.015625
+    expect: 984
+    docs: {files: [thesis_ch5_draft.md], render: ['| {v:.0f} |']}
+  - claim: Qwen N=10 본 논문 c 횟수
+    from: eval_results/cmp/env7/sens_qwen1000.json::analysis.by_n.10.0.25
+    expect: 999
+    docs: {files: [thesis_ch5_draft.md], render: ['| {v:.0f} |']}
+  - claim: Qwen 여유 1배 상대 오차 중앙
+    from: eval_results/cmp/env7/margin_qwen.json::fp16_resid_c0.5.rel_err.median
+    expect: 0.0559
+    docs: {files: [thesis_ch5_draft.md], render: ['{v:.4f}']}
+  - claim: Qwen 여유 4배 상대 오차 중앙
+    from: eval_results/cmp/env7/margin_qwen.json::fp16_resid_c0.125.rel_err.median
+    expect: 0.0554
+    docs: {files: [thesis_ch5_draft.md], render: ['{v:.4f}']}
+  - claim: FLUX 여유 1배 상대 오차 중앙
+    from: eval_results/cmp/env7/margin_flux.json::runs.0.25.rel_err.median
+    expect: 0.0591
+    docs: {files: [thesis_ch5_draft.md], render: ['{v:.4f}']}
+  - claim: FLUX 여유 4배 상대 오차 중앙
+    from: eval_results/cmp/env7/margin_flux.json::runs.0.0625.rel_err.median
+    expect: 0.0628
+    docs: {files: [thesis_ch5_draft.md], render: ['{v:.4f}']}
+  - claim: COCO 여유 1배 PSNR 평균
+    from: eval_results/cmp/env7/margin_coco_c0.0625.json::resid_full_fp16.psnr_vs_orig32.mean
+    expect: 45.11
+    docs: {files: [thesis_ch5_draft.md], render: ['{v:.2f}']}
+    tol: 0.005
+  - claim: COCO 여유 4배 PSNR 평균
+    from: eval_results/cmp/env7/margin_coco_c0.015625.json::resid_full_fp16.psnr_vs_orig32.mean
+    expect: 45.11
+    docs: {files: [thesis_ch5_draft.md], render: ['{v:.2f}']}
+    tol: 0.005

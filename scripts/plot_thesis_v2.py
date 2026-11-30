@@ -151,7 +151,7 @@ def teaser():
                 ax.text(x + w * unit / 2, y + 2.2, lab, ha="center", va="center", fontsize=6.8, color="white" if col != "#d9d9d9" else "#333")
             x += w * unit
         ax.text(x + 1.5, y + 2.2, mx, fontsize=7.4, va="center", color=COL["fp16"] if n == "fp16" else "#333")
-    ax.text(0, 38.5, "(a) 16-bit formats and their limits", fontsize=8.5)
+    ax.text(0, 38.5, "(a) Floating-point formats and their limits", fontsize=8.5)
     G = Image.open(OUT / "fig_sdxl_gen_view.png").convert("RGB"); col = 3; s = 256
     tiles = [(G.crop((s * col, s * r, s * col + s, s * r + s)), lab) for r, lab in ((0, "original fp32"), (1, "fp16 (uncorrected)"), (3, "fp16 + RR"))]
     for j, (im, lab) in enumerate(tiles):
