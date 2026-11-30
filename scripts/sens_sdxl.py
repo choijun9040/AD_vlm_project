@@ -40,13 +40,13 @@ def pool(a):
     else:                                                        # cmp_sdxl_calib.py와 같은 생성 설정
         from diffusers import StableDiffusionXLPipeline
         with open(a.tsv, newline="") as f:
-            prompts = [r["Prompt"] for r in csv.DictReader(f, delimiter="\t")][EXTRA_START:EXTRA_START + EXTRA_N]
+            prompts = [r["Prompt"] for r in csv.DictReader(f, delimiter="\t")][a.extra_start:a.extra_start + a.extra_n]
         pipe = StableDiffusionXLPipeline.from_pretrained("stabilityai/stable-diffusion-xl-base-1.0", torch_dtype=torch.float16,
                                                          variant="fp16", use_safetensors=True, vae=v).to("cuda")
         more = []
         for i, p in enumerate(prompts):
             out = pipe(prompt=p, num_inference_steps=30, guidance_scale=5.0, height=1024, width=1024,
-                       generator=torch.Generator("cuda").manual_seed(EXTRA_START + i), output_type="latent")
+                       generator=torch.Generator("cuda").manual_seed(a.extra_start + i), output_type="latent")
             more.append((out.images.float() / v.config.scaling_factor).cpu())
             if (i + 1) % 50 == 0:
                 print(f"  생성 {i + 1}/{len(prompts)}", flush=True)
@@ -57,9 +57,13 @@ def pool(a):
     with torch.no_grad():
         cache = [mb.post_quant_conv(z.cuda().to(torch.bfloat16)) for z in lat]
     ops = HX.profile_ops(mb.decoder, cache, lambda m, x: m(x), FP16_MAX, TARGET, tag=Path(a.out).stem)
-    d = {"target": "sdxl_vae_decoder", "inputs": f"PartiPrompts 101~200번(원고 진단) + {EXTRA_START + 1}~{EXTRA_START + EXTRA_N}번",
+    d = {"target": "sdxl_vae_decoder", "inputs": a.label or f"PartiPrompts 101~200번(원고 진단) + {a.extra_start + 1}~{a.extra_start + a.extra_n}번",
          "global_point": ops["global_max"]["point"], "per_input_max": ops["per_input_max"]}
-    d["analysis"] = analyze(d)
+    if a.rev44:                                                  # 개정 44: 진단 100 + 후보 extra_n(진단 제외)
+        from rev44_reanalyze import analyze as analyze44
+        d["analysis_rev44"] = analyze44(d["per_input_max"][:100] + d["per_input_max"][100:100 + a.extra_n]) if a.extra_n == 500 else None
+    else:
+        d["analysis"] = analyze(d)
     Path(a.out).write_text(json.dumps(d, ensure_ascii=False, indent=1))
     print(json.dumps(d["analysis"], ensure_ascii=False, indent=1)); RS.done(); print(f"저장: {a.out}")
 
@@ -100,6 +104,10 @@ def main():
     ap = argparse.ArgumentParser(allow_abbrev=False)
     ap.add_argument("mode", choices=["pool", "margin"])
     ap.add_argument("--tsv", default="data/PartiPrompts.tsv")
+    ap.add_argument("--extra_start", type=int, default=EXTRA_START, help="후보 프롬프트 시작 행(0부터) = 생성 시드 시작. 개정 44: 0")
+    ap.add_argument("--extra_n", type=int, default=EXTRA_N, help="후보 프롬프트 수. 개정 44: 500(진단 제외)")
+    ap.add_argument("--rev44", action="store_true", help="개정 44 분석: 후보 집합 = 진단 뒤 extra_n개(진단 제외), 재표집은 후보 집합에서")
+    ap.add_argument("--label", default=None, help="결과 파일의 입력 출처 표기")
     ap.add_argument("--calib_lat", default="eval_results/cmp/sdxl_calib.latents.pt")
     ap.add_argument("--latents", default="eval_results/cmp/sdxl_gen_cmp.latents.pt")
     ap.add_argument("--c_list", default="0.03125,0.015625,0.0078125")

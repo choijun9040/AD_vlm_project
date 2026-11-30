@@ -27,6 +27,7 @@ def main():
     ap.add_argument("--tsv", required=True)
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--label", default="PartiPrompts 앞 100개", help="결과 파일의 프롬프트 출처(개정 44: rev44 평가 149개)")
     ap.add_argument("--no_tf32", action="store_true", help="개정 39: 행렬곱·합성곱 TF32 끔(기준을 순수 fp32로)")
     ap.add_argument("--c", type=float, default=None, help="개정 38: 잔차 재조정 c(기본 = 1/64 고정값). 새 환경의 측정용 c를 넣는다")
     a = ap.parse_args()
@@ -55,7 +56,7 @@ def main():
     global C_FIXED
     if a.c is not None:
         C_FIXED = a.c
-    res = {"n": len(lat), "c": C_FIXED, "prompts": "PartiPrompts 앞 100개", "gen": {"steps": 30, "cfg": 5.0, "size": 1024}}
+    res = {"n": len(lat), "c": C_FIXED, "prompts": a.label, "gen": {"steps": 30, "cfg": 5.0, "size": 1024}}
     with torch.no_grad():
         ref = [vae32.decode(z.cuda()).sample.float().cpu() for z in lat]
 

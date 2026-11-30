@@ -61,13 +61,17 @@ def pool(a):
     latents_of = make_latents_of(pipe)
     embs = [torch.load(p) for p in a.emb.split(",")]
     items = [(E, i) for E in embs for i in range(len(E["prompts"]))]
-    assert int(embs[0].get("start", -1)) == 100 and len(embs[0]["prompts"]) == 100       # 앞 100개 = 원고 진단 집합
+    assert len(embs[0]["prompts"]) == 100 and (a.rev44 or int(embs[0].get("start", -1)) == 100)   # 앞 100개 = 진단 집합
     ops = HX.profile_ops(tr, items, lambda m, it: latents_of(it), FP16_MAX, TARGET, tag=Path(a.out).stem, return_vals=True)
     stream = [k for k, v in ops["vals"].items() if not is_inner(k) and max(v) > 0]
     per = [max(ops["vals"][k][j] for k in stream) for j in range(len(items))]
     d = {"target": "flux_schnell", "inputs": [E.get("source") for E in embs], "n_stream_ops": len(stream),
          "global_point": ops["global_max"]["point"], "per_input_max": per}
-    d["analysis"] = analyze(d)
+    if a.rev44:                                                  # 개정 44: 진단 100 + 후보 500(진단 제외), 재표집은 후보에서
+        from rev44_reanalyze import analyze as analyze44
+        d["analysis_rev44"] = analyze44(per)
+    else:
+        d["analysis"] = analyze(d)
     Path(a.out).write_text(json.dumps(d, ensure_ascii=False, indent=1))
     print(json.dumps(d["analysis"], ensure_ascii=False, indent=1)); RS.done(); print(f"저장: {a.out}")
 
@@ -121,6 +125,7 @@ def main():
     ap.add_argument("--emb", required=True)
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--c_list", default="0.25,0.125,0.0625")
+    ap.add_argument("--rev44", action="store_true", help="개정 44: 진단 임베딩의 시작 번호 가정을 풀고, 후보 집합 = 진단 뒤 500개(진단 제외)로 분석")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     (pool if a.mode == "pool" else margin)(a)

@@ -19,6 +19,7 @@ def main():
     ap.add_argument("--start", type=int, default=0, help="프롬프트 시작 번호(0부터). 개정 20 측정용은 100")
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--label", default="google-research/parti PartiPrompts.tsv", help="결과 파일의 프롬프트 출처(개정 44: rev44 tsv 경로)")
     a = ap.parse_args()
     from huggingface_hub import snapshot_download
     from diffusers import FluxPipeline
@@ -35,7 +36,7 @@ def main():
             pe.append(e.cpu()); pp.append(pooled.cpu())
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     torch.save({"prompts": prompts, "prompt_embeds": pe, "pooled": pp, "repo": REPO, "max_sequence_length": 256,
-                "dtype": "bfloat16", "source": f"google-research/parti PartiPrompts.tsv ({a.start + 1}~{a.start + len(prompts)}번)", "start": a.start}, a.out)
+                "dtype": "bfloat16", "source": f"{a.label} ({a.start + 1}~{a.start + len(prompts)}번)", "start": a.start}, a.out)
     print(f"저장: {a.out} ({len(prompts)}개, {tuple(pe[0].shape)})")
 
 

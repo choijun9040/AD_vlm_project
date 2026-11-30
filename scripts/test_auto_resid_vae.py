@@ -14,6 +14,7 @@ from diffusers import AutoencoderKL
 import argparse, math
 _ap = argparse.ArgumentParser(allow_abbrev=False)
 _ap.add_argument("n", nargs="?", type=int, default=32); _ap.add_argument("--latents", default=None); _ap.add_argument("--out", default=None)
+_ap.add_argument("--eq_latents", default=None)   # 개정 44: 등가성·fp16 상실은 평가 잠재로(진단은 --latents)
 _a = _ap.parse_args()
 N = _a.n
 vae = AutoencoderKL.from_pretrained("stabilityai/sdxl-vae", torch_dtype=torch.float32).to("cuda").eval()
@@ -24,7 +25,8 @@ else:
     paths = [str(v["CAM_FRONT"]) for v in tok.values() if "CAM_FRONT" in v][:N]
     with torch.no_grad():
         lat = [vae.encode(load_img(p, 1024, 576).cuda()).latent_dist.mean for p in paths]
-RES = {"latents": _a.latents, "n_diag": len(lat)}
+RES = {"latents": _a.latents, "n_diag": len(lat), "eq_latents": _a.eq_latents}
+eq = [z.cuda().float() for z in torch.load(_a.eq_latents)] if _a.eq_latents else lat
 vb = copy.deepcopy(vae).to(torch.bfloat16)
 with torch.no_grad():
     cache = [vb.post_quant_conv(z.to(torch.bfloat16)) for z in lat]
@@ -46,15 +48,15 @@ if plan.get("ok"):
     r = copy.deepcopy(vae); ch = AR.apply_edits(r.decoder, plan, c)
     cos = []
     with torch.no_grad():
-        for z in lat:
+        for z in eq:
             a = vae.decode(z).sample.double().flatten(); b = r.decode(z).sample.double().flatten()
             cos.append(float(a @ b / (a.norm() * b.norm())))
     print("c", c, "eps 변경 모듈", sorted(ch), "fp32 등가성 코사인 최소", min(cos))
     r16 = copy.deepcopy(r).half(); bad = 0
     with torch.no_grad():
-        for z in lat:
+        for z in eq:
             bad += int(not torch.isfinite(r16.decode(z.half()).sample).all())
-    print("fp16 비유한", bad, "/", len(lat))
+    print("fp16 비유한", bad, "/", len(eq))
     RES.update({"ok": True, "region": plan.get("region"), "c": c, "n_scaled": len(plan["scale"]), "n_eps": len(plan["eps"]),
                 "inv": [k for k, v in plan["scale"].items() if v < 0], "equiv_cos_min": min(cos), "equiv_n": len(cos), "fp16_nonfinite": bad})
     RES["saved"] = {"plan": {"scale": plan["scale"], "eps": plan["eps"]}, "c": c}   # 개정 36: 구성이 다르면 이 구성으로 재측정

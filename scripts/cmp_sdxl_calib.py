@@ -24,6 +24,7 @@ def main():
     ap.add_argument("--start", type=int, default=100)
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--label", default="PartiPrompts", help="결과 파일의 프롬프트 출처 이름(개정 44: rev44 진단)")
     a = ap.parse_args()
     from diffusers import StableDiffusionXLPipeline, AutoencoderKL
     with open(a.tsv, newline="") as f:
@@ -50,7 +51,7 @@ def main():
     ops = HX.profile_ops(mb.decoder, cache, lambda m, x: m(x), FP16_MAX, TARGET)
     g = ops["global_max"]
     c = HX.choose_c(g["max_worst"], FP16_MAX, TARGET)
-    res = {"prompts": f"PartiPrompts {a.start + 1}~{a.start + len(prompts)}번", "seeds": [a.start, a.start + len(prompts) - 1],
+    res = {"prompts": f"{a.label} {a.start + 1}~{a.start + len(prompts)}번", "seeds": [a.start, a.start + len(prompts) - 1],
            "max_worst": g["max_worst"], "point": g["point"], "any_exceed_rate": ops.get("any_exceed_rate"),
            "first_exceed": (ops["first_exceed"] or {}).get("point"), "c": c}
     print(f"[측정용] 최대 {g['max_worst']:,.0f} @ {g['point']} · 초과 비율 {ops.get('any_exceed_rate')} · c = {c}", flush=True)
