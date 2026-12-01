@@ -1,0 +1,20 @@
+<section id="contrib">
+<div class="band"></div>
+<h2 class="ttl">Ⅰ. 서론 — 연구 목적 및 기여</h2>
+<ul class="b sp28">
+<li><b>표현 범위 여유 진단</b>: bf16으로 실행하며 모든 연산 출력의 최대 절댓값을 측정 → 오버플로 지점과 최댓값 M (평가와 겹치지 않는 진단 집합 100개, bf16 순전파 한 번)</li>
+<li><b>잔차 재조정</b>(RR): 기록 층 ×c, 입력 정규화 eps ×c², 출력부 ×1/c → fp32 함수는 그대로, 잔차 흐름의 크기만 c배. 변경할 층은 <b>자동 구성 도구</b>가 탐색</li>
+<li>기여
+<ul>
+<li>① SDXL VAE: 상실 149/149 → 0/149, 원본 fp32 대비 PSNR 중앙값 <span class="key"><b>67.8 dB</b></span> (SDXL-VAE-FP16-Fix 47.4 dB)</li>
+<li>② FLUX.1-schnell: fp16만으로 상실 0/149, 최종 잠재 상대 오차 중앙값 <span class="key"><b>0.0763</b></span> (Draw Things 공개 설정 0.323)</li>
+<li>③ 공식 Qwen·Gemma 4: 상실 0, 원본 대비 오차가 bf16의 약 1/3, A100·Jetson Orin Nano TensorRT fp16 엔진에서도 799장 모두 상실 없음</li>
+<li>④ 자동 구성 도구: 다섯 대상 모두 fp32 등가성 기준 통과, 평가 입력에서 fp16 상실 없음</li>
+</ul>
+</li>
+</ul>
+<p class="note gap">주장: 평가한 입력에서 fp16 상실이 관측되지 않으면서 원본 모델(fp32) 출력과의 수치적 차이가 작게 유지된다 — 과제 정확도·화질 향상은 주장하지 않음</p>
+<img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
+<img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
+<p class="pno"></p>
+</section>

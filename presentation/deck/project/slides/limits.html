@@ -1,0 +1,24 @@
+<section id="limits">
+<div class="band"></div>
+<h2 class="ttl">Ⅵ. 결론 — 한계와 향후 과제</h2>
+<ul class="b sp40">
+<li>한계
+<ul>
+<li>정규화 뒤 블록 내부(MLP 중간 활성, 어텐션 점수)의 오버플로는 교정할 수 없음 (본 논문의 대상에는 사례 없음)</li>
+<li>c는 진단 집합의 최댓값으로 정하므로 배포 입력의 활성이 M의 실제 여유(2.27~3.79배)를 넘으면 오버플로 가능</li>
+<li>Draw Things 공개 설정은 공개 구현 코드의 정밀도 처리를 PyTorch로 옮긴 재현</li>
+<li>배포 런타임 검증은 Qwen 비전 인코더 하나와 한 해상도(896×1596)</li>
+</ul>
+</li>
+<li>향후 과제
+<ul>
+<li>정규화 뒤 블록 내부에서 오버플로가 일어나는 모델로 교정 범위 확장</li>
+<li>진단 집합 크기와 목표 여유를 다른 해상도·장면의 입력 분포에서 검증</li>
+<li>다른 VLM·이미지 생성 모델과 엣지 가속기(DLA 등)에서 검증</li>
+</ul>
+</li>
+</ul>
+<img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
+<img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
+<p class="pno"></p>
+</section>

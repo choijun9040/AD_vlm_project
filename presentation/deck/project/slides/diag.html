@@ -1,0 +1,24 @@
+<section id="diag">
+<div class="band"></div>
+<h2 class="ttl">Ⅲ. 진단 및 교정 방법 — 진단과 배수 c</h2>
+<div class="row">
+<div class="col">
+<ul class="b sp80">
+<li>bf16은 범위가 fp32와 같아 넘치지 않음 → fp16이라면 상한을 얼마나 넘었을지 그대로 측정</li>
+<li>진단 집합 최댓값 M으로 배수 결정</li>
+</ul>
+<p class="formula">c = min(1, 2<sup>⌊log₂(32,752 / M)⌋</sup>)</p>
+<ul class="b sp80">
+<li>목표 32,752 = 상한의 절반 (진단 집합 밖 입력 대비 여유)</li>
+<li>c를 2의 거듭제곱으로 두면 가중치 편집에서 지수만 바뀌어 반올림 오차가 생기지 않음</li>
+</ul>
+</div>
+<div class="col">
+<div class="fig"><img src="/_blob/6cd988ddde57adfe86ed2e174dec3b47" alt="그림 4. Qwen2.5-VL-3B 비전 인코더 블록 출력 최댓값. 교정 전 마지막 블록이 81,920으로 fp16 상한을 넘고, 잔차 재조정(c = 1/4) 후에는 모든 블록이 목표 아래" style="width:1000px; height:413px;"></div>
+<p class="cap">&lt;그림 4&gt; Qwen2.5-VL-3B 비전 인코더 블록 출력 최댓값 (진단 집합 100장, bf16, 로그 축). 교정 전 81,920 → RR(c = 1/4) 후 목표 아래</p>
+</div>
+</div>
+<img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
+<img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
+<p class="pno"></p>
+</section>

@@ -1,0 +1,52 @@
+/* 양식 20261130.pptx: 16:9, 머리띠 #B62552 → #B7B7B7, 흰 제목, 아래 양쪽 로고. 머리띠 제목은 쪽마다 그 쪽의 제목 */
+:root { --crimson: #B62552; --grey: #B7B7B7; --ink: #1F1F22; --muted: #555559; --paper: #FCFCFB; }
+body { font-family: 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif; color: var(--ink); }
+section { background: var(--paper); padding: 168px 72px 112px; box-sizing: border-box; counter-increment: page; font-family: 'Noto Sans KR', 'Malgun Gothic', Arial, sans-serif; }
+.band { position: absolute; left: 0; top: 0; width: 1920px; height: 136px; background: linear-gradient(90deg, #B62552 0%, #B62552 22%, #B7B7B7 100%); }
+.ttl { position: absolute; left: 44px; top: 36px; width: 1830px; margin: 0; font-size: 44px; font-weight: 700; color: #FFFFFF; white-space: nowrap; }
+.logo-l { position: absolute; left: 12px; top: 980px; width: 231px; height: 96px; object-fit: contain; }
+.logo-r { position: absolute; left: 1677px; top: 980px; width: 231px; height: 96px; object-fit: contain; }
+.pno { position: absolute; left: 860px; top: 1018px; width: 200px; margin: 0; font-size: 24px; color: #8A8A8E; text-align: center; }
+.pno::after { content: counter(page); }
+.b { margin: 0; padding-left: 40px; font-size: 34px; line-height: 1.45; color: var(--ink); }
+.b li { margin-top: 10px; }
+.b.sp16 li { margin-top: 16px; }
+.b.sp20 li { margin-top: 20px; }
+.b.sp24 li { margin-top: 24px; }
+.b.sp28 li { margin-top: 28px; }
+.b.sp32 li { margin-top: 32px; }
+.b.sp36 li { margin-top: 36px; }
+.b.sp40 li { margin-top: 40px; }
+.b.sp44 li { margin-top: 44px; }
+.b.sp48 li { margin-top: 48px; }
+.b.sp52 li { margin-top: 52px; }
+.b.sp56 li { margin-top: 56px; }
+.b.sp60 li { margin-top: 60px; }
+.b.sp64 li { margin-top: 64px; }
+.b.sp68 li { margin-top: 68px; }
+.b.sp72 li { margin-top: 72px; }
+.b.sp76 li { margin-top: 76px; }
+.b.sp80 li { margin-top: 80px; }
+.b.sp84 li { margin-top: 84px; }
+.b.sp88 li { margin-top: 88px; }
+.b.sp92 li { margin-top: 92px; }
+.b.sp96 li { margin-top: 96px; }
+.b ul { font-size: 30px; color: #3A3A3E; padding-left: 36px; }
+.key { color: #B62552; }
+.fig { display: flex; justify-content: center; margin-top: 0; }
+.fig img { object-fit: contain; }
+.cap { margin: 12px 0 0; font-size: 24px; color: var(--muted); text-align: center; line-height: 1.4; }
+.gap { margin-top: 24px; }
+.row { display: flex; gap: 40px; align-items: flex-start; }
+.col { flex: 1; }
+.formula { margin: 24px 0; font-size: 40px; text-align: center; color: var(--ink); }
+.note { font-size: 30px; color: var(--muted); }
+/* 표지 */
+.cover { padding: 0; }
+.cv1 { position: absolute; left: 120px; top: 250px; width: 1680px; margin: 0; font-size: 44px; font-weight: 700; color: #B62552; text-align: center; }
+.cv2 { position: absolute; left: 120px; top: 340px; width: 1680px; margin: 0; font-size: 64px; font-weight: 700; color: var(--ink); text-align: center; line-height: 1.3; }
+.cv3 { position: absolute; left: 160px; top: 540px; width: 1600px; margin: 0; font-size: 32px; color: var(--muted); text-align: center; line-height: 1.35; }
+.cv4 { position: absolute; left: 120px; top: 700px; width: 1680px; margin: 0; font-size: 48px; font-weight: 700; color: var(--ink); text-align: center; line-height: 1.5; }
+.toc { margin: 20px 0 0 200px; font-size: 56px; line-height: 2.1; color: var(--ink); }
+.toc p { margin: 0; font-size: 56px; }
+.endmsg { position: absolute; left: 120px; top: 440px; width: 1680px; margin: 0; font-size: 88px; font-weight: 700; color: var(--ink); text-align: center; }

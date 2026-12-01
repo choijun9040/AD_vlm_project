@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>석사학위논문 발표</title>
+<!-- 양식: 20261130.pptx (16:9, 머리띠 #B62552→#B7B7B7, 맑은 고딕, 아래 양쪽 로고). 그림·표는 ../figures 를 그대로 쓴다.
+     조작: → / Space / PageDown 다음, ← / PageUp 이전, Home / End 처음·끝. 인쇄(Ctrl+P)하면 한 쪽에 한 장씩 나온다. -->
+<style>
+  :root { --crimson: #B62552; --grey: #B7B7B7; --ink: #1d1d1f; --muted: #555; --line: #333; }
+  html, body { margin: 0; height: 100%; background: #2b2b2b; font-family: "Malgun Gothic", "맑은 고딕", "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", sans-serif; color: var(--ink); }
+  #deck { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .slide { position: absolute; width: 1920px; height: 1080px; background: #fff; overflow: hidden; display: none; transform-origin: center center; }
+  .slide.active { display: block; }
+  /* 머리띠 */
+  .band { position: absolute; left: 0; top: 0; width: 100%; height: 140px; background: linear-gradient(90deg, var(--crimson) 0%, var(--crimson) 22%, var(--grey) 100%);
+          color: #fff; padding: 24px 32px 0; box-sizing: border-box; }
+  .band .ko { font-size: 30px; font-weight: 700; letter-spacing: -0.3px; }
+  .band .en { font-size: 24px; margin-top: 8px; opacity: .97; }
+  /* 본문 */
+  .body { position: absolute; left: 0; right: 0; top: 140px; bottom: 100px; padding: 18px 64px 0; box-sizing: border-box; }
+  .sec { font-size: 36px; font-weight: 700; color: var(--ink); margin: 0 0 18px; }
+  .sec small { font-weight: 400; color: var(--muted); font-size: 28px; margin-left: 12px; }
+  ul { margin: 0; padding-left: 36px; }
+  li { font-size: 30px; line-height: 1.45; margin: 6px 0; }
+  li li { font-size: 26px; color: #333; }
+  .row { display: flex; gap: 40px; align-items: flex-start; }
+  .col { flex: 1; min-width: 0; }
+  .fig { text-align: center; }
+  .fig img { max-width: 100%; object-fit: contain; display: block; margin: 0 auto; }
+  .cap { font-size: 22px; color: var(--muted); margin-top: 10px; text-align: center; line-height: 1.4; }
+  .key { color: var(--crimson); font-weight: 700; }
+  .formula { font-size: 34px; text-align: center; margin: 18px 0; font-family: "Cambria Math", "STIX Two Math", "Times New Roman", serif; }
+  .note { font-size: 24px; color: var(--muted); }
+  /* 바닥 로고 */
+  .logo { position: absolute; bottom: 0; height: 96px; }
+  .logo.l { left: 0; } .logo.r { right: 0; }
+  .pno { position: absolute; bottom: 30px; left: 0; right: 0; text-align: center; font-size: 22px; color: #888; }
+  /* 표지 */
+  .cover .t1 { position: absolute; top: 250px; left: 0; right: 0; text-align: center; font-size: 40px; font-weight: 700; color: var(--crimson); }
+  .cover .t2 { position: absolute; top: 340px; left: 120px; right: 120px; text-align: center; font-size: 58px; font-weight: 700; line-height: 1.3; }
+  .cover .t3 { position: absolute; top: 540px; left: 120px; right: 120px; text-align: center; font-size: 30px; color: var(--muted); line-height: 1.35; }
+  .cover .t4 { position: absolute; top: 700px; left: 0; right: 0; text-align: center; font-size: 48px; font-weight: 700; line-height: 1.5; }
+  .toc { font-size: 40px; line-height: 2.0; margin: 40px 0 0 160px; }
+  .toc span { display: inline-block; width: 90px; color: var(--crimson); font-weight: 700; }
+  .end { position: absolute; top: 420px; left: 0; right: 0; text-align: center; font-size: 72px; font-weight: 700; }
+  @media print {
+    @page { size: 1920px 1080px; margin: 0; }
+    html, body { background: #fff; }
+    #deck { position: static; display: block; }
+    .slide { position: relative; display: block !important; transform: none !important; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- 1 표지 -->
+<section class="slide cover">
+  <div class="t1">석사학위논문 발표</div>
+  <div class="t2">비전-언어 모델과 확산 모델의 저정밀 배포를 위한<br>오버플로 진단 및 잔차 재조정</div>
+  <div class="t3">Overflow Diagnosis and Residual Rescaling for Low-Precision Deployment<br>of Vision-Language and Diffusion Models</div>
+  <div class="t4">[발표일]<br>AVLAB 최준</div>
+  <img class="logo l" src="assets/logo_cbnu.png" alt="충북대학교"><img class="logo r" src="assets/logo_avlab.png" alt="AVLAB 자율주행차연구실">
+</section>
+
+<!-- 2 목차 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">목차</div>
+    <div class="toc">
+      <div><span>Ⅰ.</span>서론</div>
+      <div><span>Ⅱ.</span>관련 연구</div>
+      <div><span>Ⅲ.</span>진단 및 교정 방법</div>
+      <div><span>Ⅳ.</span>실험 구성</div>
+      <div><span>Ⅴ.</span>결과 및 분석</div>
+      <div><span>Ⅵ.</span>결론</div>
+    </div>
+  </div>
+</section>
+
+<!-- 3 서론: 배경 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅰ. 서론 <small>연구 배경</small></div>
+    <ul>
+      <li>VLM은 장면 이해를 자연어로 설명 → 자율주행 인지에서 판단 근거 제시. 그러나 엣지 가속기의 메모리·연산 예산은 작아 <b>16비트 부동소수</b> 배포가 일반적</li>
+      <li>bf16은 범위가 fp32와 같지만 지원하지 않는 가속기가 있음 (예: Jetson DLA는 fp16·INT8만 지원) → 사용할 수 있는 16비트 형식은 <b>fp16</b>뿐</li>
+      <li>fp16 상한 <span class="key">65,504</span>를 한 연산이라도 초과하면 무한대 → NaN 전파 → 그 입력의 출력 전체가 무효 (<b>출력 상실</b>)</li>
+      <li>측정한 공개 모델에서 무교정 fp16의 출력 상실
+        <ul>
+          <li>Qwen2.5-VL-3B 비전 인코더: DriveLM 검증 799장 중 <span class="key">71.5%</span></li>
+          <li>Gemma 4 비전 인코더: 형식 승격이 없는 배포 경로에서 799장 <span class="key">모두</span></li>
+          <li>SDXL VAE 디코더: 운전 장면 생성 잠재 149개 <span class="key">모두</span> / FLUX.1-schnell(클리핑 끔): 프롬프트 149개 <span class="key">모두</span></li>
+        </ul>
+      </li>
+      <li>fp16 배포의 이점 (A100 TensorRT, Qwen 비전 인코더): 가중치 1,348 → 677 MiB, 지연 p50 193.7 → 103.0 ms (fp32 대비 fp16 + 잔차 재조정)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4 서론: 출력 상실 예 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅰ. 서론 <small>16비트 부동소수 형식과 fp16 출력 상실</small></div>
+    <div class="fig"><img src="../figures/fig_01.png" alt="그림 1" style="max-height:640px"></div>
+    <div class="cap">&lt;그림 1&gt; (a) fp32·bf16·fp16의 비트 구성과 표현 상한. (b) nuScenes 전방 카메라 이미지에 대한 Qwen2.5-VL-3B 생성 답 — 원본 fp32, 무교정 fp16(출력 상실로 「!」만 반복), fp16 + 잔차 재조정(c = 1/4)</div>
+  </div>
+</section>
+
+<!-- 5 서론: 목적과 기여 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅰ. 서론 <small>연구 목적 및 기여</small></div>
+    <ul>
+      <li><b>표현 범위 여유 진단</b>: bf16으로 실행하며 모든 연산 출력의 최대 절댓값을 측정 → 오버플로 지점과 최댓값 M (평가와 겹치지 않는 진단 집합 100개, bf16 순전파 한 번)</li>
+      <li><b>잔차 재조정</b>(RR): 기록 층 ×c, 입력 정규화 eps ×c², 출력부 ×1/c → fp32 함수는 그대로, 잔차 흐름의 크기만 c배. 변경할 층은 <b>자동 구성 도구</b>가 탐색</li>
+      <li>기여
+        <ul>
+          <li>① SDXL VAE: 상실 149/149 → 0/149, 원본 fp32 대비 PSNR 중앙값 <span class="key">67.8 dB</span> (SDXL-VAE-FP16-Fix 47.4 dB)</li>
+          <li>② FLUX.1-schnell: fp16만으로 상실 0/149, 최종 잠재 상대 오차 중앙값 <span class="key">0.0763</span> (Draw Things 공개 설정 0.323)</li>
+          <li>③ 공식 Qwen·Gemma 4: 상실 0, 원본 출력 대비 오차가 bf16의 약 1/3, A100·Jetson Orin Nano TensorRT fp16 엔진에서도 799장 모두 상실 없음</li>
+          <li>④ 자동 구성 도구: 다섯 대상 모두 fp32 등가성 기준 통과, 평가 입력에서 fp16 상실 없음</li>
+        </ul>
+      </li>
+      <li class="note">주장: 평가한 입력에서 fp16 상실이 관측되지 않으면서 원본 모델(fp32) 출력과의 수치적 차이가 작게 유지된다 — 과제 정확도·화질 향상은 주장하지 않음</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 6 관련 연구 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅱ. 관련 연구 <small>기존 fp16 오버플로 처방</small></div>
+    <div class="fig"><img src="../figures/tables/table_01.png" alt="표 1" style="width:1700px"></div>
+    <ul style="margin-top:24px">
+      <li>형식 승격은 fp32 경로가 필요하고, 미세조정(SDXL-VAE-FP16-Fix)은 모델의 출력을 변경하며, 고정 배수 축소(Draw Things)는 모델마다 블록·배수를 조정해야 함</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 7 방법: 흐름 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅲ. 진단 및 교정 방법 <small>전체 흐름</small></div>
+    <div class="fig"><img src="../figures/fig_02.png" alt="그림 2" style="max-height:640px"></div>
+    <div class="cap">&lt;그림 2&gt; 진단 집합을 bf16으로 진단해 오버플로 지점과 최댓값 M을 찾고 c를 정함 → 자동 구성 도구가 편집할 층을 식별해 적용 → 평가 입력에서 fp32 등가성과 fp16 상실 확인</div>
+  </div>
+</section>
+
+<!-- 8 방법: 진단과 c -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅲ. 진단 및 교정 방법 <small>진단과 배수 c</small></div>
+    <div class="row">
+      <div class="col" style="flex:0 0 760px">
+        <ul>
+          <li>bf16은 범위가 fp32와 같아 넘치지 않음 → fp16이라면 상한을 얼마나 넘었을지 그대로 측정</li>
+          <li>진단 집합 최댓값 M으로 배수 결정</li>
+        </ul>
+        <div class="formula">c = min(1, 2<sup>⌊log₂(32,752 / M)⌋</sup>)</div>
+        <ul>
+          <li>목표 32,752 = 상한의 절반 (진단 집합 밖 입력 대비 여유)</li>
+          <li>c를 2의 거듭제곱으로 두면 가중치 편집에서 지수만 바뀌어 반올림 오차가 생기지 않음</li>
+        </ul>
+      </div>
+      <div class="col">
+        <div class="fig"><img src="../figures/fig_04.png" alt="그림 4" style="max-height:470px"></div>
+        <div class="cap">&lt;그림 4&gt; Qwen2.5-VL-3B 비전 인코더 블록 출력 최댓값 (진단 집합 100장, bf16, 로그 축). 교정 전 81,920 → RR(c = 1/4) 후 목표 아래</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 방법: 잔차 재조정 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅲ. 진단 및 교정 방법 <small>잔차 재조정</small></div>
+    <div class="fig"><img src="../figures/fig_03.png" alt="그림 3" style="max-height:560px"></div>
+    <div class="cap">&lt;그림 3&gt; entry(입력부)·writer(기록 층) ×c, norm(입력 정규화) eps ×c², exit(출력부) ×1/c. 점선 f(·)는 편집하지 않음</div>
+    <ul style="margin-top:18px">
+      <li>정규화는 입력 전체에 곱한 배수를 상쇄: norm(c·h; eps·c²) = norm(h) → 블록의 계산은 그대로이고 잔차 흐름의 크기만 c배</li>
+      <li>교정 후 fp32 출력이 원본과 같은지(등가성, 코사인 ≥ 0.99999)와 fp16에서 상실이 사라졌는지를 평가 입력에서 확인</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 10 방법: 대상별 변경 층 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅲ. 진단 및 교정 방법 <small>대상 모델에서 변경하는 층</small></div>
+    <div class="fig"><img src="../figures/tables/table_02.png" alt="표 2" style="max-height:760px"></div>
+  </div>
+</section>
+
+<!-- 11 방법: 자동 구성 도구 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅲ. 진단 및 교정 방법 <small>자동 구성 도구</small></div>
+    <ul>
+      <li><b>① 그래프 기록</b>: 작은 입력으로 한 번 실행하며 연산마다 입력 텐서의 출처(앞 연산·매개변수·외부 입력)와 모듈 경로를 기록</li>
+      <li><b>② 영역 탐색</b>: 목표(32,752) 초과 연산 전부를 출발점으로, c배 해도 되는 텐서의 집합(영역)을 입력 쪽과 출력 쪽으로 넓힘
+        <ul>
+          <li>생산자: 선형층은 입력이 영역 밖이면 기록 층(가중치·편향 ×c), 이미 영역 안이면 편향만 ×c. 영역에 직접 들어가는 매개변수도 ×c</li>
+          <li>소비자: 정규화는 입력 정규화(eps ×c²), 정규화가 아닌 선형 연산은 출력부(×1/c)</li>
+          <li>덧셈·모양 바꾸기·평균은 통과, 비선형 연산이 닿으면 교정할 수 없다고 보고</li>
+        </ul>
+      </li>
+      <li><b>③ 적용과 확인</b>: 식별한 층에 c로 편집을 적용하고 평가 입력에서 fp32 등가성과 fp16 상실 여부를 확인</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 12 실험 구성: 대상 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅳ. 실험 구성 <small>대상 모델</small></div>
+    <div class="fig"><img src="../figures/tables/table_03.png" alt="표 3" style="max-height:760px"></div>
+  </div>
+</section>
+
+<!-- 13 실험 구성: 데이터와 지표 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅳ. 실험 구성 <small>데이터와 지표</small></div>
+    <div class="fig"><img src="../figures/tables/table_04.png" alt="표 4" style="width:1470px"></div>
+    <ul style="margin-top:22px">
+      <li>확산 모델 프롬프트: nuScenes 장면 설명 + 고정 접두어 「A dashcam photo of a driving scene: …」 (평가 = DriveLM 검증 149개 장면)</li>
+      <li>출력 상실: 출력에 비유한 값이 있는 입력 수 (k/N). 모든 비교의 기준은 <b>원본 모델의 fp32 출력</b></li>
+      <li>차이: 상대 오차 ‖y − y₃₂‖ / ‖y₃₂‖, PSNR, 코사인 (이미지별 중앙값과 최악값). 등가성: 교정 전후 fp32 출력의 코사인 최솟값</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 14 결과: SDXL -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>SDXL VAE 디코더 — SDXL-VAE-FP16-Fix 대비</small></div>
+    <div class="fig"><img src="../figures/tables/table_05.png" alt="표 5" style="width:1400px"></div>
+    <ul style="margin-top:22px">
+      <li>진단 최댓값 1,351,680 (마지막 업 블록 셋째 잔차 블록 덧셈) → c = 1/64. fp32 등가성 코사인 최소 0.9999999999999998</li>
+      <li>두 처방 모두 상실 없음. 원본 출력 대비 상대 오차는 FP16-Fix가 잔차 재조정의 <span class="key">10배 이상</span> (0.0222 대 0.00209)</li>
+      <li>원본 VAE를 bf16으로 실행해도(0.0143) FP16-Fix보다 원본에 가까움 → FP16-Fix의 차이는 형식이 아니라 미세조정으로 바뀐 함수에서 옴</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 15 결과: SDXL 그림 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>SDXL VAE 디코더 복호 결과 예</small></div>
+    <div class="fig"><img src="../figures/fig_05.png" alt="그림 5" style="max-height:660px"></div>
+    <div class="cap">&lt;그림 5&gt; 위에서부터 원본 VAE fp32, 원본 VAE fp16(검정 = 상실), SDXL-VAE-FP16-Fix fp16, 잔차 재조정 fp16(c = 1/64). 운전 장면 평가 프롬프트 1~8번</div>
+  </div>
+</section>
+
+<!-- 16 결과: COCO -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>FP16-Fix 원문 조건: COCO val2017 재구성</small></div>
+    <div class="fig"><img src="../figures/tables/table_06.png" alt="표 6" style="width:1500px"></div>
+    <ul style="margin-top:22px">
+      <li>원본 VAE fp16은 5,000장 모두 상실 (인코더 출력에서 이미 비유한 값) → 인코더·디코더 모두 교정 (둘 다 c = 1/32)</li>
+      <li>인코더·디코더를 모두 fp16으로 실행한 잔차 재조정: 상실 없음, LPIPS·SSIM·MSE가 표기 자릿수에서 원본 VAE fp32와 같음</li>
+      <li>원본 출력 대비 PSNR: 잔차 재조정 45.1 dB, FP16-Fix fp16 38.2 dB (<span class="key">+6.9 dB</span>)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 17 결과: FLUX -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>FLUX.1-schnell — Draw Things 대비</small></div>
+    <div class="fig"><img src="../figures/tables/table_07.png" alt="표 7" style="width:1350px"></div>
+    <ul style="margin-top:22px">
+      <li>진단 최댓값 230,400 → c = 1/8. 클리핑을 끈 fp16은 149개 모두 상실, 잔차 재조정은 0/149</li>
+      <li>상실이 없는 네 구성 중 잔차 재조정이 fp32 출력에 가장 가까움: Draw Things 공개 설정(잔차 fp32)은 약 <span class="key">4배</span>, bf16도 약 2배</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 18 결과: FLUX 그림 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>FLUX.1-schnell 생성 결과 예</small></div>
+    <div class="row">
+      <div class="col" style="flex:0 0 700px"><div class="fig"><img src="../figures/fig_06.png" alt="그림 6" style="max-height:800px"></div></div>
+      <div class="col">
+        <ul style="margin-top:40px">
+          <li>위에서부터 원본 fp32, fp16 클리핑 끔(검정 = 상실), Draw Things 공개 설정, fp16 + 잔차 재조정(c = 1/8)</li>
+          <li>이미지 아래 값: 원본 fp32 대비 최종 잠재 상대 오차</li>
+          <li>네 프롬프트 모두 잔차 재조정의 오차가 Draw Things보다 작음 (0.0608~0.0965 대 0.233~0.410)</li>
+        </ul>
+        <div class="cap" style="text-align:left">&lt;그림 6&gt; 운전 장면 평가 프롬프트 1~4번, 4스텝, 시드 0~3</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 결과: 공식 VLM 진단 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>공식 VLM 진단과 fp16 상실</small></div>
+    <div class="fig"><img src="../figures/tables/table_08.png" alt="표 8" style="width:1500px"></div>
+    <ul style="margin-top:26px">
+      <li>Qwen: 진단 최댓값 81,920 (마지막 블록 MLP 출력 투영) → c = 1/4, 무교정 fp16 571/799(71.5%) 상실</li>
+      <li>Gemma 4: 공식 구현(경로 i)은 fp32 승격으로 상실 없음, 승격이 없는 배포 경로(ii)는 네 조건 모두 799장 상실</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 19b 결과: 최댓값과 c -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>대상별 진단 최댓값과 c</small></div>
+    <div class="fig"><img src="../figures/fig_07.png" alt="그림 7" style="max-height:640px"></div>
+    <div class="cap">&lt;그림 7&gt; 진단 집합 100개의 최댓값 M(로그 축). 점선은 fp16 상한 65,504, 실선은 목표 32,752, 막대 위의 값은 c</div>
+  </div>
+</section>
+
+<!-- 20 결과: Qwen -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>Qwen2.5-VL-3B 비전 인코더</small></div>
+    <div class="fig"><img src="../figures/tables/table_09.png" alt="표 9" style="width:1300px"></div>
+    <ul style="margin-top:22px">
+      <li>잔차 재조정: 799장 모두 상실 없음, 상대 오차 중앙 <span class="key">0.0558</span>로 bf16(0.1835)의 약 1/3. fp32 등가성 코사인 최소 0.9999999999997387</li>
+      <li>생성 답이 fp32 생성과 같은 문항 비율: 잔차 재조정 <span class="key">73.1%</span>, bf16 40.9%, 무교정 fp16 22.7%</li>
+      <li>무교정 fp16은 비전 인코더 출력을 상실한 571문항 모두에서 「!」만 반복</li>
+      <li>언어 모델 디코더는 fp16에서도 상실 없음 → 이 모델의 fp16 위험은 비전 인코더</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 21 결과: Qwen 생성 답 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>Qwen2.5-VL-3B 생성 답 예</small></div>
+    <div class="fig"><img src="../figures/fig_08.png" alt="그림 8" style="max-height:740px"></div>
+    <div class="cap">&lt;그림 8&gt; 무교정 fp16이 출력을 상실한 서로 다른 세 장면. 질문은 NuScenes-QA 검증 문항, 답은 탐욕 해독으로 생성해 줄여 표시</div>
+  </div>
+</section>
+
+<!-- 22 결과: Gemma -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>Gemma 4 비전 인코더 (배포 경로)</small></div>
+    <div class="fig"><img src="../figures/tables/table_10.png" alt="표 10" style="width:1500px"></div>
+    <ul style="margin-top:22px">
+      <li>네 조건(26B-A4B·31B × 비전 토큰 280·1,120) 모두 무교정 799/799 상실 → 잔차 재조정 0/799</li>
+      <li>원본 fp32 출력 대비 상대 오차 중앙 0.0380~0.0433으로 bf16(0.1189~0.1308)의 약 1/3</li>
+      <li>최댓값은 풀링 뒤 스케일 곱(×√1152)에서 발생 → 표준화 배율을 출력부(×1/c)로 편집</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 23 결과: 오차 종합 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>원본 fp32 출력 대비 오차 종합</small></div>
+    <div class="fig"><img src="../figures/fig_09.png" alt="그림 9" style="max-height:640px"></div>
+    <div class="cap">&lt;그림 9&gt; 상대 오차 중앙값(로그 축). 회색 bf16, 주황 FP16-Fix·Draw Things(빗금), 파랑 잔차 재조정(fp16). 모든 대상에서 잔차 재조정이 원본에 가장 가까움</div>
+  </div>
+</section>
+
+<!-- 24 결과: A100 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>A100 TensorRT fp16 엔진 (공식 Qwen 비전 인코더, 799장)</small></div>
+    <div class="fig"><img src="../figures/tables/table_11.png" alt="표 11" style="width:1500px"></div>
+    <ul style="margin-top:26px">
+      <li>무교정 엔진 550장(68.8%) 상실 → 잔차 재조정 엔진 0장. 무교정 엔진을 다섯 번 다시 빌드해도 다섯 번 모두 같은 550장 상실</li>
+      <li>잔차 재조정 엔진의 지연 p50 103.0 ms — bf16 엔진(109.8 ms)보다 짧고, fp32 엔진(193.7 ms) 대비 가중치 1,348 → 677 MiB</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 24b 결과: Orin -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>Jetson Orin Nano (15W)</small></div>
+    <div class="fig"><img src="../figures/tables/table_12.png" alt="표 12" style="width:1400px"></div>
+    <ul style="margin-top:26px">
+      <li>같은 ONNX 그래프를 보드에서 TensorRT fp16 엔진으로 빌드해 799장 전부 실행</li>
+      <li>무교정 555장(69.5%) 상실 → 잔차 재조정 0장, 지연은 무교정과 같은 수준(+0.4%)</li>
+      <li>PyTorch·A100·Orin Nano의 무교정 상실은 68.8~71.5%, 잔차 재조정은 세 경로 모두 0</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 25 결과: 배포 그림 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>실행 경로별 상실과 지연</small></div>
+    <div class="fig"><img src="../figures/fig_10.png" alt="그림 10" style="max-height:600px"></div>
+    <div class="cap">&lt;그림 10&gt; (a) PyTorch, A100 TensorRT, Jetson Orin Nano TensorRT fp16 엔진의 무교정과 잔차 재조정 상실. (b) A100 TensorRT 엔진의 지연 p50</div>
+  </div>
+</section>
+
+<!-- 26 결과: 자동 구성 도구 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>자동 구성 도구</small></div>
+    <div class="fig"><img src="../figures/tables/table_13.png" alt="표 13" style="width:1500px"></div>
+    <ul style="margin-top:22px">
+      <li>다섯 대상 모두 영역 탐색 성공, fp32 등가성 기준(코사인 0.99999) 통과, 교정 후 fp16 상실 없음</li>
+      <li>본 논문의 모든 교정은 도구가 식별한 구성을 사용 (Gemma 4는 표준화 배율을 출력부로 식별)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 27 결과: 진단 표본 수 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>진단 표본 수 민감도</small></div>
+    <div class="fig"><img src="../figures/tables/table_14.png" alt="표 14" style="width:1500px"></div>
+    <ul style="margin-top:22px">
+      <li>후보 집합 500개(진단 집합 제외)의 최댓값은 M의 1.01~1.33배, 후보 전체로 정한 c는 모든 대상에서 본 논문의 c와 일치</li>
+      <li>N = 100에서 c가 달라진 대상은 COCO 인코더 하나 (1,000회 중 16회, 한 단계 큰 1/16) — 그 c로도 평가 5,000장 상실 없음</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 28 결과: 안전 여유 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅴ. 결과 <small>안전 여유 민감도</small></div>
+    <div class="fig"><img src="../figures/tables/table_15.png" alt="표 15" style="width:1330px"></div>
+    <ul style="margin-top:14px">
+      <li>목표 여유 1배에서도 상실 없음(실제 여유 1.14~1.90배) — 2배는 진단 집합 밖 입력에 대비한 보수적 설계 값</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 29 결론 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅵ. 결론</div>
+    <ul>
+      <li>bf16 연산 단위 진단으로 fp16 오버플로 지점과 최댓값을 찾을 수 있으며, 측정된 큰 활성은 모두 잔차 흐름·기록 층 출력·출력부 앞 연산에 있었음</li>
+      <li>잔차 재조정은 fp32 함수를 유지하며 잔차 흐름만 c배 축소 → 모든 대상에서 교정 후 평가 입력의 fp16 상실 0</li>
+      <li>기존 처방과 같은 모델에서 원본 fp32 출력에 더 가까움
+        <ul>
+          <li>SDXL VAE: PSNR 67.8 dB 대 FP16-Fix 47.4 dB, COCO 45.1 dB 대 38.2 dB</li>
+          <li>FLUX.1-schnell: 상대 오차 0.0763 대 Draw Things 0.323, bf16 0.153</li>
+          <li>공식 VLM: bf16의 약 1/3, Qwen 생성 답 일치 73.1% (bf16 40.9%)</li>
+        </ul>
+      </li>
+      <li>교정한 Qwen 비전 인코더는 A100·Jetson Orin Nano TensorRT fp16 엔진에서도 799장 모두 상실 없음</li>
+      <li>실무 권고: 배포 전 대표 입력 100개로 bf16 진단 → 목표 초과·잔차 흐름이면 잔차 재조정 → fp32 등가성과 배포 엔진 자체의 상실 확인</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 30 한계 -->
+<section class="slide">
+  <div class="body">
+    <div class="sec">Ⅵ. 결론 <small>한계와 향후 과제</small></div>
+    <ul>
+      <li>한계
+        <ul>
+          <li>정규화 뒤 블록 내부(MLP 중간 활성, 어텐션 점수)의 오버플로는 교정할 수 없음 (본 논문의 대상에는 사례 없음)</li>
+          <li>c는 진단 집합의 최댓값으로 정하므로 배포 입력의 활성이 M의 실제 여유(2.27~3.79배)를 넘으면 오버플로 가능</li>
+          <li>Draw Things 공개 설정은 공개 구현 코드의 정밀도 처리를 PyTorch로 옮긴 재현</li>
+          <li>배포 런타임 검증은 Qwen 비전 인코더 하나와 한 해상도(896×1596)</li>
+        </ul>
+      </li>
+      <li>향후 과제
+        <ul>
+          <li>정규화 뒤 블록 내부에서 오버플로가 일어나는 모델로 교정 범위 확장</li>
+          <li>진단 집합 크기와 목표 여유를 다른 해상도·장면의 입력 분포에서 검증</li>
+          <li>다른 VLM·이미지 생성 모델과 엣지 가속기(DLA 등)에서 검증</li>
+        </ul>
+      </li>
+    </ul>
+  </div>
+</section>
+
+<!-- 31 끝 -->
+<section class="slide">
+  <div class="end">감사합니다</div>
+</section>
+
+</div>
+<script>
+(function () {
+  const band = '<div class="band"><div class="ko">비전-언어 모델과 확산 모델의 저정밀 배포를 위한 오버플로 진단 및 잔차 재조정</div>' +
+               '<div class="en">Overflow Diagnosis and Residual Rescaling for Low-Precision Deployment of Vision-Language and Diffusion Models</div></div>';
+  const logos = '<img class="logo l" src="assets/logo_cbnu.png" alt="충북대학교"><img class="logo r" src="assets/logo_avlab.png" alt="AVLAB 자율주행차연구실">';
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  slides.forEach((s, i) => {
+    if (!s.classList.contains('cover')) {                       // 표지 외에는 양식의 머리띠·로고·쪽 번호
+      s.insertAdjacentHTML('afterbegin', band);
+      s.insertAdjacentHTML('beforeend', logos + '<div class="pno">' + (i + 1) + ' / ' + slides.length + '</div>');
+    }
+  });
+  let cur = 0;
+  try { const h = parseInt(location.hash.slice(1), 10); if (h >= 1 && h <= slides.length) cur = h - 1; } catch (e) {}
+  function fit() {
+    const k = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    slides.forEach(s => s.style.transform = 'scale(' + k + ')');
+  }
+  function show(n) {
+    cur = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+    history.replaceState(null, '', '#' + (cur + 1));
+  }
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { show(cur + 1); e.preventDefault(); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { show(cur - 1); e.preventDefault(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+  });
+  document.addEventListener('click', e => { if (e.clientX > window.innerWidth / 2) show(cur + 1); else show(cur - 1); });
+  window.addEventListener('resize', fit);
+  fit(); show(cur);
+})();
+</script>
+</body>
+</html>
