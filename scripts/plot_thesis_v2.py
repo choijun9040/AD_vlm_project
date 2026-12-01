@@ -264,49 +264,41 @@ def flow():
 
 
 def region():
-    """그림 3-2: 자동 구성 도구의 영역 탐색 모식도 (실제 모델이 아니다). 2026-12-01 개정 2: 탐색 화살표를 흐름 바로 위에 두고
-    경계 층(편집하는 층)에서 멈춤 표시, 편집하지 않는 block f(·)는 점선, 범례 한 줄, 둘째 블록의 norm·shortcut은 한 분기점."""
+    """발표 전용 그림(figures/slide_region_search.png): 자동 구성 도구의 영역 탐색 모식도 (실제 모델이 아니다).
+    2026-12-01 간결판: 블록 하나, 멈춤 규칙 두 줄·점선 세로선 삭제(슬라이드 글머리와 중복), 범례 두 항목, 글자 키움."""
     from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    fig, ax = plt.subplots(figsize=(7.2, 3.8)); ax.set_xlim(0, 100); ax.set_ylim(-12.5, 42); ax.axis("off")
+    fig, ax = plt.subplots(figsize=(7.2, 3.1)); ax.set_xlim(0, 100); ax.set_ylim(-6, 45); ax.axis("off")
     Y, S, RED = 21, 28.5, COL["fp16"]
-    ax.add_patch(plt.Rectangle((1.5, Y - 3), 86.5, 6, fc="#e8eef6", ec="none"))
-    ax.text(13, Y + 3.4, "region: tensors scaled by c", fontsize=7.4, color=COL["R"], va="bottom")
-    def node(x, y, t, ec="#777", w=8, h=6.4, fs=7.4, ls="-", tc="black"):
-        ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.35", fc="white", ec=ec, lw=1.1, ls=ls))
+    ax.add_patch(plt.Rectangle((12, Y - 3.2), 74, 6.4, fc="#e8eef6", ec="none"))
+    ax.text(14, Y + 3.8, "region: tensors scaled by c", fontsize=8.6, color=COL["R"], va="bottom")
+    def node(x, y, t, ec="#777", w=10, h=8, fs=9, ls="-", tc="black"):
+        ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.35", fc="white", ec=ec, lw=1.2, ls=ls))
         ax.text(x, y, t, ha="center", va="center", fontsize=fs, color=tc)
-    def arr(x1, y1, x2, y2, c="#555", ls="-", lw=1, ms=9):
+    def arr(x1, y1, x2, y2, c="#555", ls="-", lw=1.1, ms=10):
         ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=ms, color=c, lw=lw, ls=ls, shrinkA=0, shrinkB=0))
-    stop = lambda x, y: ax.plot([x], [y], "s", ms=3.4, color=RED, zorder=6)     # 탐색이 멈추는 경계(편집하는 층)
-    tap = lambda x: ax.plot([x], [Y], "o", ms=2.6, color="#555", zorder=5)
-    node(6, Y, "entry ×c\n(writer)", ec=COL["R"], w=9); stop(11.2, Y)
-    node(38, Y, "add", ec=COL["R"], w=5.5, h=4.6)
-    node(74, Y, "add", ec=RED, w=5.5, h=4.6)
-    ax.text(81.5, Y - 4.6, "start point\n(> 32,752)", ha="center", va="top", fontsize=7.2, color=RED)
-    node(94, Y, "exit\n×1/c", ec="#2f2f2f", w=7); stop(90.2, Y)
-    arr(11, Y, 35.1, Y, COL["R"]); arr(40.9, Y, 71.1, Y, COL["R"]); arr(76.9, Y, 88.9, Y, COL["R"])
-    for xn, xa in ((15, 38), (49, 74)):                             # 블록: 입력 정규화 → f → 기록 층 → 더하기
-        node(xn, 5, "norm\neps ×c²", ec="#555", w=7.5); node(xn + 11, 5, "block\nf(·)", ec="#b3b3b3", w=7.5, ls="--", tc="#666")
-        node(xn + 22, 5, "writer\n×c (proj)", ec=COL["R"], w=8.5)
-        tap(xn); arr(xn, Y - 0.4, xn, 8.6); stop(xn, 8.9)
-        arr(xn + 4.2, 5, xn + 6.8, 5); arr(xn + 15.2, 5, xn + 17.3, 5)
-        arr(xn + 23, 8.6, xa - 1.3, Y - 2.5, COL["R"]); stop(xn + 22.6, 8.9)
-    node(60, 35.5, "shortcut\nbias only ×c", ec=COL["R"], w=11)
-    arr(49, Y + 0.4, 55, 32.1); arr(64.5, 32.1, 72.8, Y + 2.5, COL["R"]); stop(60, 31.9)   # 둘째 블록 입력을 norm과 같은 점에서 읽는다
-    # 탐색 방향: 출발점에서 흐름을 따라 뒤로(생산자)·앞으로(소비자), 경계 층에서 멈춘다
-    arr(74, S, 11.6, S, RED, "--", 1.2, 10); arr(74, S, 89.6, S, RED, "--", 1.2, 10)
-    ax.plot([74, 74], [Y + 2.5, S], color=RED, lw=0.9, ls=":")
-    ax.text(27, S + 0.9, "region grows both ways from the start point", ha="center", va="bottom", fontsize=7.4, color=RED)
-    # 범례
-    ly = -3
-    for x0, kind, lab in ((4, "R", "data in region"), (27, "g", "reads region"), (48, "s", "search direction"), (71, "q", "search stops (edited layer)")):
-        if kind == "q":
-            ax.plot([x0 + 1.5], [ly], "s", ms=3.4, color=RED)
-        else:
-            ax.plot([x0, x0 + 4], [ly, ly], color={"R": COL["R"], "g": "#555", "s": RED}[kind], lw=1.2, ls="--" if kind == "s" else "-")
-        ax.text(x0 + 5, ly, lab, va="center", fontsize=7.2, color="#333")
-    # 멈춤 규칙(생산자/소비자별) — 2026-12-01 검토: 탐색은 방향이 아니라 영역의 모든 텐서에서 생산자·소비자를 함께 확인한다
-    ax.text(4, -7.2, "producers stop at:  writer ×c (or parameter),  bias-only ×c (input already in region)", fontsize=7.4, color=RED, va="center")
-    ax.text(4, -10.6, "consumers stop at:  norm (eps ×c²),  exit ×1/c (output leaves the region)", fontsize=7.4, color=RED, va="center")
+    stop = lambda x, y: ax.plot([x], [y], "s", ms=4.2, color=RED, zorder=6)     # 탐색이 멈추는 경계(편집하는 층)
+    tap = lambda x: ax.plot([x], [Y], "o", ms=3.2, color="#555", zorder=5)
+    node(6, Y, "entry ×c\n(writer)", ec=COL["R"], w=10.5); stop(11.6, Y)
+    node(47, Y, "add", ec=COL["R"], w=6.5, h=5.6)
+    node(74, Y, "add", ec=RED, w=6.5, h=5.6)
+    ax.text(74, Y - 4.6, "start point\n(> 32,752)", ha="center", va="top", fontsize=8.6, color=RED)
+    node(94, Y, "exit\n×1/c", ec="#2f2f2f", w=8.5); stop(89.4, Y)
+    arr(11.6, Y, 43.6, Y, COL["R"]); arr(50.4, Y, 70.6, Y, COL["R"]); arr(77.4, Y, 89.2, Y, COL["R"])
+    # 블록 하나: 입력 정규화 → f → 기록 층 → 더하기
+    node(18, 4, "norm\neps ×c²", ec="#555", w=10); node(31, 4, "block\nf(·)", ec="#b3b3b3", w=9, ls="--", tc="#666")
+    node(44, 4, "writer\n×c", ec=COL["R"], w=9)
+    tap(18); arr(18, Y - 0.4, 18, 8.5); stop(18, 8.8)
+    arr(23.4, 4, 26.1, 4); arr(35.9, 4, 39.1, 4)
+    arr(44.6, 8.4, 46.6, Y - 3.2, COL["R"]); stop(44, 8.8)
+    node(62, 38.5, "shortcut\nbias only ×c", ec=COL["R"], w=14, h=8)
+    tap(55); arr(55, Y + 0.4, 58.5, 34.1); arr(67, 34.1, 72.6, Y + 3.2, COL["R"]); stop(62, 34.1)
+    # 탐색 방향: 출발점에서 흐름을 따라 양쪽으로
+    arr(74, S, 12.2, S, RED, "--", 1.3, 11); arr(74, S, 89.4, S, RED, "--", 1.3, 11)
+    ax.text(30, S + 1.0, "region grows both ways from the start point", ha="center", va="bottom", fontsize=8.6, color=RED)
+    # 범례 두 항목
+    ly = -4
+    ax.plot([20, 25], [ly, ly], color=RED, lw=1.3, ls="--"); ax.text(26.5, ly, "search direction", va="center", fontsize=8.6, color="#333")
+    ax.plot([55.5], [ly], "s", ms=4.2, color=RED); ax.text(57.5, ly, "search stops (edited layer)", va="center", fontsize=8.6, color="#333")
     save(fig, "slide_region_search")
 
 
