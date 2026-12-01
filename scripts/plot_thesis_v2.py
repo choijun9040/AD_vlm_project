@@ -279,11 +279,11 @@ def region():
     edit = lambda x, y, t, va: ax.text(x, y, t, ha="center", va=va, fontsize=9.5, fontweight="bold", color=BLUE, zorder=5)
     tap = lambda x: ax.plot([x], [Y], "o", ms=3.4, color=GR, zorder=5)
     # ② 영역(c배 텐서) 띠
-    ax.add_patch(plt.Rectangle((26, Y - 4.4), 97, 8.8, fc="#e3ebf5", ec="none", zorder=1))
-    ax.text(28, Y + 5.2, "region (×c tensors)", ha="left", va="bottom", fontsize=9, color=BLUE)
+    ax.add_patch(plt.Rectangle((26, Y - 6), 97, 12, fc="#cddcf0", ec=BLUE, lw=1.1, ls=(0, (4, 2.5)), zorder=1))   # 진한 바탕 + 파란 점선 테두리
+    ax.text(27.8, Y + 3.7, "region (×c tensors)", ha="left", va="center", fontsize=10.5, fontweight="bold", color=BLUE, zorder=4)
     # ① 기록한 그래프: 잔차 흐름 + 블록 하나 + 다음 블록의 입력 정규화
     node(7, Y, "input", ec="#2f2f2f", w=9)
-    node(20, Y, "entry", ec=BLUE); edit(20, Y + 5, "×c", "bottom")
+    node(20, Y, "entry", ec=BLUE); edit(20, Y + 5.2, "×c", "bottom")
     node(76, Y, "add", ec=RED, w=9, tc=RED)
     node(132, Y, "exit", ec="#2f2f2f"); edit(132, Y + 5, "×1/c", "bottom")
     arr(11.8, Y, 14.3, Y); arr(25.7, Y, 71.3, Y, BLUE); arr(80.7, Y, 126.3, Y, BLUE)
@@ -296,7 +296,7 @@ def region():
     # ② 출발점에서 양쪽으로
     S = 49
     arr(76, S, 27, S, RED, "--", 1.4, 12); arr(76, S, 122, S, RED, "--", 1.4, 12)
-    ax.plot([76, 76], [Y + 4.2, S], ":", color=RED, lw=1.1, zorder=1)
+    ax.plot([76, 76], [Y + 6, S], ":", color=RED, lw=1.1, zorder=1)
     ax.text(76, S + 1.6, "start (> 32,752)  ·  region grows both ways", ha="center", va="bottom", fontsize=10, color=RED)
     # ③ 경계 층에 편집(파란 굵은 글자) → 확인
     arr(137.7, Y, 141.5, Y)
