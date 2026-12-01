@@ -1,7 +1,7 @@
 <section id="tool">
 <div class="band"></div>
 <h2 class="ttl">III. 진단 및 교정 방법 — 자동 구성 도구</h2>
-<ul class="b sp96">
+<ul class="b">
 <li><b>① 그래프 기록</b>: 작은 입력으로 한 번 실행하며 연산마다 입력 텐서의 출처(앞 연산·매개변수·외부 입력)와 모듈 경로를 기록</li>
 <li><b>② 영역 탐색</b>: 목표(32,752) 초과 연산 전부를 출발점으로, c배 해도 되는 텐서의 집합(영역)을 입력 쪽과 출력 쪽으로 넓힘
 <ul>
@@ -10,6 +10,7 @@
 </li>
 <li><b>③ 적용과 확인</b>: 식별한 층에 c로 편집을 적용하고 평가 입력에서 fp32 등가성과 fp16 상실 여부를 확인</li>
 </ul>
+<div class="fig gap"><img src="/_blob/84488ab0ee2804b2a03a729b72b00c9f" alt="영역 탐색 모식도(발표 전용, 실제 모델이 아닌 예시). 목표 초과 연산(빨강)에서 출발해 c배가 되는 텐서 영역(파란 띠)을 양쪽으로 넓히고, 생산자 쪽은 기록 층 ×c·편향만 ×c에서, 소비자 쪽은 정규화 eps ×c²·출력부 ×1/c에서 멈춘다. 빨간 사각형이 편집하는 층" style="width:994px; height:537px;"></div>
 <img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
 <img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>

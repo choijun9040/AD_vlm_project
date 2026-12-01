@@ -23,6 +23,7 @@
 
 파일 이름은 원고 합본의 <그림 N>에 맞춘다(png만). 그림 순서가 바뀌어 번호가 달라지면 `scripts/build_thesis.py`가 멈추므로 파일 이름을 함께 바꾼다.
 표 이미지는 `figures/tables/table_NN.png`(<표 N>, `scripts/tables_to_latex.py`)이다.
+발표 전용 그림(원고 번호 없음): `figures/slide_region_search.png` — 자동 구성 도구의 영역 탐색 모식도(`plot_thesis_v2.region()`). 원고 그림 5는 방향별 문구가 실제 탐색과 다르게 읽혀 생략했고, 이 판은 「region grows both ways」와 생산자/소비자별 멈춤 규칙으로 바로잡은 것이다. 석사학위 발표자료 11쪽에서 쓴다.
 
 ## 캡션
 

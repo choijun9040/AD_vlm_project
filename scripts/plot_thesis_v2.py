@@ -29,7 +29,7 @@ FIGNUM = {"fig_teaser": 1, "fig_flow": 2, "fig_resid_schematic": 3, "fig_block_p
 
 
 def save(fig, name):
-    name = f"fig_{FIGNUM[name]:02d}"
+    name = f"fig_{FIGNUM[name]:02d}" if name in FIGNUM else name   # 원고 번호가 없는 그림(발표 전용)은 이름 그대로
     fig.savefig(OUT / f"{name}.png", bbox_inches="tight")
     plt.close(fig)
     print("저장", OUT / f"{name}.png")
@@ -267,11 +267,11 @@ def region():
     """그림 3-2: 자동 구성 도구의 영역 탐색 모식도 (실제 모델이 아니다). 2026-12-01 개정 2: 탐색 화살표를 흐름 바로 위에 두고
     경계 층(편집하는 층)에서 멈춤 표시, 편집하지 않는 block f(·)는 점선, 범례 한 줄, 둘째 블록의 norm·shortcut은 한 분기점."""
     from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    fig, ax = plt.subplots(figsize=(7.2, 3.3)); ax.set_xlim(0, 100); ax.set_ylim(-4.5, 42); ax.axis("off")
+    fig, ax = plt.subplots(figsize=(7.2, 3.8)); ax.set_xlim(0, 100); ax.set_ylim(-12.5, 42); ax.axis("off")
     Y, S, RED = 21, 28.5, COL["fp16"]
     ax.add_patch(plt.Rectangle((1.5, Y - 3), 86.5, 6, fc="#e8eef6", ec="none"))
-    ax.text(13, Y + 3.4, "region: tensors scaled by c", fontsize=6.8, color=COL["R"], va="bottom")
-    def node(x, y, t, ec="#777", w=8, h=6.4, fs=6.8, ls="-", tc="black"):
+    ax.text(13, Y + 3.4, "region: tensors scaled by c", fontsize=7.4, color=COL["R"], va="bottom")
+    def node(x, y, t, ec="#777", w=8, h=6.4, fs=7.4, ls="-", tc="black"):
         ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.35", fc="white", ec=ec, lw=1.1, ls=ls))
         ax.text(x, y, t, ha="center", va="center", fontsize=fs, color=tc)
     def arr(x1, y1, x2, y2, c="#555", ls="-", lw=1, ms=9):
@@ -281,7 +281,7 @@ def region():
     node(6, Y, "entry ×c\n(writer)", ec=COL["R"], w=9); stop(11.2, Y)
     node(38, Y, "add", ec=COL["R"], w=5.5, h=4.6)
     node(74, Y, "add", ec=RED, w=5.5, h=4.6)
-    ax.text(81.5, Y - 4.6, "start point\n(> 32,752)", ha="center", va="top", fontsize=6.6, color=RED)
+    ax.text(81.5, Y - 4.6, "start point\n(> 32,752)", ha="center", va="top", fontsize=7.2, color=RED)
     node(94, Y, "exit\n×1/c", ec="#2f2f2f", w=7); stop(90.2, Y)
     arr(11, Y, 35.1, Y, COL["R"]); arr(40.9, Y, 71.1, Y, COL["R"]); arr(76.9, Y, 88.9, Y, COL["R"])
     for xn, xa in ((15, 38), (49, 74)):                             # 블록: 입력 정규화 → f → 기록 층 → 더하기
@@ -295,8 +295,7 @@ def region():
     # 탐색 방향: 출발점에서 흐름을 따라 뒤로(생산자)·앞으로(소비자), 경계 층에서 멈춘다
     arr(74, S, 11.6, S, RED, "--", 1.2, 10); arr(74, S, 89.6, S, RED, "--", 1.2, 10)
     ax.plot([74, 74], [Y + 2.5, S], color=RED, lw=0.9, ls=":")
-    ax.text(30, S + 0.9, "search backward (producers) until writer / bias-only", ha="center", va="bottom", fontsize=6.6, color=RED)
-    ax.text(82, S + 0.9, "forward (consumers)\nuntil norm / exit", ha="center", va="bottom", fontsize=6.6, color=RED)
+    ax.text(27, S + 0.9, "region grows both ways from the start point", ha="center", va="bottom", fontsize=7.4, color=RED)
     # 범례
     ly = -3
     for x0, kind, lab in ((4, "R", "data in region"), (27, "g", "reads region"), (48, "s", "search direction"), (71, "q", "search stops (edited layer)")):
@@ -304,8 +303,11 @@ def region():
             ax.plot([x0 + 1.5], [ly], "s", ms=3.4, color=RED)
         else:
             ax.plot([x0, x0 + 4], [ly, ly], color={"R": COL["R"], "g": "#555", "s": RED}[kind], lw=1.2, ls="--" if kind == "s" else "-")
-        ax.text(x0 + 5, ly, lab, va="center", fontsize=6.6, color="#333")
-    save(fig, "fig_region")
+        ax.text(x0 + 5, ly, lab, va="center", fontsize=7.2, color="#333")
+    # 멈춤 규칙(생산자/소비자별) — 2026-12-01 검토: 탐색은 방향이 아니라 영역의 모든 텐서에서 생산자·소비자를 함께 확인한다
+    ax.text(4, -7.2, "producers stop at:  writer ×c (or parameter),  bias-only ×c (input already in region)", fontsize=7.4, color=RED, va="center")
+    ax.text(4, -10.6, "consumers stop at:  norm (eps ×c²),  exit ×1/c (output leaves the region)", fontsize=7.4, color=RED, va="center")
+    save(fig, "slide_region_search")
 
 
 def qwen_qual():
