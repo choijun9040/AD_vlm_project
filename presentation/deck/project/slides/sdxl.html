@@ -4,8 +4,8 @@
 <div class="fig"><img src="/_blob/a56eaf7df9d00538a4bdf27415da5572" alt="표 5. SDXL VAE 디코더 실행 결과: 원본 VAE fp16 149/149 상실, FP16-Fix와 잔차 재조정 0/149, PSNR 중앙 47.4 대 67.8 dB" style="width:1584px; height:318px;"></div>
 <ul class="b sp80 gap">
 <li>진단 최댓값 1,351,680 (마지막 업 블록 셋째 잔차 블록 덧셈) → c = 1/64. fp32 등가성 코사인 최소 0.9999999999999998</li>
-<li>두 처방 모두 상실 없음. 원본 출력 대비 상대 오차는 FP16-Fix가 잔차 재조정의 <span class="key"><b>10배 이상</b></span> (0.0222 대 0.00209)</li>
-<li>원본 VAE를 bf16으로 실행해도(0.0143) FP16-Fix보다 원본에 가까움 → FP16-Fix의 차이는 형식이 아니라 미세조정으로 바뀐 함수에서 옴</li>
+<li>두 처방 모두 상실 없음. 원본 출력 대비 상대 오차는 FP16-Fix가 잔차 재조정의 <span class="key"><b>10배 이상</b></span> (0.02220 대 0.00209)</li>
+<li>원본 VAE를 bf16으로 실행해도(0.01431) FP16-Fix보다 원본에 가까움 → FP16-Fix의 차이는 형식이 아니라 미세조정으로 바뀐 함수에서 옴</li>
 </ul>
 <img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
 <img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">

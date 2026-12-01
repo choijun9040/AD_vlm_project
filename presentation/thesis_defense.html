@@ -239,8 +239,8 @@
     <div class="fig"><img src="../figures/tables/table_05.png" alt="표 5" style="width:1400px"></div>
     <ul style="margin-top:22px">
       <li>진단 최댓값 1,351,680 (마지막 업 블록 셋째 잔차 블록 덧셈) → c = 1/64. fp32 등가성 코사인 최소 0.9999999999999998</li>
-      <li>두 처방 모두 상실 없음. 원본 출력 대비 상대 오차는 FP16-Fix가 잔차 재조정의 <span class="key">10배 이상</span> (0.0222 대 0.00209)</li>
-      <li>원본 VAE를 bf16으로 실행해도(0.0143) FP16-Fix보다 원본에 가까움 → FP16-Fix의 차이는 형식이 아니라 미세조정으로 바뀐 함수에서 옴</li>
+      <li>두 처방 모두 상실 없음. 원본 출력 대비 상대 오차는 FP16-Fix가 잔차 재조정의 <span class="key">10배 이상</span> (0.02220 대 0.00209)</li>
+      <li>원본 VAE를 bf16으로 실행해도(0.01431) FP16-Fix보다 원본에 가까움 → FP16-Fix의 차이는 형식이 아니라 미세조정으로 바뀐 함수에서 옴</li>
     </ul>
   </div>
 </section>
