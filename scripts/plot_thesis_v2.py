@@ -265,10 +265,10 @@ def flow():
 
 def region():
     """발표 전용 그림(figures/slide_region_search.png): 자동 구성 도구 모식도 (실제 모델이 아니다).
-    2026-12-01 개정: ①그래프 기록 ②영역 탐색 ③적용과 확인을 그래프 하나에 겹쳐 그림 — 같은 연산이 한 번씩만 나오고,
+    2026-12-01 개정(그림 안 ①②③ 번호와 ①·③ 설명 줄은 이어서 삭제, 슬라이드 글머리와 중복): ①그래프 기록 ②영역 탐색 ③적용과 확인을 그래프 하나에 겹쳐 그림 — 같은 연산이 한 번씩만 나오고,
     회색 상자 = 기록한 연산, 파란 띠 = 영역, 빨강 = 출발점·탐색 방향, 파란 굵은 글자 = 경계 층에 적용하는 편집."""
     from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    fig, ax = plt.subplots(figsize=(10.0, 3.9)); ax.set_xlim(0, 160); ax.set_ylim(0, 62); ax.axis("off")
+    fig, ax = plt.subplots(figsize=(10.0, 3.4)); ax.set_xlim(0, 160); ax.set_ylim(5, 56); ax.axis("off")
     RED, BLUE, GR = COL["fp16"], COL["R"], "#555"
     Y = 34
     def node(x, y, t, ec=GR, w=11, h=7, fs=9.5, ls="-", tc="black"):
@@ -293,19 +293,17 @@ def region():
     arr(34, Y - 0.4, 34, 16.7); arr(39.7, 13, 43.3, 13); arr(56.7, 13, 60.3, 13); arr(67.5, 16.7, 74.5, Y - 3.7, BLUE)
     node(98, 13, "norm"); edit(98, 7.6, "eps ×c²", "top")
     arr(98, Y - 0.4, 98, 16.7); arr(103.7, 13, 109, 13); ax.text(110, 13, "next block …", ha="left", va="center", fontsize=9, color="#888")
-    ax.text(1, 58.5, "① trace graph: ops with input sources + module path", ha="left", va="center", fontsize=10, color="#222")
     # ② 출발점에서 양쪽으로
     S = 49
     arr(76, S, 27, S, RED, "--", 1.4, 12); arr(76, S, 122, S, RED, "--", 1.4, 12)
     ax.plot([76, 76], [Y + 4.2, S], ":", color=RED, lw=1.1, zorder=1)
-    ax.text(76, S + 1.6, "② search: from the start (> 32,752), the region grows both ways", ha="center", va="bottom", fontsize=10, color=RED)
+    ax.text(76, S + 1.6, "start (> 32,752)  ·  region grows both ways", ha="center", va="bottom", fontsize=10, color=RED)
     # ③ 경계 층에 편집(파란 굵은 글자) → 확인
     arr(137.7, Y, 141.5, Y)
     ax.add_patch(FancyBboxPatch((142, Y - 8), 17, 16, boxstyle="round,pad=0.3", fc="#f6f6f4", ec=GR, lw=1.2, zorder=3))
     ax.text(150.5, Y + 3.6, "fp32\nequivalent?", ha="center", va="center", fontsize=9, zorder=4)
     ax.text(150.5, Y - 3.8, "fp16\noutput loss?", ha="center", va="center", fontsize=9, zorder=4)
     ax.text(150.5, Y + 9.8, "check", ha="center", va="bottom", fontsize=9.5, color=BLUE)
-    ax.text(159, 3.0, "③ apply: edit boundary layers with c (blue), then check", ha="right", va="center", fontsize=10, color=BLUE)
     save(fig, "slide_region_search")
 
 
