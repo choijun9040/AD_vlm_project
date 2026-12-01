@@ -39,7 +39,7 @@ section { background: var(--paper); padding: 168px 72px 112px; box-sizing: borde
 .gap { margin-top: 24px; }
 .row { display: flex; gap: 40px; align-items: flex-start; }
 .col { flex: 1; }
-.formula { margin: 24px 0; font-size: 40px; text-align: center; color: var(--ink); }
+.formula { margin: 24px 0; font-size: 34px; text-align: center; color: var(--ink); }
 .note { font-size: 30px; color: var(--muted); }
 /* 표지 */
 .cover { padding: 0; }
