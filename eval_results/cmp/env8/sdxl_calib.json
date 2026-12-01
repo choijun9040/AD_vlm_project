@@ -1,0 +1,12 @@
+{
+ "prompts": "rev44 진단(nuScenes 학습 장면 설명) 1~100번",
+ "seeds": [
+  0,
+  99
+ ],
+ "max_worst": 1351680.0,
+ "point": "up_blocks.3.resnets.2::add#0",
+ "any_exceed_rate": 1.0,
+ "first_exceed": "up_blocks.2.upsamplers.0.conv::convolution#0",
+ "c": 0.015625
+}

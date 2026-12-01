@@ -14,16 +14,16 @@
 \setlength{\tymin}{2.4cm}
 \begin{document}
 \small
-\noindent\textbf{<표 7>} FLUX.1-schnell 변환기 구성별 결과 (PartiPrompts 100개, 4스텝, 원본 fp32 출력 대비)\par\smallskip
+\noindent\textbf{<표 7>} FLUX.1-schnell 변환기 구성별 결과 (운전 장면 프롬프트 149개, 4스텝, 원본 fp32 출력 대비)\par\smallskip
 \begin{tabulary}{17cm}{>{\raggedright\arraybackslash}p{2.9cm}cCC}
 \toprule
 \textbf{구성} & \textbf{상실} & \textbf{최종 잠재 상대 오차 중앙 (최대)} & \textbf{PSNR 중앙 (최소)} \\
 \midrule
-bf16 & 0/100 & 0.125 (0.401) & 29.2 dB (18.1) \\
-fp16, 클리핑 끔 & 100/100 & — & — \\
-fp16, diffusers 기본(±65,504 클리핑) & 0/100 & 0.138 (0.839) & 27.8 dB (10.9) \\
-Draw Things[9] 공개 설정 (잔차 fp32) & 0/100 & 0.306 (1.14) & 20.3 dB (7.8) \\
-fp16 + RR (c = 1/8) & 0/100 & 0.0602 (0.264) & 36.0 dB (20.2) \\
+bf16 & 0/149 & 0.153 (0.324) & 27.1 dB (19.2) \\
+fp16, 클리핑 끔 & 149/149 & — & — \\
+fp16, diffusers 기본(±65,504 클리핑) & 0/149 & 0.166 (0.403) & 25.7 dB (17.8) \\
+Draw Things[9] 공개 설정 (잔차 fp32) & 0/149 & 0.323 (0.642) & 19.8 dB (14.2) \\
+fp16 + RR (c = 1/8) & 0/149 & 0.0763 (0.141) & 32.9 dB (26.9) \\
 \bottomrule
 \end{tabulary}
 \end{document}

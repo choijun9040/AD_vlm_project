@@ -65,7 +65,7 @@ def pool(a):
     else:
         d["analysis"] = analyze(d)
     Path(a.out).write_text(json.dumps(d, ensure_ascii=False, indent=1))
-    print(json.dumps(d["analysis"], ensure_ascii=False, indent=1)); RS.done(); print(f"저장: {a.out}")
+    print(json.dumps(d.get("analysis_rev44") or d.get("analysis"), ensure_ascii=False, indent=1)); RS.done(); print(f"저장: {a.out}")
 
 
 def margin(a):

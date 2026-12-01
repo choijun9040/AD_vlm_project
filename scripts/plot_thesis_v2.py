@@ -64,8 +64,8 @@ def calib_c():
         for t in (280, 1120):
             cal = J(f"calib100_gemma_{m}_{t}.json")
             rows.append((f"{mm}·{t}", cal["max_worst"], J(f"dlm_diag_gemma_{m}_{t}.json")["diagnosis_bf16"]["max_worst"], cal["c"]))
-    sc = J("sdxl_calib.json"); rows.append(("SDXL VAE dec.", sc["max_worst"], J("env3/sdxl_gen_cmp.json")["diag_orig"]["max_worst"], sc["c"]))
-    rows.append(("FLUX.1-schnell", J("flux_calib.json")["diagnosis_bf16"]["max_worst"], J("flux_cmp.json")["diagnosis_bf16"]["max_worst"], J("flux_rev35.json")["c"]))
+    sc = J("env8/sdxl_calib.json"); rows.append(("SDXL VAE dec.", sc["max_worst"], J("env8/sdxl_gen_cmp.json")["diag_orig"]["max_worst"], sc["c"]))   # 개정 44: 운전 장면 프롬프트
+    fc = J("env8/flux_calib.json")["diagnosis_bf16"]; rows.append(("FLUX.1-schnell", fc["max_worst"], fc["max_worst"], J("env8/flux_rev35.json")["c"]))
     fig, ax = plt.subplots(figsize=(7.2, 2.7))                          # 2026-11-10 사용자 「평가 최댓값 생략, 그림은 안 1」: 측정용 M과 c만
     x = range(len(rows))
     ax.bar(list(x), [r[1] for r in rows], 0.55, color="#4a4f55", label="max $M$ (100 diagnosis inputs)")
@@ -80,10 +80,10 @@ def calib_c():
 
 
 def fidelity():
-    q, f, g = J("env4/dlm_fid_qwen.json"), J("flux_rev35.json"), J("env3/sdxl_gen_cmp.json")   # Qwen 개정 40·SDXL 개정 39(TF32 끔), FLUX 개정 35(같은 실행)
-    b = J("env5/sdxl_gen_bf16.json")                                   # 개정 41: SDXL 원래 VAE bf16 (vast3, 같은 환경 판정 통과)
-    groups = [("SDXL VAE\ndecoder\n(100)", [("bf16", b["orig_bf16"]["rel_err"]["median"], "bf16"), ("FP16-Fix", g["fix_fp16"]["rel_err"]["median"], "prior"), ("RR", g["resid_eps1_fp16"]["rel_err"]["median"], "R")]),
-              ("FLUX.1-\nschnell\n(100)", [("bf16", f["bf16"]["rel_err_vs_fp32"]["median"], "bf16"),
+    q, f = J("env4/dlm_fid_qwen.json"), J("env8/flux_rev35.json")      # Qwen 개정 40, FLUX 개정 44(운전 장면 149, 같은 실행)
+    b = J("env8/sdxl_gen_bf16.json")                                   # 개정 44: SDXL 원본 bf16·FP16-Fix·RR 같은 실행(149)
+    groups = [("SDXL VAE\ndecoder\n(149)", [("bf16", b["orig_bf16"]["rel_err"]["median"], "bf16"), ("FP16-Fix", b["fix_fp16"]["rel_err"]["median"], "prior"), ("RR", b["resid_fp16"]["rel_err"]["median"], "R")]),
+              ("FLUX.1-\nschnell\n(149)", [("bf16", f["bf16"]["rel_err_vs_fp32"]["median"], "bf16"),
                                                  ("Draw Things", f["b2_drawthings_engine"]["rel_err_vs_fp32"]["median"], "prior"),   # 2026-11-11 (b2) 하나만
                                                  ("RR", f["c_resid"]["rel_err_vs_fp32"]["median"], "R")]),
               ("Qwen2.5-\nVL-3B\n(799)", [("bf16", q["bf16"]["rel_err"]["median"], "bf16"), ("RR", q["fp16_resid"]["rel_err"]["median"], "R")])]
@@ -313,9 +313,10 @@ def block_profile():
 
 
 def flux_qual():
-    """그림 5-x: FLUX.1-schnell 정성 결과 — PartiPrompts 1~4번, 원본 fp32·fp16 클리핑 끔·Draw Things 공개 설정·fp16 + RR (개정 42 ②)."""
+    """그림 5-6: FLUX.1-schnell 정성 결과 — 운전 장면 평가 프롬프트 1~4번, 원본 fp32·fp16 클리핑 끔·Draw Things 공개 설정·fp16 + RR (개정 44)."""
     from PIL import Image
-    D = C / "env6/flux_qual"
+    import textwrap
+    D = C / "env8/flux_qual"
     d = json.load(open(D / "flux_qual.json"))
     rows = [("fp32", "original fp32", None), ("fp16_noclip", "fp16, no clipping", "fp16_noclip"),
             ("drawthings", "Draw Things", "drawthings"), ("resid", "fp16 + RR", "resid")]
@@ -326,7 +327,8 @@ def flux_qual():
             for sp in ax.spines.values():
                 sp.set_visible(False)
             if r == 0:
-                ax.set_title(f"\u201c{d['prompts'][i]}\u201d", fontsize=8)
+                desc = d["prompts"][i].split(": ", 1)[1]                      # 고정 접두어는 캡션에 적고 장면 설명만
+                ax.set_title("\n".join(textwrap.wrap(desc, 24)), fontsize=7)
             if i == 0:
                 ax.set_ylabel(lab, fontsize=8)
             if key:

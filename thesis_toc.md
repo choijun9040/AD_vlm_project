@@ -1,10 +1,10 @@
-<!-- 자동 생성: scripts/build_thesis.py (2026-11-30). 직접 고치지 말 것 — 장별 초안을 고치고 다시 생성한다. -->
+<!-- 자동 생성: scripts/build_thesis.py (2026-12-01). 직접 고치지 말 것 — 장별 초안을 고치고 다시 생성한다. -->
 
 # 비전-언어 모델과 확산 모델의 저정밀 배포를 위한 오버플로 진단 및 잔차 재조정
 
 *Overflow Diagnosis and Residual Rescaling for Low-Precision Deployment of Vision-Language and Diffusion Models*
 
-석사학위논문 목차 · 합본 생성 2026-11-30 · 학교 양식 적용 전
+석사학위논문 목차 · 합본 생성 2026-12-01 · 학교 양식 적용 전
 
 ---
 
@@ -75,7 +75,7 @@ Supervised by Professor ○○○*
 Deploying vision-language models (VLMs) and diffusion models on edge accelerators without bf16 support requires fp16, and an
 activation above the fp16 limit (65,504) destroys the entire output. The vision encoder of Qwen2.5-VL-3B loses its output on 71.5% of
 799 DriveLM images, and that of Gemma 4 on all of them along a deployment path without upcasting; the SDXL VAE decoder loses it on all
-100 generated latents, and FLUX.1-schnell on all 100 prompts without value clipping.
+149 latents generated from driving-scene prompts, and FLUX.1-schnell on all 149 driving-scene prompts without value clipping.
 
 Existing remedies upcast overflowing operations to fp32, fine-tune the model (SDXL-VAE-FP16-Fix), or rescale fixed blocks (Draw Things);
 they need an fp32 path, change the model's output, or must be tuned per model.
@@ -85,7 +85,7 @@ evaluation data, and **residual rescaling**, a training-free edit that shrinks t
 while leaving the fp32 function unchanged. The layers to edit are found automatically from the operation graph.
 
 With residual rescaling, no fp16 output loss was observed on the evaluation inputs of any target, and the output was closer to the original fp32 output than with existing remedies: a
-median PSNR of 67.2 dB versus 46.1 dB for SDXL-VAE-FP16-Fix, and a median final-latent error of 0.0602 versus 0.306 for Draw Things on
+median PSNR of 67.8 dB versus 47.4 dB for SDXL-VAE-FP16-Fix, and a median final-latent error of 0.0763 versus 0.323 for Draw Things on
 FLUX.1-schnell. On the VLMs, its error was about one third of that of bf16, and the corrected Qwen vision encoder showed no output loss on any
 image with TensorRT fp16 engines on an A100 and a Jetson Orin Nano.
 
@@ -104,16 +104,16 @@ output small while no fp16 output loss is observed on the evaluated inputs.
 표 2. 대상 모델에서 잔차 재조정이 변경하는 층  
 표 3. 대상 모델과 형식을 변경한 범위  
 표 4. 평가 데이터, 진단 집합, 후보 집합  
-표 5. SDXL VAE 디코더 실행 결과 (생성 잠재 100개, 원본 fp32 출력 대비)  
+표 5. SDXL VAE 디코더 실행 결과 (운전 장면 생성 잠재 149개, 원본 fp32 출력 대비)  
 표 6. COCO val2017 재구성 결과 (5,000장, 원문 조건, LPIPS는 원문 재현 설정)  
-표 7. FLUX.1-schnell 변환기 구성별 결과 (PartiPrompts 100개, 4스텝, 원본 fp32 출력 대비)  
+표 7. FLUX.1-schnell 변환기 구성별 결과 (운전 장면 프롬프트 149개, 4스텝, 원본 fp32 출력 대비)  
 표 8. 공식 VLM 진단과 fp16 상실 (진단용 DriveLM 학습 100장, 평가 DriveLM 검증 799장)  
 표 9. Qwen2.5-VL-3B 비전 인코더 출력 차이 (799장, 원본 fp32 출력 대비)  
 표 10. Gemma 4 비전 인코더 출력 차이 (경로 (ii), 799장, 원본 fp32 출력 대비)  
 표 11. A100 TensorRT 엔진 상실과 지연 (공식 Qwen 비전 인코더, 799장, 896×1596)  
 표 12. Jetson Orin Nano 상실과 지연 (공식 Qwen 비전 인코더, 799장, 896×1596, 15W)  
 표 13. 자동 구성 도구 결과 (다섯 대상, 진단 집합 100개로 구성, 코사인과 상실은 평가 입력)  
-표 14. N개로 결정한 c가 본 논문의 c와 일치한 횟수 (시드 1,000개 중, 후보 집합 1,000개에서 재표집)  
+표 14. N개로 결정한 c가 본 논문의 c와 일치한 횟수 (시드 1,000개 중, 후보 집합 500개에서 재표집)  
 표 15. 목표 여유별 c와 평가 입력 결과 (원본 fp32 출력 대비)  
 부록 표 1. 측정 환경
 

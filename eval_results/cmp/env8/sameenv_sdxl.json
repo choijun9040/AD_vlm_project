@@ -1,0 +1,23 @@
+{
+ "n": 100,
+ "latents": "data/rev44/old_sdxl_gen_cmp.latents.pt",
+ "tf32": false,
+ "torch": "2.11.0+cu128",
+ "diffusers": "0.41.0",
+ "gpu": "NVIDIA A100-SXM4-80GB",
+ "rev_vae": "6f5909a7",
+ "runs": {
+  "0.015625": {
+   "c": 0.015625,
+   "nonfinite": 0,
+   "rel_err": {
+    "median": 0.0026167312625975814,
+    "max": 0.005849362434544405
+   },
+   "psnr_db": {
+    "median": 67.18390079621793,
+    "min": 59.07816821164269
+   }
+  }
+ }
+}

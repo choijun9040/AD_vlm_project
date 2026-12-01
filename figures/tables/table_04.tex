@@ -17,12 +17,12 @@
 \noindent\textbf{<표 4>} 평가 데이터, 진단 집합, 후보 집합\par\smallskip
 \begin{tabulary}{17cm}{lCCC}
 \toprule
-\textbf{모델} & \textbf{평가} & \textbf{진단 (c)} & \textbf{후보 집합 (민감도, 진단 집합 포함)} \\
+\textbf{모델} & \textbf{평가} & \textbf{진단 (c)} & \textbf{후보 집합 (민감도, 진단 집합 제외)} \\
 \midrule
-Qwen2.5-VL-3B, Gemma 4 & DriveLM[5] 검증 전방 카메라 799장 & DriveLM 학습 전방 카메라 100장 & DriveLM 학습 전방 카메라 1,000장 \\
-SDXL VAE (재구성) & COCO[11] val2017 5,000장 & COCO train2017 100장 & COCO train2017 1,000장 \\
-SDXL VAE (생성 잠재) & PartiPrompts[27] 1\textasciitilde{}100번 & PartiPrompts 101\textasciitilde{}200번 & PartiPrompts 101\textasciitilde{}1,100번 \\
-FLUX.1-schnell & PartiPrompts 1\textasciitilde{}100번 & PartiPrompts 101\textasciitilde{}200번 & PartiPrompts 101\textasciitilde{}1,100번 \\
+Qwen2.5-VL-3B, Gemma 4 & DriveLM[5] 검증 전방 카메라 799장 & DriveLM 학습 전방 카메라 100장 & DriveLM 학습 전방 카메라 500장 \\
+SDXL VAE (재구성) & COCO[11] val2017 5,000장 & COCO train2017 100장 & COCO train2017 500장 \\
+SDXL VAE (생성 잠재) & DriveLM 검증 장면 설명 149개 & DriveLM 학습 장면 설명 100개 & DriveLM 학습 장면 설명 500개 \\
+FLUX.1-schnell & DriveLM 검증 장면 설명 149개 & DriveLM 학습 장면 설명 100개 & DriveLM 학습 장면 설명 500개 \\
 \bottomrule
 \end{tabulary}
 \end{document}

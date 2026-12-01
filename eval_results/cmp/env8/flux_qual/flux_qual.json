@@ -1,0 +1,81 @@
+{
+ "n": 4,
+ "c": 0.125,
+ "torch": "2.11.0+cu128",
+ "diffusers": "0.41.0",
+ "fp16_accumulation": true,
+ "prompts": [
+  "A dashcam photo of a driving scene: Rain, industrial, turn right, turn right, parked cars",
+  "A dashcam photo of a driving scene: Follow bus, parked cars, trash cans, parked bicycles, nature",
+  "A dashcam photo of a driving scene: Barriers, peds loading car trunk, luggage on sidewalk, parked bicycles, lane change",
+  "A dashcam photo of a driving scene: Parked bicycle, pedestrian, parked cars, cyclist, construction zone"
+ ],
+ "rows": {
+  "fp16_noclip": [
+   {
+    "i": 0,
+    "finite": false,
+    "rel": null
+   },
+   {
+    "i": 1,
+    "finite": false,
+    "rel": null
+   },
+   {
+    "i": 2,
+    "finite": false,
+    "rel": null
+   },
+   {
+    "i": 3,
+    "finite": false,
+    "rel": null
+   }
+  ],
+  "drawthings": [
+   {
+    "i": 0,
+    "finite": true,
+    "rel": 0.232614405523996
+   },
+   {
+    "i": 1,
+    "finite": true,
+    "rel": 0.2931052395717484
+   },
+   {
+    "i": 2,
+    "finite": true,
+    "rel": 0.41023004200532426
+   },
+   {
+    "i": 3,
+    "finite": true,
+    "rel": 0.3697543690948856
+   }
+  ],
+  "resid": [
+   {
+    "i": 0,
+    "finite": true,
+    "rel": 0.060809197065901315
+   },
+   {
+    "i": 1,
+    "finite": true,
+    "rel": 0.08651573213527071
+   },
+   {
+    "i": 2,
+    "finite": true,
+    "rel": 0.09646919325727726
+   },
+   {
+    "i": 3,
+    "finite": true,
+    "rel": 0.08540703300631615
+   }
+  ]
+ }
+}

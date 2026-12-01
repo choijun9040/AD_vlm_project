@@ -18,9 +18,11 @@ PY
 }
 log "개정 44 사슬 시작 — $(nvidia-smi --query-gpu=name --format=csv,noheader)"
 $PY -c 'from huggingface_hub import snapshot_download as s
-for r, pat in (("stabilityai/stable-diffusion-xl-base-1.0", None), ("stabilityai/sdxl-vae", None), ("madebyollin/sdxl-vae-fp16-fix", None),
-               ("black-forest-labs/FLUX.1-schnell", ["model_index.json","scheduler/*","transformer/*","vae/*","text_encoder/*","text_encoder_2/*","tokenizer/*","tokenizer_2/*"])):
-    s(r, allow_patterns=pat); print("받음", r)' >> logs/rev44_dl.log 2>&1 || { log "내려받기 실패 — HF 로그인 확인"; exit 1; }
+W = ["*.json", "*.txt"]                                    # 설정·토크나이저 + 실제로 읽는 가중치만(fp16 변형, VAE는 safetensors 하나)
+for r, pat in (("stabilityai/stable-diffusion-xl-base-1.0", W + ["tokenizer*/*", "scheduler/*", "unet/diffusion_pytorch_model.fp16.safetensors",
+                 "text_encoder/model.fp16.safetensors", "text_encoder_2/model.fp16.safetensors", "vae/diffusion_pytorch_model.fp16.safetensors"]),
+               ("stabilityai/sdxl-vae", W + ["diffusion_pytorch_model.safetensors"]), ("madebyollin/sdxl-vae-fp16-fix", W + ["diffusion_pytorch_model.safetensors"])):
+    s(r, allow_patterns=pat); print("받음", r)' >> logs/rev44_dl.log 2>&1 || { log "SDXL 내려받기 실패"; exit 1; }
 
 # 0 같은 환경 판정 — 기존 SDXL 생성 잠재(PartiPrompts 1~100)를 c = 1/64로: 상대 오차 중앙 0.0026167312625975814와 0.0005 이내
 step rev44_sameenv $O/sameenv_sdxl.json -- bash -c "$PY scripts/sens_sdxl.py margin --latents data/rev44/old_sdxl_gen_cmp.latents.pt --c_list 0.015625 --out $O/sameenv_sdxl.json >> logs/rev44_sameenv.log 2>&1" || exit 1
@@ -36,7 +38,9 @@ step rev44_sdxl_view $O/sdxl_gen_view.png -- bash -c "$PY scripts/cmp_sdxl_view.
 step rev44_sdxl_margin $O/margin_sdxl.json -- bash -c "$PY scripts/sens_sdxl.py margin --latents $O/sdxl_gen_cmp.latents.pt --c_list $(clist $MS) --out $O/margin_sdxl.json >> logs/rev44_sdxl.log 2>&1" || exit 1
 step rev44_sdxl_sens $O/sens_sdxl.json -- bash -c "$PY scripts/sens_sdxl.py pool --tsv $P/prompts_cand.tsv --extra_start 0 --extra_n 500 --rev44 --calib_lat $O/sdxl_calib.latents.pt --label 'rev44 진단 100 + 후보 500(진단 제외)' --out $O/sens_sdxl.json >> logs/rev44_sdxl.log 2>&1" || exit 1
 
-# ── FLUX.1-schnell ──
+# ── FLUX.1-schnell ── (게이트 모델: HF 로그인 뒤. 로그인 전이면 기다린다 — SDXL 단계는 먼저 진행)
+until $PY -c 'from huggingface_hub import snapshot_download as s; s("black-forest-labs/FLUX.1-schnell", allow_patterns=["model_index.json","scheduler/*","transformer/*","vae/*","text_encoder/*","text_encoder_2/*","tokenizer/*","tokenizer_2/*"]); print("받음 FLUX")' >> logs/rev44_dl.log 2>&1; do
+  log "FLUX 내려받기 실패 — HF 로그인 기다림(5분 뒤 다시)"; sleep 300; done
 for s in diag:100 eval:149 cand:500; do n=${s%%:*}; k=${s##*:}
   step rev44_flux_emb_$n $O/flux_prompts_$n.pt -- bash -c "$PY scripts/flux_embed.py --tsv $P/prompts_$n.tsv --start 0 --n $k --label $P/prompts_$n.tsv --out $O/flux_prompts_$n.pt >> logs/rev44_flux.log 2>&1" || exit 1
 done

@@ -1,0 +1,74 @@
+{
+ "n": 149,
+ "c": 0.015625,
+ "prompts": "rev44 평가(DriveLM 검증 149개 장면 설명)",
+ "gen": {
+  "steps": 30,
+  "cfg": 5.0,
+  "size": 1024
+ },
+ "orig_fp16": {
+  "nonfinite": 149,
+  "rate": 1.0,
+  "rel_err": {
+   "median": null,
+   "p99": null
+  },
+  "psnr_db": {
+   "median": null,
+   "min": null
+  }
+ },
+ "fix_fp16": {
+  "nonfinite": 0,
+  "rate": 0.0,
+  "rel_err": {
+   "median": 0.02220004093908446,
+   "p99": 0.04390917751804944
+  },
+  "psnr_db": {
+   "median": 47.372166165538104,
+   "min": 40.77712257118438
+  }
+ },
+ "resid_eps1_equivalence_cos_min": 0.9999999999999998,
+ "resid_eps1_fp16": {
+  "nonfinite": 0,
+  "rate": 0.0,
+  "rel_err": {
+   "median": 0.0020852835433091926,
+   "p99": 0.004143634776706166
+  },
+  "psnr_db": {
+   "median": 67.8319775083445,
+   "min": 61.395043971614854
+  }
+ },
+ "resid_eps0_equivalence_cos_min": 0.9999999999999862,
+ "resid_eps0_fp16": {
+  "nonfinite": 0,
+  "rate": 0.0,
+  "rel_err": {
+   "median": 0.0020852835433091926,
+   "p99": 0.004143634776706166
+  },
+  "psnr_db": {
+   "median": 67.8319775083445,
+   "min": 61.395043971614854
+  }
+ },
+ "diag_orig": {
+  "max_worst": 1425408.0,
+  "point": "up_blocks.3.resnets.2::add#0",
+  "headroom_worst": 0.04595456178160919,
+  "any_exceed_rate": 1.0,
+  "first_exceed": "up_blocks.2.upsamplers.0.conv::convolution#0"
+ },
+ "diag_resid": {
+  "max_worst": 22272.0,
+  "point": "up_blocks.3.resnets.2::add#0",
+  "headroom_worst": 2.9410919540229883,
+  "any_exceed_rate": 0.0,
+  "first_exceed": null
+ }
+}

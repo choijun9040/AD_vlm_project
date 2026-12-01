@@ -14,15 +14,15 @@
 \setlength{\tymin}{2.4cm}
 \begin{document}
 \small
-\noindent\textbf{<표 5>} SDXL VAE 디코더 실행 결과 (생성 잠재 100개, 원본 fp32 출력 대비)\par\smallskip
+\noindent\textbf{<표 5>} SDXL VAE 디코더 실행 결과 (운전 장면 생성 잠재 149개, 원본 fp32 출력 대비)\par\smallskip
 \begin{tabular}{lccc}
 \toprule
 \textbf{디코더} & \textbf{상실} & \textbf{상대 오차 중앙 (최대)} & \textbf{PSNR 중앙 (최소)} \\
 \midrule
-원본 VAE bf16 & 0/100 & 0.0195 (0.0478) & 49.6 dB (41.7) \\
-원본 VAE fp16 & 100/100 & — & — \\
-SDXL-VAE-FP16-Fix[10] fp16 & 0/100 & 0.0292 (0.0773) & 46.1 dB (39.5) \\
-fp16 + RR (c = 1/64) & 0/100 & 0.00262 (0.00585) & 67.2 dB (59.1) \\
+원본 VAE bf16 & 0/149 & 0.0143 (0.0322) & 51.0 dB (44.1) \\
+원본 VAE fp16 & 149/149 & — & — \\
+SDXL-VAE-FP16-Fix[10] fp16 & 0/149 & 0.0222 (0.0528) & 47.4 dB (40.8) \\
+fp16 + RR (c = 1/64) & 0/149 & 0.00209 (0.00462) & 67.8 dB (61.4) \\
 \bottomrule
 \end{tabular}
 \end{document}

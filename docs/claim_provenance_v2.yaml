@@ -150,79 +150,103 @@
       render:
       - '{v:,.0f}'
 - id: sdxl_gen
-  where: 5.1.1절·초록 — SDXL VAE 디코더, 생성 잠재 100개
+  where: 5.1.1절·초록 — SDXL VAE 디코더, 운전 장면 생성 잠재 149개 (개정 44, env8)
   values:
   - claim: FP16-Fix PSNR 중앙
-    from: eval_results/cmp/env3/sdxl_gen_cmp.json::fix_fp16.psnr_db.median
-    expect: 46.1
+    from: eval_results/cmp/env8/sdxl_gen_bf16.json::fix_fp16.psnr_db.median
+    expect: 47.4
     docs:
       files: *id001
       render:
       - '{v:.1f} dB'
     tol: 0.05
   - claim: (R) PSNR 중앙
-    from: eval_results/cmp/env3/sdxl_gen_cmp.json::resid_eps1_fp16.psnr_db.median
-    expect: 67.2
+    from: eval_results/cmp/env8/sdxl_gen_bf16.json::resid_fp16.psnr_db.median
+    expect: 67.8
     docs:
       files: *id001
       render:
       - '{v:.1f} dB'
     tol: 0.05
   - claim: FP16-Fix 오차 중앙
-    from: eval_results/cmp/env3/sdxl_gen_cmp.json::fix_fp16.rel_err.median
-    expect: 0.0292
+    from: eval_results/cmp/env8/sdxl_gen_bf16.json::fix_fp16.rel_err.median
+    expect: 0.0222
+    docs:
+      files: *id001
+      render:
+      - '{v:#.3g}'
+    tol: 5.0e-05
+  - claim: FP16-Fix 오차 최대
+    from: eval_results/cmp/env8/sdxl_gen_bf16.json::fix_fp16.rel_err.max
+    expect: 0.0528
     docs:
       files: *id001
       render:
       - '{v:#.3g}'
     tol: 5.0e-05
   - claim: (R) 오차 중앙
-    from: eval_results/cmp/env3/sdxl_gen_cmp.json::resid_eps1_fp16.rel_err.median
-    expect: 0.00262
+    from: eval_results/cmp/env8/sdxl_gen_bf16.json::resid_fp16.rel_err.median
+    expect: 0.00209
+    docs:
+      files: *id001
+      render:
+      - '{v:#.3g}'
+    tol: 5.0e-06
+  - claim: (R) 오차 최대
+    from: eval_results/cmp/env8/sdxl_gen_bf16.json::resid_fp16.rel_err.max
+    expect: 0.00462
+    docs:
+      files: *id001
+      render:
+      - '{v:#.3g}'
+    tol: 5.0e-06
+  - claim: (R) 오차 중앙 = 표 [생성-디코더] 실행과 같은 값
+    from: eval_results/cmp/env8/sdxl_gen_cmp.json::resid_eps1_fp16.rel_err.median
+    expect: 0.00209
     docs:
       files: *id001
       render:
       - '{v:#.3g}'
     tol: 5.0e-06
   - claim: 측정용 최댓값
-    from: eval_results/cmp/sdxl_calib.json::max_worst
-    expect: 1409024
+    from: eval_results/cmp/env8/sdxl_calib.json::max_worst
+    expect: 1351680
     docs:
       files: *id001
       render:
       - '{v:,.0f}'
   - claim: (R) fp32 등가성 코사인 최소
-    from: eval_results/cmp/env3/sdxl_gen_cmp.json::resid_eps1_equivalence_cos_min
-    expect: 0.9999999999999997
+    from: eval_results/cmp/env8/sdxl_gen_bf16.json::resid_equivalence_cos_min
+    expect: 0.9999999999999998
     docs:
       files: *id001
       render:
       - '{v:.16f}'
     tol: 1.0e-16
   - claim: 원래 bf16 오차 중앙
-    from: eval_results/cmp/env5/sdxl_gen_bf16.json::orig_bf16.rel_err.median
-    expect: 0.0195
+    from: eval_results/cmp/env8/sdxl_gen_bf16.json::orig_bf16.rel_err.median
+    expect: 0.0143
     docs:
       files: *id001
       render:
       - '{v:#.3g}'
     tol: 5.0e-05
   - claim: 원래 bf16 PSNR 중앙
-    from: eval_results/cmp/env5/sdxl_gen_bf16.json::orig_bf16.psnr_db.median
-    expect: 49.6
+    from: eval_results/cmp/env8/sdxl_gen_bf16.json::orig_bf16.psnr_db.median
+    expect: 51.0
     docs:
       files: *id001
       render:
       - '{v:.1f} dB'
     tol: 0.05
-  - claim: (R) 오차 최대
-    from: eval_results/cmp/env5/sdxl_gen_bf16.json::resid_fp16.rel_err.max
-    expect: 0.00585
+  - claim: 자동 도구 등가성 코사인 최소(평가 149)
+    from: eval_results/cmp/env8/auto_resid_vae.json::equiv_cos_min
+    expect: 0.9999999999999997
     docs:
       files: *id001
       render:
-      - '{v:#.3g}'
-    tol: 5.0e-06
+      - '{v:.16f}'
+    tol: 1.0e-16
 - id: sdxl_coco
   where: 5.1.2절·초록 — COCO val2017 5,000장, LPIPS alex·[0,1]
   values:
@@ -321,65 +345,73 @@
       - '{v:.16f}'
     tol: 1.0e-16
 - id: flux
-  where: 5.2절·초록 — FLUX.1-schnell 100개, 4스텝
+  where: 5.2절·초록 — FLUX.1-schnell 운전 장면 프롬프트 149개, 4스텝 (개정 44, env8)
   values:
   - claim: bf16 오차 중앙
-    from: eval_results/cmp/flux_rev35.json::bf16.rel_err_vs_fp32.median
-    expect: 0.125
+    from: eval_results/cmp/env8/flux_rev35.json::bf16.rel_err_vs_fp32.median
+    expect: 0.153
     docs:
       files: *id001
       render:
       - '{v:#.3g}'
     tol: 0.0005
   - claim: diffusers 자르기 오차
-    from: eval_results/cmp/flux_rev35.json::a2_fp16_diffusers.rel_err_vs_fp32.median
-    expect: 0.138
+    from: eval_results/cmp/env8/flux_rev35.json::a2_fp16_diffusers.rel_err_vs_fp32.median
+    expect: 0.166
     docs:
       files: *id001
       render:
       - '{v:#.3g}'
     tol: 0.0005
   - claim: Draw Things 오차
-    from: eval_results/cmp/flux_rev35.json::b2_drawthings_engine.rel_err_vs_fp32.median
-    expect: 0.306
+    from: eval_results/cmp/env8/flux_rev35.json::b2_drawthings_engine.rel_err_vs_fp32.median
+    expect: 0.323
     docs:
       files: *id001
       render:
       - '{v:#.3g}'
     tol: 0.0005
   - claim: (R) 오차
-    from: eval_results/cmp/flux_rev35.json::c_resid.rel_err_vs_fp32.median
-    expect: 0.0602
+    from: eval_results/cmp/env8/flux_rev35.json::c_resid.rel_err_vs_fp32.median
+    expect: 0.0763
     docs:
       files: *id001
       render:
       - '{v:#.3g}'
     tol: 5.0e-05
+  - claim: (R) 오차 최대
+    from: eval_results/cmp/env8/flux_rev35.json::c_resid.rel_err_vs_fp32.max
+    expect: 0.141
+    docs:
+      files: *id001
+      render:
+      - '{v:#.3g}'
+    tol: 0.0005
   - claim: (R) PSNR
-    from: eval_results/cmp/flux_rev35.json::c_resid.psnr_db_vs_fp32.median
-    expect: 36.0
+    from: eval_results/cmp/env8/flux_rev35.json::c_resid.psnr_db_vs_fp32.median
+    expect: 32.9
     docs:
       files: *id001
       render:
       - '{v:.1f} dB'
     tol: 0.05
   - claim: Draw Things PSNR
-    from: eval_results/cmp/flux_rev35.json::b2_drawthings_engine.psnr_db_vs_fp32.median
-    expect: 20.3
+    from: eval_results/cmp/env8/flux_rev35.json::b2_drawthings_engine.psnr_db_vs_fp32.median
+    expect: 19.8
     docs:
       files: *id001
       render:
       - '{v:.1f} dB'
     tol: 0.05
   - claim: 측정용 최댓값
-    from: eval_results/cmp/flux_calib.json::diagnosis_bf16.max_worst
-    expect: 233472
+    from: eval_results/cmp/env8/flux_calib.json::diagnosis_bf16.max_worst
+    expect: 230400
     docs:
       files: *id001
       render:
       - '{v:,.0f}'
-  - claim: (R) fp32 등가성 코사인 최소(100개)
-    from: eval_results/cmp/flux_rev35.json::equiv_r_fp32.cos_min
+  - claim: (R) fp32 등가성 코사인 최소(149개)
+    from: eval_results/cmp/env8/flux_rev35.json::equiv_r_fp32.cos_min
     expect: 0.9999999999999225
     docs:
       files: *id001
@@ -387,7 +419,7 @@
       - '{v:.16f}'
     tol: 1.0e-16
   - claim: 자동 도구 영역 연산
-    from: eval_results/cmp/auto100_flux.json::region
+    from: eval_results/cmp/env8/auto_resid_flux.json::region
     expect: 574
     docs:
       files: *id001
@@ -470,32 +502,50 @@
       - '{v:,.0f} /'
     tol: 0.5
 - id: rev43_sensitivity
-  where: 5.6절 — 개정 43 진단 표본 수(후보 집합 1,000개 재표집)와 안전 여유(목표 1·2·4배)
+  where: 5.6절 — 진단 표본 수(후보 집합 500개, 진단 제외 재표집 — 개정 44)와 안전 여유(목표 1·2·4배)
   values:
   - claim: COCO 인코더 N=10 본 논문 c 횟수
-    from: eval_results/cmp/env7/sens_coco.json::encoder.analysis.by_n.10.0.03125
-    expect: 259
+    from: eval_results/cmp/env7/rev44_reanalysis.json::targets.SDXL VAE 인코더 (COCO).by_n.10.0.03125
+    expect: 327
     docs: {files: [thesis_ch5_draft.md], render: ['| {v:.0f} |']}
   - claim: COCO 인코더 N=100 본 논문 c 횟수
-    from: eval_results/cmp/env7/sens_coco.json::encoder.analysis.by_n.100.0.03125
-    expect: 963
-    docs: {files: [thesis_ch5_draft.md], render: ['| {v:.0f} |']}
-  - claim: COCO 인코더 N=100 한 단계 큰 c 횟수
-    from: eval_results/cmp/env7/sens_coco.json::encoder.analysis.by_n.100.0.0625
-    expect: 37
-    docs: {files: [thesis_ch5_draft.md], render: ['{v:.0f}회']}
-  - claim: COCO 디코더 N=10 본 논문 c 횟수
-    from: eval_results/cmp/env7/sens_coco.json::decoder.analysis.by_n.10.0.03125
-    expect: 980
-    docs: {files: [thesis_ch5_draft.md], render: ['| {v:.0f} |']}
-  - claim: SDXL 생성 잠재 N=10 본 논문 c 횟수
-    from: eval_results/cmp/env7/sens_sdxl.json::analysis.by_n.10.0.015625
+    from: eval_results/cmp/env7/rev44_reanalysis.json::targets.SDXL VAE 인코더 (COCO).by_n.100.0.03125
     expect: 984
     docs: {files: [thesis_ch5_draft.md], render: ['| {v:.0f} |']}
-  - claim: Qwen N=10 본 논문 c 횟수
-    from: eval_results/cmp/env7/sens_qwen1000.json::analysis.by_n.10.0.25
-    expect: 999
+  - claim: COCO 인코더 N=100 한 단계 큰 c 횟수
+    from: eval_results/cmp/env7/rev44_reanalysis.json::targets.SDXL VAE 인코더 (COCO).by_n.100.0.0625
+    expect: 16
+    docs: {files: [thesis_ch5_draft.md], render: ['{v:.0f}회']}
+  - claim: COCO 인코더 N=10 한 단계 큰 c 횟수
+    from: eval_results/cmp/env7/rev44_reanalysis.json::targets.SDXL VAE 인코더 (COCO).by_n.10.0.0625
+    expect: 673
+    docs: {files: [thesis_ch5_draft.md], render: ['{v:.0f}회']}
+  - claim: COCO 디코더 N=10 본 논문 c 횟수
+    from: eval_results/cmp/env7/rev44_reanalysis.json::targets.SDXL VAE 디코더 (COCO).by_n.10.0.03125
+    expect: 988
     docs: {files: [thesis_ch5_draft.md], render: ['| {v:.0f} |']}
+  - claim: SDXL 생성 잠재 N=10 본 논문 c 횟수
+    from: eval_results/cmp/env8/sens_sdxl.json::analysis_rev44.by_n.10.0.015625
+    expect: 979
+    docs: {files: [thesis_ch5_draft.md], render: ['| {v:.0f} |']}
+  - claim: SDXL 생성 잠재 N=10 한 단계 큰 c 횟수
+    from: eval_results/cmp/env8/sens_sdxl.json::analysis_rev44.by_n.10.0.03125
+    expect: 21
+    docs: {files: [thesis_ch5_draft.md], render: ['{v:.0f}회']}
+  - claim: SDXL 생성 잠재 후보 중 M 초과
+    from: eval_results/cmp/env8/sens_sdxl.json::analysis_rev44.cand_exceed_M
+    expect: 14
+    docs: {files: [thesis_ch5_draft.md], render: ['| {v:.0f} |']}
+  - claim: FLUX 후보 최댓값 ÷ M
+    from: eval_results/cmp/env8/sens_flux.json::analysis_rev44.cand_over_M
+    expect: 1.01
+    docs: {files: [thesis_ch5_draft.md], render: ['| {v:.2f} |']}
+    tol: 0.005
+  - claim: Qwen 후보 최댓값 ÷ M
+    from: eval_results/cmp/env7/rev44_reanalysis.json::targets.Qwen2.5-VL-3B.cand_over_M
+    expect: 1.06
+    docs: {files: [thesis_ch5_draft.md], render: ['| {v:.2f} |']}
+    tol: 0.005
   - claim: Qwen 여유 1배 상대 오차 중앙
     from: eval_results/cmp/env7/margin_qwen.json::fp16_resid_c0.5.rel_err.median
     expect: 0.0559
@@ -505,13 +555,18 @@
     expect: 0.0554
     docs: {files: [thesis_ch5_draft.md], render: ['{v:.4f}']}
   - claim: FLUX 여유 1배 상대 오차 중앙
-    from: eval_results/cmp/env7/margin_flux.json::runs.0.25.rel_err.median
-    expect: 0.0591
+    from: eval_results/cmp/env8/margin_flux.json::runs.0.25.rel_err.median
+    expect: 0.078
     docs: {files: [thesis_ch5_draft.md], render: ['{v:.4f}']}
   - claim: FLUX 여유 4배 상대 오차 중앙
-    from: eval_results/cmp/env7/margin_flux.json::runs.0.0625.rel_err.median
-    expect: 0.0628
+    from: eval_results/cmp/env8/margin_flux.json::runs.0.0625.rel_err.median
+    expect: 0.0778
     docs: {files: [thesis_ch5_draft.md], render: ['{v:.4f}']}
+  - claim: SDXL 생성 여유 1배 상대 오차 중앙
+    from: eval_results/cmp/env8/margin_sdxl.json::runs.0.03125.rel_err.median
+    expect: 0.00209
+    docs: {files: [thesis_ch5_draft.md], render: ['{v:.5f}']}
+    tol: 5.0e-06
   - claim: COCO 여유 1배 PSNR 평균
     from: eval_results/cmp/env7/margin_coco_c0.0625.json::resid_full_fp16.psnr_vs_orig32.mean
     expect: 45.11
