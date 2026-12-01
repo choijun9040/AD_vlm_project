@@ -102,11 +102,15 @@ def fidelity():
     pos, ticks, seen = 0.0, [], set()
     for name, bars in groups:
         xs = [pos + i * 0.8 for i in range(len(bars))]
-        for xx, (lab, v, k) in zip(xs, bars):
+        for j, (xx, (lab, v, k)) in enumerate(zip(xs, bars)):
             ax.bar(xx, v, 0.72, color=COL[k], hatch={"Draw Things": "///", "Draw Things (fp16 acc.)": "xxx"}.get(lab), edgecolor="white" if lab.startswith("Draw Things") else None,
                    label=None if lab in seen else lab)
             seen.add(lab)
-            ax.text(xx, v * 1.12, f"{v:#.3g}", ha="center", fontsize=6.4)   # 이웃 막대 라벨과 겹치지 않게
+            nd = 5 if name.startswith("SDXL") else 4                       # 대상마다 결과 표와 같은 자릿수(표 5 다섯째, 표 7·9·10 넷째)
+            nxt = bars[j + 1][1] if j + 1 < len(bars) else 0; prv = bars[j - 1][1] if j else 0
+            # 라벨이 막대보다 넓어 더 높은 이웃 막대에 닿으면, 그 반대쪽 막대 가장자리에 맞춘다
+            ha, xt = ("right", xx + 0.36) if nxt > v else ("left", xx - 0.36) if prv > v else ("center", xx)
+            ax.text(xt, v * 1.12, f"{v:.{nd}f}", ha=ha, fontsize=6.4)
         ticks.append((sum(xs) / len(xs), name)); pos = xs[-1] + 1.5
     ax.set_yscale("log"); ax.set_ylim(1e-3, 1.0)
     ax.set_xticks([t[0] for t in ticks]); ax.set_xticklabels([t[1] for t in ticks], fontsize=7)
