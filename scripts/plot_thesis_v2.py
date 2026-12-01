@@ -264,37 +264,48 @@ def flow():
 
 
 def region():
-    """발표 전용 그림(figures/slide_region_search.png): 자동 구성 도구의 영역 탐색 모식도 (실제 모델이 아니다).
-    2026-12-01 간결판: 블록 하나, 멈춤 규칙 두 줄·점선 세로선 삭제(슬라이드 글머리와 중복), 범례 두 항목, 글자 키움. 이어서 멈춤 표시와 범례 줄 삭제."""
+    """발표 전용 그림(figures/slide_region_search.png): 자동 구성 도구 세 단계 모식도 (실제 모델이 아니다).
+    2026-12-01 개정: 슬라이드 11쪽 ①그래프 기록 ②영역 탐색 ③적용과 확인에 맞춘 세 칸 흐름도로 다시 그림."""
     from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    fig, ax = plt.subplots(figsize=(7.2, 2.8)); ax.set_xlim(0, 100); ax.set_ylim(-1, 45); ax.axis("off")
-    Y, S, RED = 21, 28.5, COL["fp16"]
-    ax.add_patch(plt.Rectangle((12, Y - 3.2), 74, 6.4, fc="#e8eef6", ec="none"))
-    ax.text(14, Y + 3.8, "region: tensors scaled by c", fontsize=8.6, color=COL["R"], va="bottom")
-    def node(x, y, t, ec="#777", w=10, h=8, fs=9, ls="-", tc="black"):
-        ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.35", fc="white", ec=ec, lw=1.2, ls=ls))
+    fig, ax = plt.subplots(figsize=(10.0, 3.3)); ax.set_xlim(0, 150); ax.set_ylim(5, 54); ax.axis("off")
+    RED, BLUE, GR = COL["fp16"], COL["R"], "#555"
+    def node(x, y, t, ec=GR, w=10, h=6, fs=8.6, ls="-", tc="black", fc="white"):
+        ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.3", fc=fc, ec=ec, lw=1.2, ls=ls))
         ax.text(x, y, t, ha="center", va="center", fontsize=fs, color=tc)
-    def arr(x1, y1, x2, y2, c="#555", ls="-", lw=1.1, ms=10):
+    def arr(x1, y1, x2, y2, c=GR, ls="-", lw=1.1, ms=9):
         ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=ms, color=c, lw=lw, ls=ls, shrinkA=0, shrinkB=0))
-    stop = lambda x, y: None                                                  # 2026-12-01 멈춤 표시 삭제(상자 글자·테두리로 편집 층이 드러남)
-    tap = lambda x: ax.plot([x], [Y], "o", ms=3.2, color="#555", zorder=5)
-    node(6, Y, "entry ×c\n(writer)", ec=COL["R"], w=10.5); stop(11.6, Y)
-    node(47, Y, "add", ec=COL["R"], w=6.5, h=5.6)
-    node(74, Y, "add", ec=RED, w=6.5, h=5.6)
-    ax.text(74, Y - 4.6, "start point\n(> 32,752)", ha="center", va="top", fontsize=8.6, color=RED)
-    node(94, Y, "exit\n×1/c", ec="#2f2f2f", w=8.5); stop(89.4, Y)
-    arr(11.6, Y, 43.6, Y, COL["R"]); arr(50.4, Y, 70.6, Y, COL["R"]); arr(77.4, Y, 89.2, Y, COL["R"])
-    # 블록 하나: 입력 정규화 → f → 기록 층 → 더하기
-    node(18, 4, "norm\neps ×c²", ec="#555", w=10); node(31, 4, "block\nf(·)", ec="#b3b3b3", w=9, ls="--", tc="#666")
-    node(44, 4, "writer\n×c", ec=COL["R"], w=9)
-    tap(18); arr(18, Y - 0.4, 18, 8.5); stop(18, 8.8)
-    arr(23.4, 4, 26.1, 4); arr(35.9, 4, 39.1, 4)
-    arr(44.6, 8.4, 46.6, Y - 3.2, COL["R"]); stop(44, 8.8)
-    node(62, 38.5, "shortcut\nbias only ×c", ec=COL["R"], w=14, h=8)
-    tap(55); arr(55, Y + 0.4, 58.5, 34.1); arr(67, 34.1, 72.6, Y + 3.2, COL["R"]); stop(62, 34.1)
-    # 탐색 방향: 출발점에서 흐름을 따라 양쪽으로
-    arr(74, S, 12.2, S, RED, "--", 1.3, 11); arr(74, S, 89.4, S, RED, "--", 1.3, 11)
-    ax.text(30, S + 1.0, "region grows both ways from the start point", ha="center", va="bottom", fontsize=8.6, color=RED)
+    def panel(x0, w, title):
+        ax.add_patch(FancyBboxPatch((x0, 7), w, 39, boxstyle="round,pad=0.4", fc="#f6f6f4", ec="#c9c9c9", lw=1.0))
+        ax.text(x0 + w / 2, 49.5, title, ha="center", va="center", fontsize=10.5, fontweight="bold", color="#222")
+    # ① 그래프 기록: 작은 입력으로 한 번 실행, 연산마다 입력 출처·모듈 경로
+    panel(1, 40, "① trace graph")
+    node(9, 38, "small\ninput", ec="#2f2f2f", w=9, h=6.5)
+    node(21, 38, "linear", w=9); node(33, 38, "add", w=8)
+    node(21, 26, "norm", w=9); node(33, 26, "linear", w=9)
+    arr(13.8, 38, 16.2, 38); arr(25.8, 38, 28.7, 38); arr(21, 34.7, 21, 29.3); arr(25.8, 26, 28.2, 26); arr(33, 29.3, 33, 34.7)
+    ax.text(21, 15.5, "per op: input sources\n(prev op · param · external)\n+ module path", ha="center", va="center", fontsize=8.2, color="#333", linespacing=1.35)
+    arr(42.5, 26, 50, 26, "#888", lw=1.6, ms=13)
+    # ② 영역 탐색: 출발점(> 32,752)에서 양쪽으로, 경계 층 식별
+    panel(51, 52, "② search region")
+    Y = 30
+    ax.add_patch(plt.Rectangle((62, Y - 3.6), 30, 7.2, fc="#e3ebf5", ec="none"))
+    ax.text(77, Y + 4.3, "region (×c tensors)", ha="center", va="bottom", fontsize=8.2, color=BLUE)
+    node(57.5, Y, "writer", ec=BLUE, w=8.5); node(77, Y, "add", ec=RED, w=8, tc=RED)
+    node(97, Y, "exit", ec="#2f2f2f", w=8)
+    ax.text(77, Y - 5.2, "start: > 32,752", ha="center", va="top", fontsize=8.2, color=RED)
+    arr(61.8, Y, 72.8, Y, BLUE); arr(81.2, Y, 92.8, Y, BLUE)
+    arr(77, 42, 63.5, 42, RED, "--", 1.3, 10); arr(77, 42, 91.5, 42, RED, "--", 1.3, 10)
+    ax.text(77, 43, "grow both ways", ha="center", va="bottom", fontsize=8.2, color=RED)
+    ax.text(77, 15.5, "boundary layers:  writer ×c (or bias only)\nnorm eps ×c²  ·  exit ×1/c", ha="center", va="center", fontsize=8.2, color="#333", linespacing=1.4)
+    arr(104.5, 26, 112, 26, "#888", lw=1.6, ms=13)
+    # ③ 적용과 확인
+    panel(113, 36, "③ apply & check")
+    node(131, 37, "edit layers with c", ec=BLUE, w=26, h=6.5)
+    arr(131, 33.4, 131, 29.6)
+    node(131, 26, "fp32 equivalent?", w=26, h=6)
+    node(131, 16, "fp16 output loss?", w=26, h=6)
+    arr(131, 22.7, 131, 19.3)
+    ax.text(131, 10.5, "on evaluation inputs", ha="center", va="center", fontsize=8.2, color="#333")
     save(fig, "slide_region_search")
 
 
