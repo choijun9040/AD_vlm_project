@@ -1,7 +1,7 @@
 """원고 전면 수정(#11) 그림 — 결과 파일에서 다시 만든다. 2026-11-09.
 
   저장 이름은 원고 합본의 <그림 N>에 맞춘 figures/fig_NN.png (png만, 2026-12-01) — 대응은 FIGNUM.
-  fig_06(그림 5-1, SDXL 복호 예)은 여기서 그리지 않는다: scripts/cmp_sdxl_view.py 결과(env8/sdxl_gen_view.png)를 복사.
+  fig_05(그림 5-1, SDXL 복호 예)는 여기서 그리지 않는다: scripts/cmp_sdxl_view.py 결과(env8/sdxl_gen_view.png)를 복사.
 
 그림 속 글자는 영문, 캡션은 국문(thesis_figures.md).
 
@@ -24,7 +24,8 @@ J = lambda f: json.load(open(C / f))
 
 
 # 2026-12-01 사용자: 그림은 png만, 이름은 원고 번호(<그림 N>)로 fig_NN — 함수 이름(옛 파일 이름) → 번호
-FIGNUM = {"fig_teaser": 1, "fig_flow": 2, "fig_resid_schematic": 3, "fig_block_profile": 4, "fig_region": 5, "fig_sdxl_gen_view": 6, "fig_flux_qual": 7, "fig_calib_c": 8, "fig_qwen_qual": 9, "fig_fidelity": 10, "fig_deploy": 11}
+# 2026-12-01 그림 5(영역 탐색 모식도) 원고에서 생략 — region()은 발표판(make_big_summary_figs.py)만 쓴다
+FIGNUM = {"fig_teaser": 1, "fig_flow": 2, "fig_resid_schematic": 3, "fig_block_profile": 4, "fig_sdxl_gen_view": 5, "fig_flux_qual": 6, "fig_calib_c": 7, "fig_qwen_qual": 8, "fig_fidelity": 9, "fig_deploy": 10}
 
 
 def save(fig, name):
@@ -379,4 +380,4 @@ def flux_qual():
 
 
 if __name__ == "__main__":
-    schematic(); calib_c(); fidelity(); deploy(); teaser(); remedies(); flow(); region(); qwen_qual(); block_profile(); flux_qual()
+    schematic(); calib_c(); fidelity(); deploy(); teaser(); remedies(); flow(); qwen_qual(); block_profile(); flux_qual()

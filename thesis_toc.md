@@ -125,10 +125,9 @@ output small while no fp16 output loss is observed on the evaluated inputs.
 그림 2. 진단과 교정 방법 흐름  
 그림 3. 잔차 재조정 구조  
 그림 4. Qwen2.5-VL-3B 비전 인코더 블록 출력 최댓값  
-그림 5. 자동 구성 도구 영역 탐색 모식도  
-그림 6. SDXL VAE 디코더 복호 결과 예  
-그림 7. FLUX.1-schnell 생성 결과 예  
-그림 8. 최댓값과 c  
-그림 9. Qwen2.5-VL-3B 생성 답 예  
-그림 10. 원본 fp32 출력 대비 상대 오차 중앙값  
-그림 11. 공식 Qwen2.5-VL-3B 비전 인코더 배포 결과
+그림 5. SDXL VAE 디코더 복호 결과 예  
+그림 6. FLUX.1-schnell 생성 결과 예  
+그림 7. 최댓값과 c  
+그림 8. Qwen2.5-VL-3B 생성 답 예  
+그림 9. 원본 fp32 출력 대비 상대 오차 중앙값  
+그림 10. 공식 Qwen2.5-VL-3B 비전 인코더 배포 결과
