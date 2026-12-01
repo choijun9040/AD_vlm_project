@@ -132,6 +132,17 @@ tbody tr:last-child td{{border-bottom:1.6px solid #000}} code{{font-family:'Deja
 <table><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div></body></html>"""
 
 
+CANVAS = 2200   # 2026-12-01 사용자 「table_05, table_06 등에서 글자 크기가 다른 것 같음」: 모든 표 PNG를 같은 폭으로 —
+                # 좁은 표를 「쪽 너비에 맞춤」으로 넣으면 확대되어 글자가 커 보였다. 글자 크기(\small, 300 dpi)는 그대로, 좌우 흰 여백으로 가운데
+
+
+def pad_width(png):
+    im = Image.open(png).convert("RGB")
+    W = max(CANVAS, im.size[0])
+    if im.size[0] < W:
+        bg = Image.new("RGB", (W, im.size[1]), "white"); bg.paste(im, ((W - im.size[0]) // 2, 0)); bg.save(png)
+
+
 def snap(htmlfile, png):
     subprocess.run(["google-chrome", "--headless=new", "--disable-gpu", "--no-sandbox", "--hide-scrollbars",
                     "--force-device-scale-factor=2", "--window-size=1200,1400", f"--screenshot={png}",
@@ -164,4 +175,5 @@ if __name__ == "__main__":
             snap(h, png)
             h.unlink()
             how = "HTML 미리보기"
+        pad_width(png)
         print(f"표 {num:2d}: {len(rows)-1}행 × {len(rows[0])}열 → table_{num:02d}.png ({how})")
