@@ -124,8 +124,9 @@ def deploy():
     loss = [("PyTorch\n(A100)", 100 * J("dlm_diag_qwen.json")["fp16_actual_loss"]["rate"], 0.0),
             ("TensorRT\n(A100)", 100 * J("dlm_lat_f16.json")["modes"]["typed"]["nan_rate"], 100 * J("dlm_lat_f16_resid.json")["modes"]["typed"]["nan_rate"]),
             ("TensorRT\n(Orin Nano)", 100 * orin["typed"]["nan_rate"], 100 * orin["resid_typed"]["nan_rate"])]
-    lat = [("fp32", J("dlm_lat_f32.json")["modes"]["fp32"]["latency_ms"]["p50"], "fp32"), ("bf16", J("dlm_lat_bf16.json")["modes"]["bf16"]["latency_ms"]["p50"], "bf16"),
-           ("fp16\n(uncorr.)", J("dlm_lat_f16.json")["modes"]["typed"]["latency_ms"]["p50"], "fp16"), ("fp16+RR", J("dlm_lat_f16_resid.json")["modes"]["typed"]["latency_ms"]["p50"], "R")]
+    L799 = J("dlm_lat799.json")["engines"]                              # 2026-12-01 개정 46: 799장 전체 p50(이미지별 기록에서 재계산, 약점 L23)
+    lat = [("fp32", L799["dlm_lat_f32"]["p50"], "fp32"), ("bf16", L799["dlm_lat_bf16"]["p50"], "bf16"),
+           ("fp16\n(uncorr.)", L799["dlm_lat_f16"]["p50"], "fp16"), ("fp16+RR", L799["dlm_lat_f16_resid"]["p50"], "R")]
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 2.6), gridspec_kw={"width_ratios": [1.3, 1]})
     w = 0.36
     for i, (n, u, r) in enumerate(loss):

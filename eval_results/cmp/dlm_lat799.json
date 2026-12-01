@@ -1,0 +1,33 @@
+{
+ "note": "A100 TensorRT 지연 799장 전체 p50·p95 — 백업의 이미지별 기록(dlm_lat_*_per_image.jsonl, 2026-11-06)에서 다시 계산(2026-12-01, 개정 46·약점 L23). 기존 json의 p50·p95는 가장 빠른 두 값을 뺀 797장 기준이었다.",
+ "engines": {
+  "dlm_lat_f32": {
+   "n": 799,
+   "p50": 193.70936695486307,
+   "p95": 195.51221658475697,
+   "nonfinite": 0,
+   "source": "a100_backup/20261106/eval_results/cmp/dlm_lat_f32_per_image.jsonl"
+  },
+  "dlm_lat_bf16": {
+   "n": 799,
+   "p50": 109.79198082350194,
+   "p95": 111.88359821680932,
+   "nonfinite": 0,
+   "source": "a100_backup/20261106/eval_results/cmp/dlm_lat_bf16_per_image.jsonl"
+  },
+  "dlm_lat_f16": {
+   "n": 799,
+   "p50": 113.12217405065894,
+   "p95": 116.64243075065315,
+   "nonfinite": 550,
+   "source": "a100_backup/20261106/eval_results/cmp/dlm_lat_f16_per_image.jsonl"
+  },
+  "dlm_lat_f16_resid": {
+   "n": 799,
+   "p50": 102.9496300034225,
+   "p95": 104.50381522532552,
+   "nonfinite": 0,
+   "source": "a100_backup/20261106/eval_results/cmp/dlm_lat_f16_resid_per_image.jsonl"
+  }
+ }
+}

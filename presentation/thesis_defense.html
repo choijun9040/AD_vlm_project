@@ -94,7 +94,7 @@
           <li>SDXL VAE 디코더: 운전 장면 생성 잠재 149개 <span class="key">모두</span> / FLUX.1-schnell(클리핑 끔): 프롬프트 149개 <span class="key">모두</span></li>
         </ul>
       </li>
-      <li>fp16 배포의 이점 (A100 TensorRT, Qwen 비전 인코더): 가중치 1,348 → 677 MiB, 지연 p50 193.7 → 103.0 ms (fp32 대비 fp16 + 잔차 재조정)</li>
+      <li>fp16 배포의 이점 (A100 TensorRT, Qwen 비전 인코더): 가중치 1,348 → 677 MiB, 지연 p50 193.7 → 102.9 ms (fp32 대비 fp16 + 잔차 재조정)</li>
     </ul>
   </div>
 </section>
@@ -370,7 +370,7 @@
     <div class="fig"><img src="../figures/tables/table_11.png" alt="표 11" style="width:1500px"></div>
     <ul style="margin-top:26px">
       <li>무교정 엔진 550장(68.8%) 상실 → 잔차 재조정 엔진 0장. 무교정 엔진을 다섯 번 다시 빌드해도 다섯 번 모두 같은 550장 상실</li>
-      <li>잔차 재조정 엔진의 지연 p50 103.0 ms — bf16 엔진(109.8 ms)보다 짧고, fp32 엔진(193.7 ms) 대비 가중치 1,348 → 677 MiB</li>
+      <li>잔차 재조정 엔진의 지연 p50 102.9 ms — bf16 엔진(109.8 ms)보다 짧고, fp32 엔진(193.7 ms) 대비 가중치 1,348 → 677 MiB</li>
     </ul>
   </div>
 </section>

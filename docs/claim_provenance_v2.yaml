@@ -429,7 +429,7 @@
   where: 5.4절·초록 — A100 TensorRT·Orin Nano, 799장
   values:
   - claim: fp32 지연
-    from: eval_results/cmp/dlm_lat_f32.json::modes.fp32.latency_ms.p50
+    from: eval_results/cmp/dlm_lat799.json::engines.dlm_lat_f32.p50
     expect: 193.7
     docs:
       files: *id001
@@ -437,7 +437,7 @@
       - '{v:.1f}'
     tol: 0.05
   - claim: bf16 지연
-    from: eval_results/cmp/dlm_lat_bf16.json::modes.bf16.latency_ms.p50
+    from: eval_results/cmp/dlm_lat799.json::engines.dlm_lat_bf16.p50
     expect: 109.8
     docs:
       files: *id001
@@ -445,7 +445,7 @@
       - '{v:.1f}'
     tol: 0.05
   - claim: fp16 지연
-    from: eval_results/cmp/dlm_lat_f16.json::modes.typed.latency_ms.p50
+    from: eval_results/cmp/dlm_lat799.json::engines.dlm_lat_f16.p50
     expect: 113.1
     docs:
       files: *id001
@@ -453,8 +453,8 @@
       - '{v:.1f}'
     tol: 0.05
   - claim: (R) 지연
-    from: eval_results/cmp/dlm_lat_f16_resid.json::modes.typed.latency_ms.p50
-    expect: 103.0
+    from: eval_results/cmp/dlm_lat799.json::engines.dlm_lat_f16_resid.p50
+    expect: 102.9
     docs:
       files: *id001
       render:

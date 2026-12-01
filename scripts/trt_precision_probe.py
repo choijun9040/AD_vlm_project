@@ -203,7 +203,9 @@ def run(engine, inputs, engine2=None, per_image=None, save=None, ref=None, state
     그대로 따른다.
 
     per_image: 리스트를 주면 이미지별 (비유한 여부, 유한값 absmax, 지연 ms)를 덧붙인다 — 집계에는 영향 없음.
-    지연은 워밍업으로 버리는 처음 두 장도 그대로 남기고 `warmup` 표시를 붙인다."""
+    지연(2026-12-01 개정): 첫 입력으로 따로 3회 예열한 뒤(기록하지 않음) **모든 입력**의 지연으로 p50·p95를 구한다.
+    이전 판은 `sorted(lat)[2:]`로 가장 빠른 두 값을 버렸다(주석은 「처음 두 번은 워밍업」 — 약점 L23).
+    이미지별 지연은 결과의 `latency_ms["per_image"]`에 순서대로 남긴다."""
     # cuda-python 13.x부터 경로가 cuda.bindings.runtime으로 바뀌었다(구버전은 cuda.cudart).
     try:
         from cuda.bindings import runtime as cudart
@@ -218,6 +220,10 @@ def run(engine, inputs, engine2=None, per_image=None, save=None, ref=None, state
         if per_image is not None:
             per_image.extend(state.get("per_image", []))
         print(f"  [이어서] {start}장부터", flush=True)
+    for _ in range(3):                          # 예열 3회 — 지연 집계에 넣지 않는다(Orin 측정과 같은 횟수)
+        _w = f1(inputs[start])
+        if f2 is not None:
+            f2(_w)
     for i, x in enumerate(inputs):
         if i < start:
             continue
@@ -247,8 +253,8 @@ def run(engine, inputs, engine2=None, per_image=None, save=None, ref=None, state
         if per_image is not None:
             per_image.append({"nonfinite": bool(nf),
                               "absmax_finite": float(np.abs(fin).max()) if fin.size else None,
-                              "latency_ms": lat[-1], "warmup": len(lat) <= 2, "cos_ref": cs})
-    lat = sorted(lat)[2:]          # 처음 두 번은 워밍업으로 버린다
+                              "latency_ms": lat[-1], "cos_ref": cs})
+    # 예열은 위에서 따로 했으므로 모든 입력의 지연을 그대로 쓴다(2026-12-01, L23)
     cstat = None
     if ref is not None:
         fin_c = [c for c in coss if c is not None]
@@ -257,7 +263,8 @@ def run(engine, inputs, engine2=None, per_image=None, save=None, ref=None, state
                  "p01": float(np.percentile(fin_c, 1)) if fin_c else None,
                  "median": float(np.median(fin_c)) if fin_c else None}
     return (bad / len(inputs), (float(np.median(maxes)) if maxes else None),
-            {"p50": float(np.median(lat)), "p95": float(np.percentile(lat, 95))}
+            {"p50": float(np.median(lat)), "p95": float(np.percentile(lat, 95)), "n": len(lat), "warmup": 3,
+             "per_image": [round(v, 4) for v in lat]}
             if lat else None, cstat)
 
 
