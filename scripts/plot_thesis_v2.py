@@ -35,26 +35,30 @@ def save(fig, name):
 
 
 def schematic():
-    fig, ax = plt.subplots(figsize=(7.2, 2.6))
-    ax.set_xlim(0, 100); ax.set_ylim(0, 36); ax.axis("off")
-    y = 22
-    ax.annotate("", xy=(97, y), xytext=(3, y), arrowprops=dict(arrowstyle="-|>", lw=2.2, color=COL["R"]))
-    ax.text(50, y + 9.5, "residual stream  h → c·h   (|c·h| ≤ 65,504 / 2)", ha="center", color=COL["R"], fontsize=9.5, fontweight="bold")
-    box = lambda x, w, t, col: (ax.add_patch(FancyBboxPatch((x, 4), w, 8, boxstyle="round,pad=0.4", fc="white", ec=col, lw=1.3)),
-                                ax.text(x + w / 2, 8, t, ha="center", va="center", fontsize=8.2))
-    box(1, 17, "entry\n(embedding) ×c", COL["R"])
-    ax.add_patch(FancyArrowPatch((9.5, 12.5), (4, y - 0.6), arrowstyle="-|>", mutation_scale=9, color=COL["R"], lw=1.2))   # 입력부가 흐름의 시작
-    for x0 in (24, 54):
-        box(x0, 10, "norm\neps ×c²", COL["bf16"])
-        box(x0 + 13, 10, "block f(·)", COL["bf16"])
-        ax.add_patch(FancyArrowPatch((x0 - 1, y), (x0 + 5, 12.5), arrowstyle="-|>", mutation_scale=9, color="#555", lw=1))
-        ax.add_patch(FancyArrowPatch((x0 + 10.5, 8), (x0 + 13, 8), arrowstyle="-|>", mutation_scale=9, color="#555", lw=1))
-        ax.add_patch(FancyArrowPatch((x0 + 18, 12.5), (x0 + 21, y - 0.6), arrowstyle="-|>", mutation_scale=9, color=COL["R"], lw=1.2))
-        ax.text(x0 + 17.5, y - 4.6, "writer ×c", color=COL["R"], fontsize=7.8, ha="right")
-        ax.text(x0 + 21.2, y + 1.2, "+", color=COL["R"], fontsize=11, ha="center")
-    ax.text(88, 8, "exit ×1/c\n(only if read by a\nnon-norm layer)", ha="center", va="center", fontsize=7.8, color="#555")
-    ax.text(50, 0.2, "norm(c·h) with eps·c²  =  norm(h)   ⇒   fp32 output unchanged; only the residual magnitude shrinks by c",
-            ha="center", fontsize=8, color="#333")
+    """그림 3-1: 잔차 재조정 구조 (2026-12-01 개정: 원고 용어 entry·norm·writer·exit, ×c 상자는 파랑, 출력부 연결)."""
+    fig, ax = plt.subplots(figsize=(7.2, 2.9))
+    ax.set_xlim(0, 100); ax.set_ylim(-1, 40); ax.axis("off")
+    y = 27
+    ax.annotate("", xy=(93, y), xytext=(3, y), arrowprops=dict(arrowstyle="-", lw=2.2, color=COL["R"]))
+    ax.text(48, y + 8, "residual stream  h → c·h     (diagnosis max:  M·c ≤ 32,752)", ha="center", color=COL["R"], fontsize=9.2, fontweight="bold")
+    def box(x, w, t, col, yb=9, h=8):
+        ax.add_patch(FancyBboxPatch((x, yb), w, h, boxstyle="round,pad=0.4", fc="white", ec=col, lw=1.3))
+        ax.text(x + w / 2, yb + h / 2, t, ha="center", va="center", fontsize=7.8)
+    arr = lambda a, b, c="#555", lw=1: ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=9, color=c, lw=lw))
+    box(0.5, 13, "entry ×c\n(embedding)", COL["R"])
+    arr((7, 17.6), (7, y - 0.4), COL["R"], 1.2)                                  # 입력부가 흐름을 시작
+    for x0 in (17, 51):                                                          # 블록: 입력 정규화 → f → 기록 층 → 더하기
+        box(x0, 8, "norm\neps ×c²", COL["bf16"]); box(x0 + 11, 8, "block\nf(·)", COL["bf16"]); box(x0 + 22, 8, "writer\n×c", COL["R"])
+        ax.plot([x0 + 4], [y], "o", ms=3, color="#555")
+        arr((x0 + 4, y - 0.3), (x0 + 4, 17.6))
+        arr((x0 + 8.6, 13), (x0 + 10.6, 13)); arr((x0 + 19.6, 13), (x0 + 21.6, 13))
+        arr((x0 + 26, 17.6), (x0 + 26, y - 0.4), COL["R"], 1.2)
+        ax.text(x0 + 27.2, y + 0.9, "+", color=COL["R"], fontsize=11, ha="left", va="bottom")
+    box(86, 12, "exit ×1/c", "#2f2f2f")
+    arr((92, y), (92, 17.6), "#2f2f2f", 1.2)
+    ax.text(92, 6.6, "(a non-norm layer\nreading the stream)", ha="center", va="top", fontsize=6.8, color="#555")
+    ax.text(48, 3.4, "norm(c·h) with eps·c² = norm(h)  ⇒  fp32 output unchanged", ha="center", fontsize=7.8, color="#333")
+    ax.text(48, 0.0, "only the magnitude of the residual stream shrinks by c", ha="center", fontsize=7.8, color="#333")
     save(fig, "fig_resid_schematic")
 
 
@@ -229,65 +233,69 @@ def remedies():
 
 
 def flow():
-    """그림 3-0: 방법 전체 흐름 (한국어 라벨)."""
+    """그림 3-0: 방법 전체 흐름 (2026-12-01 개정: 영문 라벨 — 그림 속 글자는 영문 규칙, 수직 연결, 파랑은 자동 구성 도구만)."""
     from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    with plt.rc_context({"font.family": KFONT}):
-        fig, ax = plt.subplots(figsize=(7.2, 2.7)); ax.set_xlim(0, 100); ax.set_ylim(0, 40); ax.axis("off")
-        def box(x, y, w, h, t, ec="#777", fc="white", fs=7.6, bold=False):
-            ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.5", fc=fc, ec=ec, lw=1.1))
-            ax.text(x + w / 2, y + h / 2, t, ha="center", va="center", fontsize=fs, fontweight="bold" if bold else None)
-        def arr(x1, y1, x2, y2):
-            ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=10, color="#555", lw=1.1))
-        # 위 줄: 진단 → c
-        box(1, 27, 20, 10, "진단 집합\n(평가와 겹치지 않는\n입력 100개)", fs=7.4)
-        box(26, 27.5, 16, 9, "bf16 진단\n(연산별 최댓값)")
-        box(47, 27.5, 16, 9, "오버플로 지점\n최댓값 M")
-        box(68, 27.5, 16, 9, "c 결정\nM·c ≤ 32,752", ec=COL["R"])
-        for a, b in ((21.8, 26), (42.8, 47), (63.8, 68)):
-            arr(a, 32, b - 0.6, 32)
-        # 아래 줄: 자동 구성 도구 → 확인
-        ax.add_patch(FancyBboxPatch((1, 1.5), 47, 16, boxstyle="round,pad=0.5", fc="#f3f6fa", ec=COL["R"], lw=1.1))
-        ax.text(24.5, 15, "자동 구성 도구", ha="center", va="center", fontsize=8, fontweight="bold", color=COL["R"])
-        box(3, 3.2, 12, 7.5, "그래프\n기록"); box(18, 3.2, 12, 7.5, "영역\n탐색"); box(33, 3.2, 12, 7.5, "편집\n적용")
-        arr(15.6, 7, 18, 7); arr(30.6, 7, 33, 7)
-        box(54, 4, 18, 9, "fp32 등가성 확인\n(평가 입력)")
-        box(77, 4, 21, 9, "fp16 실행·배포 런타임\n상실 확인 (평가 입력)", ec=COL["R"])
-        arr(46.2, 8.5, 54, 8.5); arr(72.6, 8.5, 77, 8.5)
-        arr(52, 27, 20, 18.6)                                # 오버플로 지점 → 도구(출발점)
-        ax.text(33, 23.2, "출발점", fontsize=7, color="#444", ha="center", bbox=dict(fc="white", ec="none", pad=0.6))
-        arr(74, 27, 42, 18.6)                                # c → 도구(편집)
-        ax.text(60, 23.2, "c", fontsize=8, color=COL["R"], fontstyle="italic", ha="center", bbox=dict(fc="white", ec="none", pad=0.6))
-        save(fig, "fig_flow")
+    fig, ax = plt.subplots(figsize=(7.2, 2.9)); ax.set_xlim(0, 100); ax.set_ylim(-1.5, 40); ax.axis("off")
+    def box(x, y, w, h, t, ec="#777", fc="white", fs=7.4):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.5", fc=fc, ec=ec, lw=1.1))
+        ax.text(x + w / 2, y + h / 2, t, ha="center", va="center", fontsize=fs)
+    def arr(x1, y1, x2, y2):
+        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=10, color="#555", lw=1.1, shrinkA=0, shrinkB=0))
+    # 위 줄: 진단 → c
+    box(1, 28, 18, 10, "diagnosis set\n(100 inputs disjoint\nfrom evaluation)", fs=7)
+    box(23, 28.5, 15, 9, "bf16 diagnosis\n(per-op max)")
+    box(42, 28.5, 16, 9, "overflow point\nand max M")
+    box(62, 28.5, 16, 9, "choose c\nM·c ≤ 32,752")
+    for a, b in ((19.8, 22.4), (38.8, 41.4), (58.8, 61.4)):
+        arr(a, 33, b, 33)
+    # 아래 줄: 모델 → 자동 구성 도구 → 확인
+    box(1, 5.5, 14, 8, "model\n(original\nweights)", fs=7)
+    ax.add_patch(FancyBboxPatch((21, 1.5), 55, 18, boxstyle="round,pad=0.5", fc="#f3f6fa", ec=COL["R"], lw=1.1))
+    ax.text(23, 16.4, "automatic\nconfiguration tool", ha="left", va="center", fontsize=7.6, fontweight="bold", color=COL["R"])
+    box(23.5, 4, 14, 8.5, "trace\ngraph"); box(43, 4, 12, 8.5, "search\nregion"); box(62, 4, 12, 8.5, "apply\nedit")
+    arr(15.8, 9.5, 22.9, 9.5); arr(38.3, 8.2, 42.4, 8.2); arr(55.8, 8.2, 61.4, 8.2)
+    arr(50, 27.9, 50, 13.1); ax.text(51, 22.5, "start point", fontsize=6.8, color="#444", ha="left")      # 오버플로 지점 → 영역 탐색
+    arr(70, 27.9, 70, 13.1); ax.text(71, 22.5, "c", fontsize=8, color=COL["R"], fontstyle="italic", ha="left")   # c → 편집 적용
+    box(81, 11.5, 18, 8, "fp32 equivalence\n(evaluation inputs)", fs=7)
+    box(81, 0.5, 18, 8, "fp16 / runtime\nloss check", fs=7)
+    arr(76.8, 15.5, 80.4, 15.5); arr(90, 10.9, 90, 9.1)
+    save(fig, "fig_flow")
 
 
 def region():
-    """그림 3-2: 자동 구성 도구의 영역 탐색 모식도 (실제 모델이 아니다)."""
+    """그림 3-2: 자동 구성 도구의 영역 탐색 모식도 (실제 모델이 아니다). 2026-12-01 개정: 양방향 탐색 화살표(발표판과 같음),
+    흐름에서 나가는 연결은 흐름 위의 점에서, 상자 간격을 넓히고 아래 규칙 문장은 캡션으로."""
     from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    fig, ax = plt.subplots(figsize=(7.2, 2.9)); ax.set_xlim(0, 100); ax.set_ylim(0, 40); ax.axis("off")
-    Y = 21
-    ax.add_patch(plt.Rectangle((2, Y - 3), 82, 6, fc="#e8eef6", ec="none"))
-    ax.text(2, Y + 4.2, "region: tensors scaled by c", fontsize=7.4, color=COL["R"])
-    def node(x, y, t, ec="#777", w=8, h=6.4, fs=6.6):
+    fig, ax = plt.subplots(figsize=(7.2, 3.1)); ax.set_xlim(0, 100); ax.set_ylim(1.5, 48); ax.axis("off")
+    Y = 22
+    ax.add_patch(plt.Rectangle((1.5, Y - 3), 86.5, 6, fc="#e8eef6", ec="none"))
+    ax.text(1.5, Y + 4.2, "region: tensors scaled by c", fontsize=7.4, color=COL["R"])
+    def node(x, y, t, ec="#777", w=8, h=6.4, fs=6.8):
         ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.35", fc="white", ec=ec, lw=1.1))
         ax.text(x, y, t, ha="center", va="center", fontsize=fs)
     def arr(x1, y1, x2, y2, c="#555"):
-        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=9, color=c, lw=1))
-    node(6, Y, "embed\n×c (writer)", ec=COL["R"], w=9)
+        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=9, color=c, lw=1, shrinkA=0, shrinkB=0))
+    def tap(x):                                                     # 흐름에서 읽는 지점
+        ax.plot([x], [Y], "o", ms=2.6, color="#555", zorder=5)
+    node(6, Y, "entry ×c\n(writer)", ec=COL["R"], w=9)
     node(38, Y, "add", ec=COL["R"], w=5.5, h=4.6)
-    node(73, Y, "add", ec=COL["fp16"], w=5.5, h=4.6)
-    ax.text(84, Y + 4.2, "start point\n(> 32,752)", ha="center", fontsize=6.6, color=COL["fp16"])
-    node(93, Y, "exit\n×1/c", ec="#2f2f2f", w=7)
-    arr(10.9, Y, 35, Y, COL["R"]); arr(41, Y, 70, Y, COL["R"]); arr(76, Y, 89.3, Y, COL["R"])
-    for xn, xa in ((13, 38), (47, 73)):                      # 블록: 정규화 → f → 출력 투영(기록 층) → 더하기
-        node(xn, 7, "norm\neps ×c²")
-        node(xn + 10, 7, "block f(·)")
-        node(xn + 20, 7, "proj ×c\n(writer)", ec=COL["R"])
-        arr(xn - 1, Y - 3.2, xn, 10.6); arr(xn + 4.4, 7, xn + 5.6, 7); arr(xn + 14.4, 7, xn + 15.6, 7)
-        arr(xn + 21, 10.6, xa - 1.5, Y - 2.6, COL["R"])
-    node(56, 34, "shortcut conv\nbias only ×c", ec=COL["R"], w=12)
-    arr(46, Y + 3.2, 50, 30.6); arr(62, 30.6, 71.5, Y + 2.6, COL["R"])
-    ax.text(50, 0.3, "linear producer whose input is outside the region → writer (×c); input already inside → bias only (×c); "
-            "consumer norm → eps ×c²; non-norm linear consumer → exit (×1/c)", ha="center", fontsize=6.0, color="#444")
+    node(74, Y, "add", ec=COL["fp16"], w=5.5, h=4.6)
+    ax.text(82, Y + 4.2, "start point\n(> 32,752)", ha="center", fontsize=6.6, color=COL["fp16"])
+    node(94, Y, "exit\n×1/c", ec="#2f2f2f", w=7)
+    arr(11, Y, 35.1, Y, COL["R"]); arr(40.9, Y, 71.1, Y, COL["R"]); arr(76.9, Y, 90.3, Y, COL["R"])
+    for xn, xa in ((12, 38), (46, 74)):                             # 블록: 입력 정규화 → f → 기록 층 → 더하기
+        node(xn, 7, "norm\neps ×c²", w=7.5); node(xn + 11, 7, "block\nf(·)", w=7.5); node(xn + 22, 7, "writer\n×c (proj)", ec=COL["R"], w=8.5)
+        tap(xn); arr(xn, Y - 0.4, xn, 10.6)
+        arr(xn + 4.2, 7, xn + 6.8, 7); arr(xn + 15.2, 7, xn + 17.3, 7)
+        arr(xn + 23, 10.6, xa - 1.3, Y - 2.5, COL["R"])
+    node(57, 35, "shortcut\nbias only ×c", ec=COL["R"], w=11)
+    tap(50); arr(50, Y + 0.4, 53, 31.4); arr(61.5, 31.4, 72.8, Y + 2.5, COL["R"])
+    ys = 44                                                          # 탐색 방향: 출발점에서 생산자 쪽과 소비자 쪽으로 함께 넓힌다
+    ax.plot([74, 74], [Y + 2.5, ys], color=COL["fp16"], lw=0.9, ls=":")
+    ax.add_patch(FancyArrowPatch((74, ys), (3, ys), arrowstyle="-|>", mutation_scale=10, color=COL["fp16"], lw=1.2, ls="--"))
+    ax.add_patch(FancyArrowPatch((74, ys), (89, ys), arrowstyle="-|>", mutation_scale=10, color=COL["fp16"], lw=1.2, ls="--"))
+    ax.text(38, ys + 1.0, "search backward (producers) until writer / bias-only", ha="center", va="bottom", fontsize=6.8, color=COL["fp16"])
+    ax.text(82, ys + 1.0, "forward (consumers)\nuntil norm / exit", ha="center", va="bottom", fontsize=6.8, color=COL["fp16"])
     save(fig, "fig_region")
 
 
