@@ -288,7 +288,7 @@ fp16의 표현 상한은 65,504이다. 어떤 연산 결과의 절댓값이 이 
 > **여유(o) = 65,504 ÷ max|출력(o)|**
 
 여유가 1 미만이면 그 연산은 fp16에서 오버플로가 일어나는 것으로 판정한다. 분모 max|출력(o)|는 오버플로가 일어나지 않는 bf16으로 실행하여 측정한다. fp16으로 측정하면 이미
-오버플로가 일어난 입력이 무한대가 되어 크기를 알 수 없고, 유한한 입력만 집계되어 여유가 실제보다 크게 나타나기 때문이다. 측정은 PyTorch의
+오버플로가 일어난 입력이 무한대가 되어 크기를 알 수 없고, 유한한 입력만 집계되어 여유가 실제보다 크게 나타나기 때문이다. 측정은 PyTorch[28]의
 디스패치 계층(`TorchDispatchMode`)에서 모든 연산(aten 연산자)의 출력을 가로채 입력별 최대 절댓값을 모듈 경로와 함께 기록하는 방식으로
 한다. 모듈 단위가 아니라 연산 단위로 측정하므로 선형층 안의 행렬곱이나 블록 뒤의 스케일 곱처럼 모듈 단위 측정으로 식별하기 어려운 내부 연산의 큰
 출력값도 관측할 수 있다. 다만 어텐션 마스크의 채움값(절댓값 10³⁰ 이상), 회전 위치 임베딩(RoPE) 계산, 정규화 내부의 통계 연산은 활성이 아니므로 기록에서 제외한다. 모델 형식보다 넓은 형식으로 승격되어 계산되는 연산도 오버플로 지점과 최댓값의 집계에서 제외하므로, 승격이 있는 구현은 승격이 없는 배포 경로에서 측정한다. 비용은 측정할 입력에 대한 bf16 순전파 한 번이다.
@@ -301,8 +301,8 @@ fp16 실행으로 확인한다(Ⅴ장).
 ## 2. 잔차 재조정
 
 트랜스포머 블록과 합성곱 VAE의 잔차 블록은 공통적으로 다음 구조를 가진다. 블록 사이를 흐르는 잔차 흐름 h에 각 블록이 갱신량을
-더하고(h ← h + f(norm(h))), 대부분의 블록은 h를 정규화한 값을 입력받는다. 정규화(LayerNorm[28], GroupNorm[29],
-RMSNorm[30])는 입력을 그 크기로 나누므로 입력에 상수를 곱해도 출력이 eps의 영향을 제외하면 변하지 않는다. 본 연구가 측정한
+더하고(h ← h + f(norm(h))), 대부분의 블록은 h를 정규화한 값을 입력받는다. 정규화(LayerNorm[29], GroupNorm[30],
+RMSNorm[31])는 입력을 그 크기로 나누므로 입력에 상수를 곱해도 출력이 eps의 영향을 제외하면 변하지 않는다. 본 연구가 측정한
 모델들에서 가장 큰 활성은 이 잔차 흐름, 그 흐름에 값을 기록하는 층의 출력, 또는 흐름을 밖으로 내보내기 전의 연산(Gemma 4[6]의 풀링 뒤
 스케일 곱)에서 나타났다(Ⅴ장).
 
@@ -381,7 +381,7 @@ c = 1이면 교정이 필요하지 않다. 2배의 여유는 진단 집합 밖�
 
 ## 5. 배포 검증 절차
 
-PyTorch에서 확인한 결과가 배포 런타임에서도 유지되는지 보기 위해, 공식 Qwen2.5-VL-3B 비전 인코더를 ONNX로 내보내 TensorRT[15] 엔진으로
+PyTorch에서 확인한 결과가 배포 런타임에서도 유지되는지 보기 위해, 공식 Qwen2.5-VL-3B 비전 인코더를 ONNX[32]로 내보내 TensorRT[15] 엔진으로
 빌드하고 A100과 Jetson Orin Nano[14]에서 실행한다. 비전 인코더는 입력의 격자 크기(`grid_thw`)에 따라 회전 위치 임베딩, 창 인덱스, 어텐션 구간을
 매번 계산한다. 배포 해상도는 하나로 고정되므로, 고정 형상 그래프로 내보내기 위해 격자에 의존하는 값을 미리 계산해 상수로 삽입하고 블록
 연산만 유지한 래퍼를 내보낸다. 엔진은 해상도마다 형상이 고정된다. 8GB 보드의 빌드 메모리 한도 안에 들도록 그래프를 블록 0~15와 블록 16~31(병합 층 포함)의 두 엔진으로 분할하고(A100에서도 같은 두 엔진을 사용한다), 어텐션을 256토큰 단위의 조각으로 나누어 계산하는 형태(조각난 어텐션)로 내보낸다. 전체 어텐션 블록은 질의를 256토큰씩 나누어 모든 키와 계산하고, 창 어텐션 블록은 이웃한 창을 256토큰 이상이 되도록 묶어 묶음 안에서 계산한다. 어텐션 마스크의 채움값은 fp16에서 −∞가 되지 않도록 −10⁴으로 둔다(exp(−10⁴)은
@@ -424,8 +424,8 @@ Gemma 4는 두 경로로 구분한다. 공식 transformers 구현은 비전 인�
 
 FLUX.1-schnell의 생성 설정은 1024×1024, 4스텝, 안내 배율 0, 시드 = 프롬프트 순번(0부터)이다. 프롬프트 임베딩은 파이프라인 기본값(bf16, 최대 256토큰)으로
 미리 계산해 모든 구성에 동일하게 입력하고, 잠재를 이미지로 변환하는 VAE는 모든 구성에서 fp32로 실행한다. 형식을 변경하는 것은 트랜스포머뿐이다.
-diffusers 구현은 fp16에서 single stream 블록의 출력과 double stream 블록의 텍스트 흐름 출력을 ±65,504로 클리핑하므로, 이 클리핑을 끈 구성(Draw Things가 다룬 조건)과 그대로 둔 구성을 함께 측정한다. 잔차 재조정과 Draw Things 공개 설정은 클리핑을 끈 상태로 실행한다.
-Draw Things 공개 설정은 Draw Things 블로그(Ⅱ장 3절)가 가리키는 구현 코드(draw-things-community[26]의 `Flux1.swift`)의 정밀도 처리를 PyTorch로 옮겨 재현하였다.
+diffusers[33] 구현은 fp16에서 single stream 블록의 출력과 double stream 블록의 텍스트 흐름 출력을 ±65,504로 클리핑하므로, 이 클리핑을 끈 구성(Draw Things가 다룬 조건)과 그대로 둔 구성을 함께 측정한다. 잔차 재조정과 Draw Things 공개 설정은 클리핑을 끈 상태로 실행한다.
+Draw Things 공개 설정은 Draw Things 블로그(Ⅱ장 3절)가 가리키는 구현 코드(draw-things-community[26]의 `Flux1.swift`)의 정밀도 처리를 PyTorch[28]로 옮겨 재현하였다.
 잔차 흐름을 fp32로 두고 블록 안은 fp16으로 계산하며, double stream 블록 17·18의 MLP 출력 투영 입력을 1/8로 축소한 뒤 출력을 fp32에서
 8배로 복원하고, 그 블록의 게이팅을 fp32로 계산한다. 구현 코드가 fp16 누산으로 지정한 연산(Q 투영, MLP 첫 선형층, 어텐션의 점수와
 가중합)도 fp16으로 누산하고, q·k 정규화와 RoPE도 구현 코드와 같이 fp16으로 계산한다.
@@ -481,7 +481,7 @@ A100 TensorRT[15] 엔진의 지연은 한 프로세스에서 두 분할 엔진�
 
 PyTorch 측정은 NVIDIA A100-SXM4-80GB 한 장에서 수행하였다. Qwen2.5-VL-3B는 PyTorch 2.3.0과 transformers 4.49.0, Gemma 4는 PyTorch 2.11.0과
 transformers 5.20.2 환경에서 측정하였다. SDXL VAE와 FLUX.1-schnell은 PyTorch 2.11.0과 diffusers 0.41.0 환경에서 측정하였다.
-배포 검증은 A100(TensorRT 10.13.3.9)과 Jetson Orin Nano Super 개발자 키트(8GB, L4T R36.4.7, TensorRT 10.3.0.30, 15W 전원 모드)에서 수행하였다. 지연은 다른 작업이 GPU를 사용하지 않는 상태에서 측정하였다. 실행 환경의 상세는 부록 A에 정리한다.
+배포 검증은 A100(TensorRT 10.13.3.9)과 Jetson Orin Nano Super 개발자 키트(8GB, L4T R36.4.7, TensorRT 10.3.0.30, 15W 전원 모드)[34]에서 수행하였다. 지연은 다른 작업이 GPU를 사용하지 않는 상태에서 측정하였다. 실행 환경의 상세는 부록 A에 정리한다.
 
 ---
 
@@ -557,7 +557,7 @@ LPIPS·SSIM·MSE는 입력 사진 대비 평균, PSNR은 원본 VAE fp32 출력 
 |---|---|---|---|
 | bf16 | 0/149 | 0.1533 (0.3238) | 27.1 dB (19.2) |
 | fp16, 클리핑 끔 | 149/149 | — | — |
-| fp16, diffusers 기본(±65,504 클리핑) | 0/149 | 0.1656 (0.4033) | 25.7 dB (17.8) |
+| fp16, diffusers[33] 기본(±65,504 클리핑) | 0/149 | 0.1656 (0.4033) | 25.7 dB (17.8) |
 | Draw Things[9] 공개 설정 (잔차 fp32) | 0/149 | 0.3226 (0.6425) | 19.8 dB (14.2) |
 | **fp16 + RR (c = 1/8)** | **0/149** | **0.0763 (0.1413)** | **32.9 dB (26.9)** |
 
@@ -588,7 +588,7 @@ LPIPS·SSIM·MSE는 입력 사진 대비 평균, PSNR은 원본 VAE fp32 출력 
 | Gemma 4 31B · 280 토큰 | 91,136 | 1/4 | 799/799 | 0/799 | 0/799 |
 | Gemma 4 31B · 1,120 토큰 | 93,696 | 1/4 | 799/799 | 0/799 | 0/799 |
 
-Qwen의 상실은 PyTorch fp16 실행 결과이고, Gemma 4의 무교정 상실은 경로 (ii)의 결과이다. Gemma 4의 최댓값은 비전 인코더 마지막 풀링 뒤 스케일 곱(×√1152)에서 나왔다.
+Qwen의 상실은 PyTorch[28] fp16 실행 결과이고, Gemma 4의 무교정 상실은 경로 (ii)의 결과이다. Gemma 4의 최댓값은 비전 인코더 마지막 풀링 뒤 스케일 곱(×√1152)에서 나왔다.
 Ⅴ장 1·2절의 두 생성 모델을 포함하여 최댓값과 c를 <그림 7>에 제시한다.
 
 **<그림 7>** 최댓값과 c. 세로축은 로그 축이고, 점선은 fp16 상한 65,504, 실선은 목표 32,752이다. 진단 집합은 Qwen2.5-VL-3B와 Gemma 4 26B-A4B·31B(비전 토큰 280·1,120)가 DriveLM 학습 100장, SDXL VAE 디코더와 FLUX.1-schnell 트랜스포머가 DriveLM 학습 장면 설명 100개로 만든 운전 장면 프롬프트이다. 막대 위의 값은 c이다.
@@ -666,7 +666,7 @@ TensorRT는 빌드 때 커널 후보를 실측해 고르므로 같은 그래프�
 
 ### 4.2 Jetson Orin Nano
 
-같은 ONNX 그래프를 Jetson Orin Nano(15W 전원 모드)[14]에서 TensorRT fp16 엔진으로 빌드해 799장 전부를 실행하였다(<표 12>). 무교정 엔진은
+같은 ONNX[32] 그래프를 Jetson Orin Nano(15W 전원 모드)[14]에서 TensorRT fp16 엔진으로 빌드해 799장 전부를 실행하였다(<표 12>). 무교정 엔진은
 555장(69.5%)이 출력을 상실하였고 잔차 재조정 엔진은 상실이 관측되지 않았다. 무교정 상실률은 A100 엔진(68.8%)과 PyTorch(71.5%) 사이에 있다. 잔차 재조정의 지연은
 무교정 엔진과 같은 수준(+0.4%)이었다.
 
@@ -738,7 +738,7 @@ SDXL VAE 인코더(673회)에서 한 단계 큰 c가 결정되었다. 달라진 
 | Gemma 4 26B-A4B · 1,120 토큰 (799장) | 상대 오차 중앙 | 1/2 · 1/4 · 1/8 | 0/799 | 0.0431 · 0.0432 · 0.0432 |
 | Gemma 4 31B · 280 토큰 (799장) | 상대 오차 중앙 | 1/2 · 1/4 · 1/8 | 0/799 | 0.0379 · 0.0380 · 0.0380 |
 | Gemma 4 31B · 1,120 토큰 (799장) | 상대 오차 중앙 | 1/2 · 1/4 · 1/8 | 0/799 | 0.0432 · 0.0433 · 0.0432 |
-| SDXL VAE 디코더 (생성 잠재 149개) | 상대 오차 중앙 | 1/32 · 1/64 · 1/128 | 0/149 | 0.0021 · 0.0021 · 0.0021 |
+| SDXL VAE 디코더 (생성 잠재 149개) | 상대 오차 중앙 | 1/32 · 1/64 · 1/128 | 0/149 | 0.00209 · 0.00209 · 0.00209 |
 | SDXL VAE 인코더·디코더 (COCO 5,000장) | PSNR 평균 | 1/16 · 1/32 · 1/64 | 0/5,000 | 45.1 · 45.1 · 45.1 dB |
 | FLUX.1-schnell (149개) | 최종 잠재 상대 오차 중앙 | 1/4 · 1/8 · 1/16 | 0/149 | 0.0780 · 0.0763 · 0.0778 |
 
@@ -773,7 +773,7 @@ A100과 Jetson Orin Nano[14]의 TensorRT[15] fp16 엔진에서도 799장 모두�
 상실은 배포할 엔진 자체로 확인한다.
 
 본 연구의 한계는 다음과 같다. 첫째, 잔차 재조정은 잔차 흐름과 그 기록 층 출력, 출력부에 이르기 전까지 흐름에 선형으로 이어지는 연산의 크기만 축소한다. 정규화 뒤 블록 내부(MLP 중간 활성, 어텐션 점수)에서 오버플로가 일어나는 모델은
-이 방법으로 교정할 수 없으며, 본 논문의 대상에는 그런 사례가 없었다. 둘째, c는 진단용 100개의 최댓값 M과 c의 곱이 상한의 절반 이하가 되도록 정하므로(실제 여유 2.27~3.79배), 배포 입력의 활성이 M에 이 여유 배수를 곱한 값을 초과하면 오버플로가 일어날 수 있다. 셋째, Draw Things 공개 설정은 공개된 구현 코드의 정밀도 처리를 PyTorch로 옮긴 재현이며 앱 엔진의 커널과 동일한 계산은 아니다. 넷째, 배포 런타임 검증은 Qwen 비전 인코더 하나와 한 처리 해상도(1596×896)에서만 수행하였다.
+이 방법으로 교정할 수 없으며, 본 논문의 대상에는 그런 사례가 없었다. 둘째, c는 진단용 100개의 최댓값 M과 c의 곱이 상한의 절반 이하가 되도록 정하므로(실제 여유 2.27~3.79배), 배포 입력의 활성이 M에 이 여유 배수를 곱한 값을 초과하면 오버플로가 일어날 수 있다. 셋째, Draw Things 공개 설정은 공개된 구현 코드의 정밀도 처리를 PyTorch[28]로 옮긴 재현이며 앱 엔진의 커널과 동일한 계산은 아니다. 넷째, 배포 런타임 검증은 Qwen 비전 인코더 하나와 한 처리 해상도(1596×896)에서만 수행하였다.
 
 남은 과제는 정규화 뒤 블록 내부에서 오버플로가 일어나는 모델로 교정 범위를 넓히는 것, 진단 집합의 크기와 목표 여유(2배)를 민감도 확인에 쓴 후보 집합(Ⅲ장 3절) 밖의 입력 분포(다른 해상도와 장면)에서 검증하는 것, 다른 VLM·이미지 생성 모델과 엣지 가속기(DLA[2] 등)에서 검증하는 것이다.
 
@@ -786,7 +786,7 @@ A100과 Jetson Orin Nano[14]의 TensorRT[15] fp16 엔진에서도 799장 모두�
 [3] S. Bai, K. Chen, X. Liu, J. Wang, W. Ge, S. Song, et al., "Qwen2.5-VL Technical Report," arXiv:2502.13923, 2025.
 [4] H. Caesar, V. Bankiti, A. H. Lang, S. Vora, V. E. Liong, Q. Xu, et al., "nuScenes: A Multimodal Dataset for Autonomous Driving," in *Proc. CVPR*, 2020. (arXiv:1903.11027)
 [5] C. Sima, K. Renz, K. Chitta, L. Chen, H. Zhang, C. Xie, et al., "DriveLM: Driving with Graph Visual Question Answering," in *Proc. ECCV*, 2024. (arXiv:2312.14150)
-[6] Gemma Team, S. El Abd, V. Aggarwal, R. Algayres, et al., "Gemma 4 Technical Report," arXiv:2607.02770, 2026.
+[6] Gemma Team, S. El Abd, V. Aggarwal, R. Algayres, A. Andreev, O. Bachem, et al., "Gemma 4 Technical Report," arXiv:2607.02770, 2026.
 [7] D. Podell, Z. English, K. Lacey, A. Blattmann, T. Dockhorn, J. Müller, et al., "SDXL: Improving Latent Diffusion Models for High-Resolution Image Synthesis," in *Proc. ICLR*, 2024. (arXiv:2307.01952)
 [8] Black Forest Labs, "FLUX.1 [schnell]," *Hugging Face Model Card*, 2024. https://huggingface.co/black-forest-labs/FLUX.1-schnell (accessed 2026-11-06)
 [9] Draw Things, "BF16 and Image Generation Models," *Draw Things Engineering Blog*, 2025. https://engineering.drawthings.ai/p/bf16-and-image-generation-models-803cf0515bee (accessed 2026-10-31)
@@ -808,9 +808,13 @@ A100과 Jetson Orin Nano[14]의 TensorRT[15] fp16 엔진에서도 799장 모두�
 [25] Kubuxu, "Evaluation results," *Hugging Face Discussions (madebyollin/sdxl-vae-fp16-fix #7)*, 2023. https://huggingface.co/madebyollin/sdxl-vae-fp16-fix/discussions/7 (accessed 2026-11-06)
 [26] Draw Things, "draw-things-community," *GitHub repository*, Libraries/SwiftDiffusion/Sources/Models/Flux1.swift, commit 060f99d6, 2026. https://github.com/drawthingsai/draw-things-community (accessed 2026-11-06)
 [27] T. Qian, J. Chen, L. Zhuo, Y. Jiao, Y.-G. Jiang, "NuScenes-QA: A Multi-Modal Visual Question Answering Benchmark for Autonomous Driving Scenario," in *Proc. AAAI*, vol. 38, no. 5, pp. 4542–4550, 2024. (arXiv:2305.14836)
-[28] J. L. Ba, J. R. Kiros, G. E. Hinton, "Layer Normalization," arXiv:1607.06450, 2016.
-[29] Y. Wu, K. He, "Group Normalization," in *Proc. ECCV*, 2018, pp. 3–19. (arXiv:1803.08494)
-[30] B. Zhang, R. Sennrich, "Root Mean Square Layer Normalization," in *Proc. NeurIPS*, 2019. (arXiv:1910.07467)
+[28] A. Paszke, S. Gross, F. Massa, A. Lerer, J. Bradbury, G. Chanan, et al., "PyTorch: An Imperative Style, High-Performance Deep Learning Library," in *Proc. NeurIPS*, 2019. (arXiv:1912.01703)
+[29] J. L. Ba, J. R. Kiros, G. E. Hinton, "Layer Normalization," arXiv:1607.06450, 2016.
+[30] Y. Wu, K. He, "Group Normalization," in *Proc. ECCV*, 2018, pp. 3–19. (arXiv:1803.08494)
+[31] B. Zhang, R. Sennrich, "Root Mean Square Layer Normalization," in *Proc. NeurIPS*, 2019. (arXiv:1910.07467)
+[32] ONNX, "Open Neural Network Exchange," 2026. https://onnx.ai/ (accessed 2026-12-01)
+[33] P. von Platen, S. Patil, A. Lozhkov, P. Cuenca, N. Lambert, K. Rasul, et al., "Diffusers: State-of-the-art diffusion models," *GitHub repository*, 2022. https://github.com/huggingface/diffusers (accessed 2026-12-01)
+[34] C. Su, "NVIDIA Unveils Its Most Affordable Generative AI Supercomputer," *NVIDIA Blog*, Dec. 2024. https://blogs.nvidia.com/blog/jetson-generative-ai-supercomputer/ (accessed 2026-12-01)
 
 ---
 

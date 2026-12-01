@@ -565,7 +565,7 @@
   - claim: SDXL 생성 여유 1배 상대 오차 중앙
     from: eval_results/cmp/env8/margin_sdxl.json::runs.0.03125.rel_err.median
     expect: 0.00209
-    docs: {files: [thesis_ch5_draft.md], render: ['{v:.4f}']}
+    docs: {files: [thesis_ch5_draft.md], render: ['{v:.5f}']}
     tol: 5.0e-06
   - claim: COCO 여유 1배 PSNR 평균
     from: eval_results/cmp/env7/margin_coco_c0.0625.json::resid_full_fp16.psnr_vs_orig32.mean

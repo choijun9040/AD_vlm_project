@@ -51,7 +51,8 @@ NAMED = [
     (r"(?<![A-Za-z_])Phi(?![A-Za-z_])", 35), (r"LLaVA", 36), (r"InternVL3", 37), (r"SmolVLM", 38), (r"Pixtral", 39),
     (r"GLM-4\.1V", 40), (r"Kimi-VL", 41), (r"(?<![A-Za-z])DLA(?![A-Za-z])", 42),
     # 2026-10-30: Orin Nano 8GB를 한 이름으로 — 「Orin Nano[7] 8GB」처럼 모델명 중간에 번호가 들어가지 않게
-    (r"Orin Nano(?: 8GB)?", 43), (r"TensorRT 11(?![0-9])", 44),
+    # 2026-12-01: 실험 보드(Super 키트)는 [68], 모듈 규격은 [43]
+    (r"Orin Nano Super 개발자 키트", 68), (r"Orin Nano(?: 8GB)?(?! Super)", 43), (r"TensorRT 11(?![0-9])", 44),
     (r"Gemma 4(?![0-9])", 45),
     # 2026-10-30: SigLIP·CLIP·TensorRT. TensorRT 11은 위의 출시 노트([44])가 맡으므로 일반 규칙에서 뺀다
     (r"SigLIP", 46), (r"(?<![A-Za-z])CLIP(?![A-Za-z])", 47), (r"TensorRT(?! 11(?![0-9]))(?: 10(?:\.[0-9]+)*)?", 48),
@@ -60,7 +61,7 @@ NAMED = [
     # SDXL 자체는 [53], 미세조정본 SDXL-VAE-FP16-Fix는 [51] — 「SDXL-」로 이어지면 [53]에 걸리지 않게 한다
     (r"transformers의 디버깅 도구", 49), (r"Polygraphy", 50), (r"SDXL-VAE-FP16-Fix", 51), (r"Draw Things", 52),
     (r"SDXL(?![-A-Za-z])", 53), (r"FLUX\.1", 54), (r"PartiPrompts", 55), (r"(?<![A-Za-z])COCO(?![A-Za-z])", 56),
-    (r"(?<![A-Za-z])LPIPS(?![A-Za-z])", 57), (r"(?<![A-Za-z])SSIM(?![A-Za-z])", 58), (r"SmoothQuant", 59), (r"토론 #7", 66), (r"draw-things-community", 67),
+    (r"(?<![A-Za-z])LPIPS(?![A-Za-z])", 57), (r"(?<![A-Za-z])SSIM(?![A-Za-z])", 58), (r"SmoothQuant", 59), (r"PyTorch(?![A-Za-z])", 69), (r"(?<![A-Za-z])diffusers(?![A-Za-z])", 70), (r"(?<![A-Za-z])ONNX(?![A-Za-z])", 71), (r"토론 #7", 66), (r"draw-things-community", 67),
 ]
 TOKEN_TAIL = r"[A-Za-z0-9.\-]*"
 

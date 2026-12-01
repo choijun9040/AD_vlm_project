@@ -101,7 +101,7 @@
 44. NVIDIA, "TensorRT 11.0.0 Release Notes," *TensorRT Documentation*, 2026.
     https://docs.nvidia.com/deeplearning/tensorrt/latest/getting-started/release-notes-11/11.0.0.html
     (accessed 2026-10-29)
-45. Gemma Team, S. El Abd, V. Aggarwal, R. Algayres, et al., "Gemma 4 Technical Report," arXiv:2607.02770, 2026.
+45. Gemma Team, S. El Abd, V. Aggarwal, R. Algayres, A. Andreev, O. Bachem, et al., "Gemma 4 Technical Report," arXiv:2607.02770, 2026.
 46. X. Zhai, B. Mustafa, A. Kolesnikov, L. Beyer, "Sigmoid Loss for Language Image Pre-Training," in *Proc. ICCV*, 2023. (arXiv:2303.15343)
 47. A. Radford, J. W. Kim, C. Hallacy, A. Ramesh, G. Goh, S. Agarwal, et al., "Learning Transferable Visual Models From Natural Language Supervision," in *Proc. ICML*, 2021. (arXiv:2103.00020)
 48. NVIDIA, "NVIDIA TensorRT Documentation," 2026.
@@ -141,6 +141,16 @@
 67. Draw Things, "draw-things-community," *GitHub repository*, Libraries/SwiftDiffusion/Sources/Models/Flux1.swift, commit 060f99d6, 2026.
     https://github.com/drawthingsai/draw-things-community
     (accessed 2026-11-06)
+68. C. Su, "NVIDIA Unveils Its Most Affordable Generative AI Supercomputer," *NVIDIA Blog*, Dec. 2024.
+    https://blogs.nvidia.com/blog/jetson-generative-ai-supercomputer/
+    (accessed 2026-12-01)
+69. A. Paszke, S. Gross, F. Massa, A. Lerer, J. Bradbury, G. Chanan, et al., "PyTorch: An Imperative Style, High-Performance Deep Learning Library," in *Proc. NeurIPS*, 2019. (arXiv:1912.01703)
+70. P. von Platen, S. Patil, A. Lozhkov, P. Cuenca, N. Lambert, K. Rasul, et al., "Diffusers: State-of-the-art diffusion models," *GitHub repository*, 2022.
+    https://github.com/huggingface/diffusers
+    (accessed 2026-12-01)
+71. ONNX, "Open Neural Network Exchange," 2026.
+    https://onnx.ai/
+    (accessed 2026-12-01)
 
 ---
 
@@ -174,6 +184,7 @@
 | 42 | 위 URL | DLA 지원 정밀도 "FP16, INT8", BF16 언급 없음 확인 |
 | 44 | 위 URL (+ 10.x→11.x 마이그레이션 안내) | 11.0에서 정밀도별 BuilderFlag(FP16·BF16·INT8·… ·OBEY_PRECISION_CONSTRAINTS)와 약타입 API(`setPrecision` 등) 제거, 강타입이 기본 — 5.4절. 개요가 적던 "10.12부터 폐기 예정"의 버전 번호는 확인하지 못해 본문에서 뺐다 (2026-09-29) |
 | 43 | 위 URL | 8GB 모듈 "1024-core NVIDIA Ampere Architecture GPU with 32 Tensor Cores", DLA 언급 없음 확인 |
+| 45 | arxiv.org/abs/2607.02770 | 2026-12-01 확인. 저자 322명(Gemma Team 포함) → 팀 + 5인 + et al. |
 | 53 | arxiv.org/abs/2307.01952 + OpenReview (api2.openreview.net, note di52zR8xgf) | 저자 8인 → 6인 + et al. **arXiv에는 게재처 표기 없음**(comments·journal_ref 모두 없음). 게재처는 OpenReview venue 「ICLR 2024 spotlight」 |
 | 54 | huggingface.co/black-forest-labs/FLUX.1-schnell (+ /api/models) | 조직 표시명 「Black Forest Labs」(핸들 black-forest-labs). 저장소 생성 2024-07-31 → 2024. 모델 카드 제목 「FLUX.1 [schnell]」. gated=auto(README 원문은 로그인 필요, 페이지 제목·조직명은 공개 페이지에서 확인) |
 | 55 | arxiv.org/abs/2206.10789 + OpenReview (note AFDcYJKhND) | 저자 17인 → 6인 + et al. arXiv comments는 「Preprint」, journal_ref 없음. 게재처는 OpenReview venue 「Accepted by TMLR」(게재 2022-11-07) |
@@ -189,6 +200,10 @@
 | 65 | arxiv.org/abs/1905.12322 | 저자 19인 → 6인 + et al. 게재처 표기 없음 → 프리프린트로 인용 |
 | 66 | huggingface.co/api/models/madebyollin/sdxl-vae-fp16-fix/discussions/7 (+ 페이지) | 작성자 Kubuxu, 2023-07-30 01:46 UTC. **현재 제목 「Evaluation results」** — 원제 「Basic evaluation results」를 2023-08-10 Kubuxu가 바꿈. 본문: COCO val-2017, 256x256, LPIPS·SSIM 표 + MSE 문단(표 열이 아니라 아래 본문). 본문은 2023-07-31 수정됨. 모델 카드가 이 글을 「close enough for most purposes」로 링크 |
 | 67 | github.com/drawthingsai/draw-things-community (main b002b883, Flux1.swift 마지막 수정 커밋 060f99d6, 2026-10-12) | 블로그(52)가 이 저장소의 Flux1.swift를 직접 가리킨다(블로그 시점 커밋 0054f779 497행). README 5행이 「앱 내부 구현의 재구현」이라 밝힌다. 정밀도 처리 대조 기록은 `docs/dt_code_check_20261106.md`. (처음에는 liuliu/swift-diffusion을 넣었으나 README에 Draw Things 언급이 없어 바꾸었다, 2026-11-06) |
+| 68 | blogs.nvidia.com/blog/jetson-generative-ai-supercomputer | 2026-12-01 확인. 작성자 Chen Su, 2024-12-17. Jetson Orin Nano Super 개발자 키트(67 INT8 TOPS) 발표. 실험 보드 이름의 근거 — 같은 8GB 모듈의 규격은 [43] |
+| 69 | arxiv.org/abs/1912.01703 | 2026-12-01 확인. 저자 21인 → 6인 + et al. 게재처는 arXiv comments 「NeurIPS 2019」 |
+| 70 | github.com/huggingface/diffusers CITATION.cff | 2026-12-01 확인. 저자 13인 → 6인 + et al. 연도는 저장소 README의 인용 정보(2022) |
+| 71 | onnx.ai | 2026-12-01 확인. 단체 저자(ONNX) 웹 문헌 |
 
 **저자 표기 규칙 — 6인 이내 기재로 변경 (2026-10-27, 사용자 승인 「권고대로 적용」).** 충북대 대학원 「석·박사학위논문 작성 방법」
 다.(1)-3) 「저자는 6명 이내로 기재하며 그 이상의 저자는 …et al.로 표시」에 따라 <strong>6인 이하는 전부, 7인 이상은 처음 6인 + et al.</strong>로
