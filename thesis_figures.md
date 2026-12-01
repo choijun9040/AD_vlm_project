@@ -23,7 +23,7 @@
 
 파일 이름은 원고 합본의 <그림 N>에 맞춘다(png만). 그림 순서가 바뀌어 번호가 달라지면 `scripts/build_thesis.py`가 멈추므로 파일 이름을 함께 바꾼다.
 표 이미지는 `figures/tables/table_NN.png`(<표 N>, `scripts/tables_to_latex.py`)이다.
-발표 전용 그림(원고 번호 없음): `figures/slide_region_search.png` — 자동 구성 도구의 영역 탐색 모식도(`plot_thesis_v2.region()`). 원고 그림 5는 방향별 문구가 실제 탐색과 다르게 읽혀 생략했고, 이 판은 「region grows both ways」로 바로잡고, 발표용으로 블록 하나·지름길·범례 두 항목만 남긴 간결판이다(생산자/소비자 멈춤 규칙은 슬라이드 글머리에). 석사학위 발표자료 11쪽에서 쓴다.
+발표 전용 그림(원고 번호 없음): `figures/slide_region_search.png` — 자동 구성 도구의 영역 탐색 모식도(`plot_thesis_v2.region()`). 원고 그림 5는 방향별 문구가 실제 탐색과 다르게 읽혀 생략했고, 이 판은 「region grows both ways」로 바로잡고, 발표용으로 블록 하나·지름길만 남기고 멈춤 표시·범례를 뺀 간결판이다(생산자/소비자 멈춤 규칙은 슬라이드 글머리에, 편집 층은 상자 안 ×c·eps ×c²·×1/c로 드러남). 석사학위 발표자료 11쪽에서 쓴다.
 
 ## 캡션
 

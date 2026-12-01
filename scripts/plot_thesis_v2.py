@@ -265,9 +265,9 @@ def flow():
 
 def region():
     """발표 전용 그림(figures/slide_region_search.png): 자동 구성 도구의 영역 탐색 모식도 (실제 모델이 아니다).
-    2026-12-01 간결판: 블록 하나, 멈춤 규칙 두 줄·점선 세로선 삭제(슬라이드 글머리와 중복), 범례 두 항목, 글자 키움."""
+    2026-12-01 간결판: 블록 하나, 멈춤 규칙 두 줄·점선 세로선 삭제(슬라이드 글머리와 중복), 범례 두 항목, 글자 키움. 이어서 멈춤 표시와 범례 줄 삭제."""
     from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    fig, ax = plt.subplots(figsize=(7.2, 3.1)); ax.set_xlim(0, 100); ax.set_ylim(-6, 45); ax.axis("off")
+    fig, ax = plt.subplots(figsize=(7.2, 2.8)); ax.set_xlim(0, 100); ax.set_ylim(-1, 45); ax.axis("off")
     Y, S, RED = 21, 28.5, COL["fp16"]
     ax.add_patch(plt.Rectangle((12, Y - 3.2), 74, 6.4, fc="#e8eef6", ec="none"))
     ax.text(14, Y + 3.8, "region: tensors scaled by c", fontsize=8.6, color=COL["R"], va="bottom")
@@ -276,7 +276,7 @@ def region():
         ax.text(x, y, t, ha="center", va="center", fontsize=fs, color=tc)
     def arr(x1, y1, x2, y2, c="#555", ls="-", lw=1.1, ms=10):
         ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=ms, color=c, lw=lw, ls=ls, shrinkA=0, shrinkB=0))
-    stop = lambda x, y: ax.plot([x], [y], "s", ms=4.2, color=RED, zorder=6)     # 탐색이 멈추는 경계(편집하는 층)
+    stop = lambda x, y: None                                                  # 2026-12-01 멈춤 표시 삭제(상자 글자·테두리로 편집 층이 드러남)
     tap = lambda x: ax.plot([x], [Y], "o", ms=3.2, color="#555", zorder=5)
     node(6, Y, "entry ×c\n(writer)", ec=COL["R"], w=10.5); stop(11.6, Y)
     node(47, Y, "add", ec=COL["R"], w=6.5, h=5.6)
@@ -295,10 +295,6 @@ def region():
     # 탐색 방향: 출발점에서 흐름을 따라 양쪽으로
     arr(74, S, 12.2, S, RED, "--", 1.3, 11); arr(74, S, 89.4, S, RED, "--", 1.3, 11)
     ax.text(30, S + 1.0, "region grows both ways from the start point", ha="center", va="bottom", fontsize=8.6, color=RED)
-    # 범례 두 항목
-    ly = -4
-    ax.plot([20, 25], [ly, ly], color=RED, lw=1.3, ls="--"); ax.text(26.5, ly, "search direction", va="center", fontsize=8.6, color="#333")
-    ax.plot([55.5], [ly], "s", ms=4.2, color=RED); ax.text(57.5, ly, "search stops (edited layer)", va="center", fontsize=8.6, color="#333")
     save(fig, "slide_region_search")
 
 
