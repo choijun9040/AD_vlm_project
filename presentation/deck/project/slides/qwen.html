@@ -6,7 +6,7 @@
 <li>잔차 재조정: 799장 모두 상실 없음, 상대 오차 중앙 <span class="key"><b>0.0558</b></span>로 bf16(0.1835)의 약 1/3. fp32 등가성 코사인 최소 0.9999999999997387</li>
 <li>생성 답이 fp32 생성과 같은 문항 비율: 잔차 재조정 <span class="key"><b>73.1%</b></span>, bf16 40.9%, 무교정 fp16 22.7%</li>
 <li>무교정 fp16은 비전 인코더 출력을 상실한 571문항 모두에서 「!」만 반복</li>
-<li>언어 모델 디코더는 fp16에서도 상실 없음 → 이 모델의 fp16 위험은 비전 인코더</li>
+<li>언어 모델 디코더는 fp16에서도 상실 없음 → 이 모델의 fp16 상실은 비전 인코더에서만 관측</li>
 </ul>
 <img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
 <img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">

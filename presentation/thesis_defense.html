@@ -226,7 +226,7 @@
     <div class="fig"><img src="../figures/tables/table_04.png" alt="표 4" style="width:1470px"></div>
     <ul style="margin-top:22px">
       <li>확산 모델 프롬프트: nuScenes 장면 설명 + 고정 접두어 「A dashcam photo of a driving scene: …」 (평가 = DriveLM 검증 149개 장면)</li>
-      <li>출력 상실: 출력에 비유한 값이 있는 입력 수 (k/N). 모든 비교의 기준은 <b>원본 모델의 fp32 출력</b></li>
+      <li>출력 상실: 출력에 비유한 값이 있는 입력 수 (k/n). 모든 비교의 기준은 <b>원본 모델의 fp32 출력</b></li>
       <li>차이: 상대 오차 ‖y − y₃₂‖ / ‖y₃₂‖, PSNR, 코사인 (이미지별 중앙값과 최악값). 등가성: 교정 전후 fp32 출력의 코사인 최솟값</li>
     </ul>
   </div>
@@ -238,7 +238,7 @@
     <div class="sec">Ⅴ. 결과 <small>SDXL VAE 디코더 — SDXL-VAE-FP16-Fix 대비</small></div>
     <div class="fig"><img src="../figures/tables/table_05.png" alt="표 5" style="width:1400px"></div>
     <ul style="margin-top:22px">
-      <li>진단 최댓값 1,351,680 (마지막 업 블록 셋째 잔차 블록 덧셈) → c = 1/64. fp32 등가성 코사인 최소 0.9999999999999998</li>
+      <li>진단 최댓값 1,351,680 (마지막 업 블록 셋째 잔차 블록 덧셈) → c = 1/64. fp32 등가성 코사인 최소 0.9999999999999997</li>
       <li>두 처방 모두 상실 없음. 원본 출력 대비 상대 오차는 FP16-Fix가 잔차 재조정의 <span class="key">10배 이상</span> (0.02220 대 0.00209)</li>
       <li>원본 VAE를 bf16으로 실행해도(0.01431) FP16-Fix보다 원본에 가까움 → FP16-Fix의 차이는 형식이 아니라 미세조정으로 바뀐 함수에서 옴</li>
     </ul>
@@ -327,7 +327,7 @@
       <li>잔차 재조정: 799장 모두 상실 없음, 상대 오차 중앙 <span class="key">0.0558</span>로 bf16(0.1835)의 약 1/3. fp32 등가성 코사인 최소 0.9999999999997387</li>
       <li>생성 답이 fp32 생성과 같은 문항 비율: 잔차 재조정 <span class="key">73.1%</span>, bf16 40.9%, 무교정 fp16 22.7%</li>
       <li>무교정 fp16은 비전 인코더 출력을 상실한 571문항 모두에서 「!」만 반복</li>
-      <li>언어 모델 디코더는 fp16에서도 상실 없음 → 이 모델의 fp16 위험은 비전 인코더</li>
+      <li>언어 모델 디코더는 fp16에서도 상실 없음 → 이 모델의 fp16 상실은 비전 인코더에서만 관측</li>
     </ul>
   </div>
 </section>
@@ -378,7 +378,7 @@
 <!-- 24b 결과: Orin -->
 <section class="slide">
   <div class="body">
-    <div class="sec">Ⅴ. 결과 <small>Jetson Orin Nano (15W)</small></div>
+    <div class="sec">Ⅴ. 결과 <small>Jetson Orin Nano (15W 전원 모드)</small></div>
     <div class="fig"><img src="../figures/tables/table_12.png" alt="표 12" style="width:1400px"></div>
     <ul style="margin-top:26px">
       <li>같은 ONNX 그래프를 보드에서 TensorRT fp16 엔진으로 빌드해 799장 전부 실행</li>
@@ -421,10 +421,10 @@
   </div>
 </section>
 
-<!-- 28 결과: 안전 여유 -->
+<!-- 28 결과: 목표 여유 -->
 <section class="slide">
   <div class="body">
-    <div class="sec">Ⅴ. 결과 <small>안전 여유 민감도</small></div>
+    <div class="sec">Ⅴ. 결과 <small>목표 여유 민감도</small></div>
     <div class="fig"><img src="../figures/tables/table_15.png" alt="표 15" style="width:1330px"></div>
     <ul style="margin-top:14px">
       <li>목표 여유 1배에서도 상실 없음(실제 여유 1.14~1.90배) — 2배는 진단 집합 밖 입력에 대비한 보수적 설계 값</li>
@@ -462,7 +462,7 @@
           <li>정규화 뒤 블록 내부(MLP 중간 활성, 어텐션 점수)의 오버플로는 교정할 수 없음 (본 논문의 대상에는 사례 없음)</li>
           <li>c는 진단 집합의 최댓값으로 정하므로 배포 입력의 활성이 M의 실제 여유(2.27~3.79배)를 넘으면 오버플로 가능</li>
           <li>Draw Things 공개 설정은 공개 구현 코드의 정밀도 처리를 PyTorch로 옮긴 재현</li>
-          <li>배포 런타임 검증은 Qwen 비전 인코더 하나와 한 해상도(896×1596)</li>
+          <li>배포 런타임 검증은 Qwen 비전 인코더 하나와 한 처리 해상도(1596×896)</li>
         </ul>
       </li>
       <li>향후 과제

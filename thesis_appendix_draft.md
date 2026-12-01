@@ -15,18 +15,17 @@
 | 용도 | 환경 |
 |---|---|
 | Qwen2.5-VL-3B PyTorch 측정 | Python 3.10, PyTorch 2.3.0+cu121, `transformers` 4.49.0, NVIDIA A100-SXM4-80GB |
-| Gemma 4 PyTorch 측정 | PyTorch 2.11.0+cu128, `transformers` 5.20.2, NVIDIA A100-SXM4-80GB |
+| Gemma 4 PyTorch 측정 | Python 3.10, PyTorch 2.11.0+cu128, `transformers` 5.20.2, NVIDIA A100-SXM4-80GB |
 | SDXL VAE·FLUX.1-schnell 측정 | Python 3.10, PyTorch 2.11.0+cu128, `diffusers` 0.41.0, `transformers` 5.20.2, `lpips` 0.1.4, `scikit-image` 0.25.2, NVIDIA A100-SXM4-80GB |
 | TensorRT 측정 (A100) | TensorRT 10.13.3.9 |
-| 엣지 보드 | Jetson Orin Nano Super 개발자 키트 8GB, L4T R36.4.7, TensorRT 10.3.0.30, 15W 모드 |
+| 엣지 보드 | Jetson Orin Nano Super 개발자 키트 8GB, L4T R36.4.7, TensorRT 10.3.0.30, 15W 전원 모드 |
 
-공식 Qwen2.5-VL-3B는 Hugging Face 저장소의 main 판(`66285546`)을 사용하였고, Gemma 4 비전 인코더 가중치는 공식 판과 해시가 일치함을 확인하였다.
+공식 Qwen2.5-VL-3B는 Hugging Face 저장소의 main 판(`66285546`)을 사용하였고, Gemma 4는 `google/gemma-4-26B-A4B-it`의 판 `4d7ae498`과 `google/gemma-4-31B-it`의 판 `842da379`를 사용하였다.
 원본 SDXL VAE는 `stabilityai/sdxl-vae`의 판 `6f5909a7`, SDXL-VAE-FP16-Fix는 `madebyollin/sdxl-vae-fp16-fix`의 판 `207b116d`,
 FLUX.1-schnell은 `black-forest-labs/FLUX.1-schnell`의 판 `169573f5`를 사용하였다.
 
 ## B. 엣지 보드 측정 절차
 
-입력으로는 A100에서 공식 처리기로 전처리한 텐서(799장, 896×1596)를 ONNX 그래프와 함께 보드로 옮겨, SHA-256 체크섬으로 동일한 파일임을
-확인한 뒤 사용하였다. 엔진은 보드에서 TensorRT fp16 엔진으로 빌드하였다. 비전 인코더는 블록 16을 경계로 두 엔진으로 분할하여 빌드하고, 측정
-시 두 분할 엔진을 별도 프로세스에서 차례로 실행하였다. 지연은 두 분할 엔진의 합이고, 메모리 정점은 측정 동안 보드 전체 메모리 사용량의
+입력으로는 A100에서 공식 처리기로 전처리한 텐서(799장, 1596×896)를 ONNX 그래프와 함께 보드로 옮겨, SHA-256 체크섬으로 동일한 파일임을
+확인한 뒤 사용하였다. 엔진은 보드에서 TensorRT fp16 엔진으로 빌드하였다. 비전 인코더는 블록 0~15와 블록 16~31(병합 층 포함)의 두 엔진으로 분할하여 빌드하고, 측정 시 두 분할 엔진을 별도 프로세스에서 차례로 실행하였다(엔진마다 0 입력으로 3회 예열). 지연은 이미지마다 두 분할 엔진의 실행 시간(호스트↔장치 복사 포함, 디스크 입출력과 전처리 제외)의 합이고, 메모리 정점은 측정 동안 보드 전체 메모리 사용량의
 최댓값이다.

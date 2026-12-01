@@ -215,9 +215,9 @@
       files: *id001
       render:
       - '{v:,.0f}'
-  - claim: (R) fp32 등가성 코사인 최소
-    from: eval_results/cmp/env8/sdxl_gen_bf16.json::resid_equivalence_cos_min
-    expect: 0.9999999999999998
+  - claim: (R) fp32 등가성 코사인 최소 — 5.1.1절은 같은 구성(same_params·same_eps)·같은 149개의 자동 도구 실행 값을 인용(2026-12-01 최종 검토; sdxl_gen_bf16.json 실행은 0.9999999999999998)
+    from: eval_results/cmp/env8/auto_resid_vae.json::equiv_cos_min
+    expect: 0.9999999999999997
     docs:
       files: *id001
       render:
@@ -502,7 +502,7 @@
       - '{v:,.0f} /'
     tol: 0.5
 - id: rev43_sensitivity
-  where: 5.6절 — 진단 표본 수(후보 집합 500개, 진단 제외 재표집 — 개정 44)와 안전 여유(목표 1·2·4배)
+  where: 5.6절 — 진단 표본 수(후보 집합 500개, 진단 제외 재표집 — 개정 44)와 목표 여유(목표 1·2·4배)
   values:
   - claim: COCO 인코더 N=10 본 논문 c 횟수
     from: eval_results/cmp/env7/rev44_reanalysis.json::targets.SDXL VAE 인코더 (COCO).by_n.10.0.03125

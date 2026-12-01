@@ -60,7 +60,7 @@ NAMED = [
     # SDXL 자체는 [53], 미세조정본 SDXL-VAE-FP16-Fix는 [51] — 「SDXL-」로 이어지면 [53]에 걸리지 않게 한다
     (r"transformers의 디버깅 도구", 49), (r"Polygraphy", 50), (r"SDXL-VAE-FP16-Fix", 51), (r"Draw Things", 52),
     (r"SDXL(?![-A-Za-z])", 53), (r"FLUX\.1", 54), (r"PartiPrompts", 55), (r"(?<![A-Za-z])COCO(?![A-Za-z])", 56),
-    (r"(?<![A-Za-z])SSIM(?![A-Za-z])", 58), (r"SmoothQuant", 59), (r"토론 #7", 66), (r"draw-things-community", 67),
+    (r"(?<![A-Za-z])LPIPS(?![A-Za-z])", 57), (r"(?<![A-Za-z])SSIM(?![A-Za-z])", 58), (r"SmoothQuant", 59), (r"토론 #7", 66), (r"draw-things-community", 67),
 ]
 TOKEN_TAIL = r"[A-Za-z0-9.\-]*"
 
