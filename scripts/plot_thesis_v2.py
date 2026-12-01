@@ -265,44 +265,45 @@ def flow():
 
 def region():
     """발표 전용 그림(figures/slide_region_search.png): 자동 구성 도구 모식도 (실제 모델이 아니다).
-    기록한 그래프 하나 위에 영역(파란 점선 띠)·출발점(빨강)·양방향 탐색, 경계 층 편집(파란 굵은 글자)과 확인을 겹쳐 그림.
-    2026-12-01 렌더링 검토: 슬라이드 빈 공간(약 1776×537)에 맞춰 세로 간격을 줄이고 글자 약 1.15배, block f(·) 상자를 넓힘."""
+    2026-12-01 개정(그림 안 ①②③ 번호와 ①·③ 설명 줄은 이어서 삭제, 슬라이드 글머리와 중복): ①그래프 기록 ②영역 탐색 ③적용과 확인을 그래프 하나에 겹쳐 그림 — 같은 연산이 한 번씩만 나오고,
+    회색 상자 = 기록한 연산, 파란 띠 = 영역, 빨강 = 출발점·탐색 방향, 파란 굵은 글자 = 경계 층에 적용하는 편집."""
     from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    fig, ax = plt.subplots(figsize=(10.0, 2.95)); ax.set_xlim(0, 163); ax.set_ylim(9.3, 51.5); ax.axis("off")
+    fig, ax = plt.subplots(figsize=(10.0, 3.4)); ax.set_xlim(0, 160); ax.set_ylim(5, 56); ax.axis("off")
     RED, BLUE, GR = COL["fp16"], COL["R"], "#555"
-    Y, LO, S = 33, 17.5, 46.5
-    def node(x, y, t, ec=GR, w=11.5, h=7, fs=11, ls="-", tc="black"):
+    Y = 34
+    def node(x, y, t, ec=GR, w=11, h=7, fs=9.5, ls="-", tc="black"):
         ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.3", fc="white", ec=ec, lw=1.2, ls=ls, zorder=3))
         ax.text(x, y, t, ha="center", va="center", fontsize=fs, color=tc, zorder=4)
     def arr(x1, y1, x2, y2, c=GR, ls="-", lw=1.1, ms=10):
         ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=ms, color=c, lw=lw, ls=ls, shrinkA=0, shrinkB=0, zorder=2))
-    edit = lambda x, y, t, va: ax.text(x, y, t, ha="center", va=va, fontsize=11, fontweight="bold", color=BLUE, zorder=5)
-    tap = lambda x: ax.plot([x], [Y], "o", ms=3.6, color=GR, zorder=5)
-    # 영역(c배 텐서): 진한 바탕 + 파란 점선 테두리
-    ax.add_patch(plt.Rectangle((26.5, Y - 5.6), 96.5, 11.2, fc="#cddcf0", ec=BLUE, lw=1.1, ls=(0, (4, 2.5)), zorder=1))
-    ax.text(28.2, Y + 3.3, "region (×c tensors)", ha="left", va="center", fontsize=12, fontweight="bold", color=BLUE, zorder=4)
-    # 기록한 그래프: 잔차 흐름 + 블록 하나 + 다음 블록의 입력 정규화
-    node(7, Y, "input", ec="#2f2f2f", w=9.5)
-    node(20.5, Y, "entry", ec=BLUE); edit(20.5, Y + 4.4, "×c", "bottom")
-    node(77, Y, "add", ec=RED, w=9, tc=RED)
-    node(132, Y, "exit", ec="#2f2f2f"); edit(132, Y + 4.4, "×1/c", "bottom")
-    arr(12.1, Y, 14.4, Y); arr(26.6, Y, 72.2, Y, BLUE); arr(81.8, Y, 125.9, Y, BLUE)
-    tap(33); tap(99)
-    node(33, LO, "norm"); node(51, LO, "block f(·)", ec="#b3b3b3", w=15, ls="--", tc="#666"); node(69, LO, "writer", ec=BLUE)
-    edit(33, LO - 4.4, "eps ×c²", "top"); edit(69, LO - 4.4, "×c", "top")
-    arr(33, Y - 0.4, 33, LO + 3.8); arr(39.1, LO, 43.2, LO); arr(58.8, LO, 62.9, LO); arr(70.5, LO + 3.8, 75.5, Y - 3.8, BLUE)
-    node(99, LO, "norm"); edit(99, LO - 4.4, "eps ×c²", "top")
-    arr(99, Y - 0.4, 99, LO + 3.8); arr(105.1, LO, 110, LO); ax.text(111, LO, "next block …", ha="left", va="center", fontsize=10.5, color="#888")
-    # 출발점에서 양쪽으로
-    arr(77, S, 27.5, S, RED, "--", 1.4, 12); arr(77, S, 122, S, RED, "--", 1.4, 12)
-    ax.plot([77, 77], [Y + 5.6, S], ":", color=RED, lw=1.1, zorder=1)
-    ax.text(77, S + 1.2, "start (> 32,752)  ·  region grows both ways", ha="center", va="bottom", fontsize=11.5, color=RED)
-    # 확인
-    arr(138.1, Y, 140.6, Y)
-    ax.add_patch(FancyBboxPatch((141.2, Y - 8.2), 21, 16.4, boxstyle="round,pad=0.3", fc="#f6f6f4", ec=GR, lw=1.2, zorder=3))
-    ax.text(151.7, Y + 3.8, "fp32\nequivalent?", ha="center", va="center", fontsize=10.5, zorder=4)
-    ax.text(151.7, Y - 4.0, "fp16\noutput loss?", ha="center", va="center", fontsize=10.5, zorder=4)
-    ax.text(151.7, Y + 9.2, "check", ha="center", va="bottom", fontsize=11, color=BLUE)
+    edit = lambda x, y, t, va: ax.text(x, y, t, ha="center", va=va, fontsize=9.5, fontweight="bold", color=BLUE, zorder=5)
+    tap = lambda x: ax.plot([x], [Y], "o", ms=3.4, color=GR, zorder=5)
+    # ② 영역(c배 텐서) 띠
+    ax.add_patch(plt.Rectangle((26, Y - 6), 97, 12, fc="#cddcf0", ec=BLUE, lw=1.1, ls=(0, (4, 2.5)), zorder=1))   # 진한 바탕 + 파란 점선 테두리
+    ax.text(27.8, Y + 3.7, "region (×c tensors)", ha="left", va="center", fontsize=10.5, fontweight="bold", color=BLUE, zorder=4)
+    # ① 기록한 그래프: 잔차 흐름 + 블록 하나 + 다음 블록의 입력 정규화
+    node(7, Y, "input", ec="#2f2f2f", w=9)
+    node(20, Y, "entry", ec=BLUE); edit(20, Y + 5.2, "×c", "bottom")
+    node(76, Y, "add", ec=RED, w=9, tc=RED)
+    node(132, Y, "exit", ec="#2f2f2f"); edit(132, Y + 5, "×1/c", "bottom")
+    arr(11.8, Y, 14.3, Y); arr(25.7, Y, 71.3, Y, BLUE); arr(80.7, Y, 126.3, Y, BLUE)
+    tap(34); tap(98)
+    node(34, 13, "norm"); node(50, 13, "block f(·)", ec="#b3b3b3", w=13, ls="--", tc="#666"); node(66, 13, "writer", ec=BLUE)
+    edit(34, 7.6, "eps ×c²", "top"); edit(66, 7.6, "×c", "top")
+    arr(34, Y - 0.4, 34, 16.7); arr(39.7, 13, 43.3, 13); arr(56.7, 13, 60.3, 13); arr(67.5, 16.7, 74.5, Y - 3.7, BLUE)
+    node(98, 13, "norm"); edit(98, 7.6, "eps ×c²", "top")
+    arr(98, Y - 0.4, 98, 16.7); arr(103.7, 13, 109, 13); ax.text(110, 13, "next block …", ha="left", va="center", fontsize=9, color="#888")
+    # ② 출발점에서 양쪽으로
+    S = 49
+    arr(76, S, 27, S, RED, "--", 1.4, 12); arr(76, S, 122, S, RED, "--", 1.4, 12)
+    ax.plot([76, 76], [Y + 6, S], ":", color=RED, lw=1.1, zorder=1)
+    ax.text(76, S + 1.6, "start (> 32,752)", ha="center", va="bottom", fontsize=10, color=RED)
+    # ③ 경계 층에 편집(파란 굵은 글자) → 확인
+    arr(137.7, Y, 141.5, Y)
+    ax.add_patch(FancyBboxPatch((142, Y - 8), 17, 16, boxstyle="round,pad=0.3", fc="#f6f6f4", ec=GR, lw=1.2, zorder=3))
+    ax.text(150.5, Y + 3.6, "fp32\nequivalent?", ha="center", va="center", fontsize=9, zorder=4)
+    ax.text(150.5, Y - 3.8, "fp16\noutput loss?", ha="center", va="center", fontsize=9, zorder=4)
+    ax.text(150.5, Y + 9.8, "check", ha="center", va="bottom", fontsize=9.5, color=BLUE)
     save(fig, "slide_region_search")
 
 
