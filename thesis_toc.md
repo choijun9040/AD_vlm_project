@@ -85,7 +85,7 @@ evaluation data, and **residual rescaling**, a training-free edit that shrinks t
 while leaving the fp32 function unchanged. The layers to edit are found automatically from the operation graph.
 
 With residual rescaling, no fp16 output loss was observed on the evaluation inputs of any target, and the output was closer to the original fp32 output than with existing remedies: a
-median PSNR of 67.8 dB versus 47.4 dB for SDXL-VAE-FP16-Fix, and a median final-latent error of 0.0763 versus 0.323 for Draw Things on
+median PSNR of 67.8 dB versus 47.4 dB for SDXL-VAE-FP16-Fix, and a median final-latent error of 0.0763 versus 0.3226 for Draw Things on
 FLUX.1-schnell. On the VLMs, its error was about one third of that of bf16, and the corrected Qwen vision encoder showed no output loss on any
 image with TensorRT fp16 engines on an A100 and a Jetson Orin Nano.
 

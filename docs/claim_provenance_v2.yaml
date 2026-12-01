@@ -35,12 +35,12 @@
       - '{v:,.0f}'
   - claim: bf16 상대 오차 중앙
     from: eval_results/cmp/env4/dlm_fid_qwen.json::bf16.rel_err.median
-    expect: 0.183
+    expect: 0.1835
     docs:
       files: *id001
       render:
-      - '{v:#.3g}'
-    tol: 0.0005
+      - '{v:.4f}'
+    tol: 5.0e-05
   - claim: (R) 상대 오차 중앙
     from: eval_results/cmp/env4/dlm_fid_qwen.json::fp16_resid.rel_err.median
     expect: 0.0558
@@ -170,12 +170,12 @@
     tol: 0.05
   - claim: FP16-Fix 오차 중앙
     from: eval_results/cmp/env8/sdxl_gen_bf16.json::fix_fp16.rel_err.median
-    expect: 0.0222
+    expect: 0.02220
     docs:
       files: *id001
       render:
-      - '{v:#.3g}'
-    tol: 5.0e-05
+      - '{v:.5f}'
+    tol: 5.0e-06
   - claim: FP16-Fix 오차 최대
     from: eval_results/cmp/env8/sdxl_gen_bf16.json::fix_fp16.rel_err.max
     expect: 0.0528
@@ -225,12 +225,12 @@
     tol: 1.0e-16
   - claim: 원래 bf16 오차 중앙
     from: eval_results/cmp/env8/sdxl_gen_bf16.json::orig_bf16.rel_err.median
-    expect: 0.0143
+    expect: 0.01431
     docs:
       files: *id001
       render:
-      - '{v:#.3g}'
-    tol: 5.0e-05
+      - '{v:.5f}'
+    tol: 5.0e-06
   - claim: 원래 bf16 PSNR 중앙
     from: eval_results/cmp/env8/sdxl_gen_bf16.json::orig_bf16.psnr_db.median
     expect: 51.0
@@ -349,28 +349,28 @@
   values:
   - claim: bf16 오차 중앙
     from: eval_results/cmp/env8/flux_rev35.json::bf16.rel_err_vs_fp32.median
-    expect: 0.153
+    expect: 0.1533
     docs:
       files: *id001
       render:
-      - '{v:#.3g}'
-    tol: 0.0005
+      - '{v:.4f}'
+    tol: 5.0e-05
   - claim: diffusers 자르기 오차
     from: eval_results/cmp/env8/flux_rev35.json::a2_fp16_diffusers.rel_err_vs_fp32.median
-    expect: 0.166
+    expect: 0.1656
     docs:
       files: *id001
       render:
-      - '{v:#.3g}'
-    tol: 0.0005
+      - '{v:.4f}'
+    tol: 5.0e-05
   - claim: Draw Things 오차
     from: eval_results/cmp/env8/flux_rev35.json::b2_drawthings_engine.rel_err_vs_fp32.median
-    expect: 0.323
+    expect: 0.3226
     docs:
       files: *id001
       render:
-      - '{v:#.3g}'
-    tol: 0.0005
+      - '{v:.4f}'
+    tol: 5.0e-05
   - claim: (R) 오차
     from: eval_results/cmp/env8/flux_rev35.json::c_resid.rel_err_vs_fp32.median
     expect: 0.0763

@@ -23,7 +23,7 @@ fp32 경로가 필요하거나, 모델의 출력을 변경하거나, 모델마�
 잔차 흐름을 축소하면서 fp32 함수를 유지하는 학습 없는 **잔차 재조정**을 제안한다. 교정할 층은 연산 그래프에서 자동으로 탐색한다.
 
 잔차 재조정을 적용하면 모든 대상의 평가 입력에서 fp16 출력 상실이 관측되지 않았고, 기존 처방보다 원본 fp32 출력에 가까웠다. SDXL VAE에서 원본 출력 대비 PSNR 중앙값은
-67.8 dB로 SDXL-VAE-FP16-Fix의 47.4 dB보다 높았고, FLUX.1-schnell에서 최종 잠재 상대 오차 중앙값은 0.0763으로 Draw Things 공개 설정의 0.323보다
+67.8 dB로 SDXL-VAE-FP16-Fix의 47.4 dB보다 높았고, FLUX.1-schnell에서 최종 잠재 상대 오차 중앙값은 0.0763으로 Draw Things 공개 설정의 0.3226보다
 작았다. VLM에서는 bf16 대비 약 1/3의 오차를 보였고, 교정한 Qwen 비전 인코더는 A100과 Jetson Orin Nano의 TensorRT fp16 엔진에서 모든
 이미지의 출력 상실이 관측되지 않았다.
 
@@ -58,7 +58,7 @@ evaluation data, and **residual rescaling**, a training-free edit that shrinks t
 while leaving the fp32 function unchanged. The layers to edit are found automatically from the operation graph.
 
 With residual rescaling, no fp16 output loss was observed on the evaluation inputs of any target, and the output was closer to the original fp32 output than with existing remedies: a
-median PSNR of 67.8 dB versus 47.4 dB for SDXL-VAE-FP16-Fix, and a median final-latent error of 0.0763 versus 0.323 for Draw Things on
+median PSNR of 67.8 dB versus 47.4 dB for SDXL-VAE-FP16-Fix, and a median final-latent error of 0.0763 versus 0.3226 for Draw Things on
 FLUX.1-schnell. On the VLMs, its error was about one third of that of bf16, and the corrected Qwen vision encoder showed no output loss on any
 image with TensorRT fp16 engines on an A100 and a Jetson Orin Nano.
 
