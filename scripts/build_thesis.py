@@ -71,17 +71,17 @@ TOKEN_TAIL = r"[A-Za-z0-9.\-]*"
 # 번호와 키를 분리해야 그림을 끼워 넣어도 캡션 파일을 건드리지 않는다.
 FIGURES = [
     # 2026-11-06 전면 수정(#11): 학생 모델 그림(fig0~fig7)은 원고에서 빠졌다. 기준 글자는 본문 문장의 일부
-    ("1", "3-1", "figures/fig_resid_schematic.png", "잔차 재조정의 구조를 [그림:3-1]에 제시한다."),
-    ("1", "5-1", "figures/fig_sdxl_gen_view.png", "복호 결과의 예를 [그림:5-1]에 제시한다."),
-    ("3", "5-2", "figures/fig_calib_c.png", "최댓값과 c를 [그림:5-2]에 제시한다."),
-    ("4", "5-3", "figures/fig_fidelity.png", "가까웠다([그림:5-3])."),
-    ("5", "5-4", "figures/fig_deploy.png", "A100 지연을 [그림:5-4]에 제시한다."),
-    ("1", "1-1", "figures/fig_teaser.png", "출력 상실 예를 [그림:1-1]에 제시한다."),
-    ("3", "3-0", "figures/fig_flow.png", "전체 흐름을 [그림:3-0]에 제시한다."),
-    ("3", "3-2", "figures/fig_region.png", "모식도로 [그림:3-2]에 제시한다."),
-    ("5", "5-5", "figures/fig_qwen_qual.png", "첫 세 문항의 답을 [그림:5-5]에 제시한다."),
-    ("3", "3-3", "figures/fig_block_profile.png", "블록별 최댓값을 [그림:3-3]에 제시한다."),
-    ("2", "5-6", "figures/fig_flux_qual.png", "생성 결과를 [그림:5-6]에 제시한다."),
+    ("1", "3-1", "figures/fig_03.png", "잔차 재조정의 구조를 [그림:3-1]에 제시한다."),
+    ("1", "5-1", "figures/fig_06.png", "복호 결과의 예를 [그림:5-1]에 제시한다."),
+    ("3", "5-2", "figures/fig_08.png", "최댓값과 c를 [그림:5-2]에 제시한다."),
+    ("4", "5-3", "figures/fig_10.png", "가까웠다([그림:5-3])."),
+    ("5", "5-4", "figures/fig_11.png", "A100 지연을 [그림:5-4]에 제시한다."),
+    ("1", "1-1", "figures/fig_01.png", "출력 상실 예를 [그림:1-1]에 제시한다."),
+    ("3", "3-0", "figures/fig_02.png", "전체 흐름을 [그림:3-0]에 제시한다."),
+    ("3", "3-2", "figures/fig_05.png", "모식도로 [그림:3-2]에 제시한다."),
+    ("5", "5-5", "figures/fig_09.png", "세 장면의 답을 [그림:5-5]에 제시한다."),
+    ("3", "3-3", "figures/fig_04.png", "블록별 최댓값을 [그림:3-3]에 제시한다."),
+    ("2", "5-6", "figures/fig_07.png", "생성 결과를 [그림:5-6]에 제시한다."),
 ]
 
 
@@ -195,6 +195,10 @@ def insert_figures(text, caps):
         raise SystemExit(f"본문이 인용하지 않는 그림: {unref} — 본문 문장에 `[그림:키]`를 넣는다(학교 지침)")
     pos = sorted((text.find(a), key, path, a) for _, key, path, a in FIGURES)
     figs = [(str(k + 1), key, path, a) for k, (_, key, path, a) in enumerate(pos)]
+    # 2026-12-01 사용자 「이름은 원고와 맞춰서 fig_n」: 파일명 번호가 합본의 <그림 N>과 어긋나면 멈춘다(그림 순서가 바뀌면 파일명도 바꾼다)
+    bad = [(num, path) for num, _, path, _ in figs if Path(path).name != f"fig_{int(num):02d}.png"]
+    if bad:
+        raise SystemExit(f"그림 번호와 파일명이 어긋난다(파일을 fig_NN.png로 바꾼다): {bad}")
     for num, key, path, anchor in reversed(figs):   # 뒤에서부터 넣어야 앞 그림의 위치가 밀리지 않는다
         i = text.find(anchor)
         # 2026-11-09: 기준 문장이 있는 줄 뒤가 아니라 **그 문장이 속한 문단 끝** 뒤에 넣는다 — 줄 뒤에 넣으면 문단이

@@ -570,10 +570,10 @@
   - claim: COCO 여유 1배 PSNR 평균
     from: eval_results/cmp/env7/margin_coco_c0.0625.json::resid_full_fp16.psnr_vs_orig32.mean
     expect: 45.11
-    docs: {files: [thesis_ch5_draft.md], render: ['{v:.2f}']}
+    docs: {files: [thesis_ch5_draft.md], render: ['{v:.1f}']}
     tol: 0.005
   - claim: COCO 여유 4배 PSNR 평균
     from: eval_results/cmp/env7/margin_coco_c0.015625.json::resid_full_fp16.psnr_vs_orig32.mean
     expect: 45.11
-    docs: {files: [thesis_ch5_draft.md], render: ['{v:.2f}']}
+    docs: {files: [thesis_ch5_draft.md], render: ['{v:.1f}']}
     tol: 0.005

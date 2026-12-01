@@ -1,6 +1,6 @@
 """원고 합본(thesis_full_draft.md)의 표를 XeLaTeX 독립 문서(.tex)와 미리보기 PNG로 저장한다. 2026-11-30.
 
-  python scripts/tables_to_latex.py            # figures/tables/table_NN.tex, .png
+  python scripts/tables_to_latex.py            # figures/tables/table_NN.png (.tex는 임시 폴더에서만 — 2026-12-01 사용자 「png만 남김」)
 .tex는 xelatex로 바로 컴파일된다(xeCJK, booktabs, tabulary, Noto Serif CJK KR).
 PNG는 xelatex가 있으면 컴파일한 PDF를 pdftoppm(300 dpi)으로 바꾼 것이고, 없으면 같은 표를 booktabs 모양의 HTML로 그려
 Chrome으로 찍은 미리보기로 대신한다(2026-11-30 TeX Live 2022 설치 뒤 전자로 생성).
@@ -145,12 +145,12 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     tabs = parse()
     for num, cap, rows in tabs:
-        (OUT / f"table_{num:02d}.tex").write_text(to_tex(num, cap, rows))
         png = OUT / f"table_{num:02d}.png"
         if shutil.which("xelatex"):
             with tempfile.TemporaryDirectory() as td:
+                Path(td, f"table_{num:02d}.tex").write_text(to_tex(num, cap, rows))
                 r = subprocess.run(["xelatex", "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={td}",
-                                    str(OUT / f"table_{num:02d}.tex")], capture_output=True, text=True)
+                                    str(Path(td, f"table_{num:02d}.tex"))], capture_output=True, text=True)
                 log = Path(td, f"table_{num:02d}.log").read_text(errors="ignore")
                 if r.returncode != 0:
                     raise SystemExit(f"표 {num} 컴파일 실패:\n" + "\n".join(l for l in log.splitlines() if l.startswith("!")))
@@ -164,4 +164,4 @@ if __name__ == "__main__":
             snap(h, png)
             h.unlink()
             how = "HTML 미리보기"
-        print(f"표 {num:2d}: {len(rows)-1}행 × {len(rows[0])}열 → table_{num:02d}.tex / .png ({how})")
+        print(f"표 {num:2d}: {len(rows)-1}행 × {len(rows[0])}열 → table_{num:02d}.png ({how})")

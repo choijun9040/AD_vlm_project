@@ -1,9 +1,7 @@
 """원고 전면 수정(#11) 그림 — 결과 파일에서 다시 만든다. 2026-11-09.
 
-  fig_resid_schematic   그림 3-1  잔차 재조정(RR) 개념도 (데이터 없음)
-  fig_calib_c           그림 5-2  최댓값 M과 c (7개 조건)
-  fig_fidelity          그림 5-3  원래 fp32 출력 대비 상대 오차 — bf16·기존 처방·RR
-  fig_deploy            그림 5-4  배포 경로별 상실(무교정 대 RR)과 A100 TensorRT 지연
+  저장 이름은 원고 합본의 <그림 N>에 맞춘 figures/fig_NN.png (png만, 2026-12-01) — 대응은 FIGNUM.
+  fig_06(그림 5-1, SDXL 복호 예)은 여기서 그리지 않는다: scripts/cmp_sdxl_view.py 결과(env8/sdxl_gen_view.png)를 복사.
 
 그림 속 글자는 영문, 캡션은 국문(thesis_figures.md).
 
@@ -25,9 +23,13 @@ plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.righ
 J = lambda f: json.load(open(C / f))
 
 
+# 2026-12-01 사용자: 그림은 png만, 이름은 원고 번호(<그림 N>)로 fig_NN — 함수 이름(옛 파일 이름) → 번호
+FIGNUM = {"fig_teaser": 1, "fig_flow": 2, "fig_resid_schematic": 3, "fig_block_profile": 4, "fig_region": 5, "fig_sdxl_gen_view": 6, "fig_flux_qual": 7, "fig_calib_c": 8, "fig_qwen_qual": 9, "fig_fidelity": 10, "fig_deploy": 11}
+
+
 def save(fig, name):
-    for ext in ("png", "pdf"):
-        fig.savefig(OUT / f"{name}.{ext}", bbox_inches="tight")
+    name = f"fig_{FIGNUM[name]:02d}"
+    fig.savefig(OUT / f"{name}.png", bbox_inches="tight")
     plt.close(fig)
     print("저장", OUT / f"{name}.png")
 
@@ -134,6 +136,25 @@ def deploy():
 KFONT = "Noto Sans CJK JP"                                   # 한국어 라벨 개념도(그림 2-1, 3-0)용
 
 
+def example_items(n):
+    """그림 1·9 예 선정(개정 45, 2026-12-01 답 보기 전 등록): 무교정 fp16이 상실한 문항 중 nuScenes 장면 설명에
+    rain·night가 없는 장면에서, 장면마다 평가 순서의 첫 문항을 n개. 답과 무관한 규칙이며 결과를 보고 다시 고르지 않는다."""
+    from dataloader import build_token_to_images
+    V = ROOT / "data/QA_dataset_nus/v1_1_val_nus_q_only.json"
+    tok2scene = {t: s for s, v in json.load(open(V)).items() for t in v["key_frames"]}
+    desc = {s["token"]: s["description"] for s in json.load(open(next(ROOT.glob("data/**/scene.json"))))}
+    toks = [t for t, c in build_token_to_images(str(V)).items() if "CAM_FRONT" in c]
+    bad = J("env4/dlm_gen_qwen.json")["fp16"]["per_q_bad"]
+    out, seen = [], set()
+    for i, b in enumerate(bad):
+        s = tok2scene[toks[i]]
+        if b and s not in seen and not any(w in desc[s].lower() for w in ("rain", "night")):
+            seen.add(s); out.append(i)
+        if len(out) == n:
+            break
+    return out
+
+
 def teaser():
     """그림 1-1: (a) 세 형식의 비트 구성과 상한, (b) DriveLM 전방 카메라 이미지에 대한 Qwen2.5-VL-3B 생성 답 — 원본 fp32 / fp16 무교정 / fp16 + RR."""
     from PIL import Image
@@ -162,18 +183,20 @@ def teaser():
     rows = [{"image": str(c["CAM_FRONT"]), "q": first.get(t)} for t, c in
             build_token_to_images(str(ROOT / "data/QA_dataset_nus/v1_1_val_nus_q_only.json")).items() if "CAM_FRONT" in c]
     g = J("env4/dlm_gen_qwen.json"); P = g["predictions"]
-    i0 = [i for i, b in enumerate(g["fp16"]["per_q_bad"]) if b][0]         # 무교정 fp16이 상실한 첫 문항(평가 순서)
+    i0 = example_items(1)[0]                                              # 개정 45 선정 규칙(그림 9의 첫 예와 같다)
     a = fig.add_axes([0.545, 0.40, 0.20, 0.44]); im = Image.open(rows[i0]["image"]).convert("RGB"); im.thumbnail((640, 360))
     a.imshow(im); a.axis("off")
     fig.text(0.545, 0.40, "nuScenes front camera\n(DriveLM val)", fontsize=6.6, color="#555", va="top")
     t = fig.add_axes([0.765, 0.04, 0.235, 0.84]); t.axis("off"); t.set_xlim(0, 1); t.set_ylim(0, 1)
-    t.text(0, 1.0, textwrap.fill("Q: " + rows[i0]["q"], 34), fontsize=6.8, fontweight="bold", va="top")
+    qtxt = textwrap.fill("Q: " + rows[i0]["q"], 40)
+    t.text(0, 1.0, qtxt, fontsize=6.8, fontweight="bold", va="top")
+    top = 1.0 - 0.055 * (qtxt.count("\n") + 1) - 0.05                  # 질문 줄 수만큼 답을 내린다(개정 45, 긴 질문)
     for j, (key, lab, c) in enumerate((("fp32", "original fp32", "#2f2f2f"), ("fp16", "fp16 (uncorrected)", COL["fp16"]),
                                        ("fp16_resid", "fp16 + RR", COL["R"]))):
-        yy = 0.80 - j * 0.27
+        yy = top - j * (top + 0.02) / 3
         t.text(0, yy, lab, fontsize=6.8, color=c, fontweight="bold", va="top")
-        ans = "!" * 26 + "…" if key == "fp16" else textwrap.shorten(P[key][i0].replace("\n", " "), 92, placeholder="…")
-        t.text(0, yy - 0.075, textwrap.fill(ans, 34), fontsize=6.6, color=c if key == "fp16" else "#222", va="top", linespacing=1.2)
+        ans = "!" * 26 + "…" if key == "fp16" else textwrap.shorten(P[key][i0].replace("\n", " "), 112, placeholder="…")
+        t.text(0, yy - 0.065, textwrap.fill(ans, 40), fontsize=6.6, color=c if key == "fp16" else "#222", va="top", linespacing=1.2)
     fig.text(0.545, 0.95, "(b) Qwen2.5-VL-3B, fp16 vision encoder", fontsize=8.5)
     save(fig, "fig_teaser")
 
@@ -269,7 +292,7 @@ def region():
 
 
 def qwen_qual():
-    """그림 5-q: Qwen2.5-VL-3B 생성 답 예 — 무교정 fp16이 상실한 첫 세 문항(평가 순서 0·1·2번)."""
+    """그림 5-5: Qwen2.5-VL-3B 생성 답 예 — example_items(3)(개정 45 선정 규칙)."""
     import sys
     from PIL import Image
     sys.path.insert(0, str(ROOT / "scripts"))
@@ -280,7 +303,7 @@ def qwen_qual():
     rows = [{"image": str(c["CAM_FRONT"]), "q": first.get(t)} for t, c in
             build_token_to_images(str(ROOT / "data/QA_dataset_nus/v1_1_val_nus_q_only.json")).items() if "CAM_FRONT" in c]
     g = J("env4/dlm_gen_qwen.json"); P = g["predictions"]
-    idx = [i for i, b in enumerate(g["fp16"]["per_q_bad"]) if b][:3]   # 선택 규칙: 무교정 fp16이 상실한 첫 세 문항(평가 순서)
+    idx = example_items(3)                                              # 개정 45 선정 규칙: 서로 다른 세 장면
     sel = [{**rows[i], "pred": {k: P[k][i] for k in ("fp32", "bf16", "fp16", "fp16_resid")}} for i in idx]
     fig = plt.figure(figsize=(7.2, 6.0))
     cut = lambda t, n=78: t if len(t) <= n else t[:n - 1] + "…"
@@ -289,7 +312,7 @@ def qwen_qual():
         a = fig.add_axes([0.0, y0 + 0.03, 0.27, 0.27]); im = Image.open(r["image"]).convert("RGB"); im.thumbnail((640, 360))
         a.imshow(im); a.axis("off")
         t = fig.add_axes([0.29, y0 + 0.02, 0.71, 0.29]); t.axis("off"); t.set_xlim(0, 1); t.set_ylim(0, 1)
-        t.text(0, 0.93, "Q: " + r["q"], fontsize=7.8, fontweight="bold", va="top")
+        t.text(0, 0.93, cut("Q: " + r["q"], 84), fontsize=7.8, fontweight="bold", va="top")   # 긴 질문은 한 줄로 줄인다(개정 45)
         for j, (key, lab, c) in enumerate((("fp32", "fp32", "#2f2f2f"), ("bf16", "bf16", COL["bf16"]),
                                            ("fp16", "fp16 (uncorr.)", COL["fp16"]), ("fp16_resid", "fp16 + RR", COL["R"]))):
             yy = 0.72 - j * 0.19
