@@ -372,7 +372,7 @@ def flux_qual():
                 ax.set_ylabel(lab, fontsize=8)
             if key:
                 rw = d["rows"][key][i]
-                ax.text(0.5, -0.06, "lost (NaN/Inf)" if not rw["finite"] else f"rel. err {rw['rel']:#.3g}", transform=ax.transAxes,
+                ax.text(0.5, -0.06, "lost (NaN/Inf)" if not rw["finite"] else f"rel. err {rw['rel']:.4f}", transform=ax.transAxes,
                         ha="center", va="top", fontsize=7)
     fig.subplots_adjust(wspace=0.04, hspace=0.18)
     save(fig, "fig_flux_qual")
