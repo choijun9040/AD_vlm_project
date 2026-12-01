@@ -22,7 +22,7 @@
 
 공식 Qwen2.5-VL-3B는 Hugging Face 저장소의 main 판(`66285546`)을 사용하였고, Gemma 4 비전 인코더 가중치는 공식 판과 해시가 일치함을 확인하였다.
 원본 SDXL VAE는 `stabilityai/sdxl-vae`의 판 `6f5909a7`, SDXL-VAE-FP16-Fix는 `madebyollin/sdxl-vae-fp16-fix`의 판 `207b116d`,
-FLUX.1-schnell은 `black-forest-labs/FLUX.1-schnell`의 판 `741f7c3c`를 사용하였다.
+FLUX.1-schnell은 `black-forest-labs/FLUX.1-schnell`의 판 `169573f5`를 사용하였다.
 
 ## B. 엣지 보드 측정 절차
 
