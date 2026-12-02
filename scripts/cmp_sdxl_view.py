@@ -33,4 +33,4 @@ for i, row in enumerate(rows):
     for j, im in enumerate(row):
         W.paste(im, (256 * j, 256 * i))
 _o = _a.out or "eval_results/cmp/sdxl_gen_view.png"
-W.save(_o); print("저장", _o, "(행: orig_fp32, orig_fp16, fix_fp16, resid_fp16)")
+W.save(_o, dpi=(300, 300)); print("저장", _o, "(행: orig_fp32, orig_fp16, fix_fp16, resid_fp16)")

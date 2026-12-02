@@ -153,7 +153,9 @@ def pad_width(png):
     im = Image.open(png).convert("RGB")
     W = max(CANVAS, im.size[0])
     if im.size[0] < W:
-        bg = Image.new("RGB", (W, im.size[1]), "white"); bg.paste(im, ((W - im.size[0]) // 2, 0)); bg.save(png)
+        bg = Image.new("RGB", (W, im.size[1]), "white"); bg.paste(im, ((W - im.size[0]) // 2, 0)); im = bg
+    # 2026-12-02 사용자 「복붙할 때 같은지」: 300 dpi를 기록해 한글·워드에 붙이면 모든 표가 같은 크기(2200px = 18.6cm, 글자 \small 9pt)로 들어간다
+    im.save(png, dpi=(300, 300))
 
 
 def snap(htmlfile, png):
