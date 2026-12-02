@@ -8,8 +8,8 @@
 <ul>
 <li>① SDXL VAE: 상실 149/149 → 0/149, 원본 fp32 대비 PSNR 중앙값 <span class="key"><b>67.8 dB</b></span> (SDXL-VAE-FP16-Fix 47.4 dB)</li>
 <li>② FLUX.1-schnell: fp16만으로 상실 0/149, 최종 잠재 상대 오차 중앙값 <span class="key"><b>0.0763</b></span> (Draw Things 공개 설정 0.3226)</li>
-<li>③ 공식 Qwen·Gemma 4: 상실 0, 원본 대비 오차가 bf16의 약 1/3, A100·Jetson Orin Nano TensorRT fp16 엔진에서도 799장 모두 상실 없음</li>
-<li>④ 자동 구성 도구: 다섯 대상 모두 fp32 등가성 기준 통과, 평가 입력에서 fp16 상실 없음</li>
+<li>③ 공식 Qwen·Gemma 4: 상실 관측되지 않음, 원본 대비 오차가 bf16의 약 1/3, A100·Jetson Orin Nano TensorRT fp16 엔진에서도 799장 모두 상실 관측되지 않음</li>
+<li>④ 자동 구성 도구: 다섯 대상 모두 fp32 등가성 기준 통과, 평가 입력에서 fp16 상실 관측되지 않음</li>
 </ul>
 </li>
 </ul>
