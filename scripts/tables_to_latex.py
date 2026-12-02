@@ -8,6 +8,7 @@ Chrome으로 찍은 미리보기로 대신한다(2026-11-30 TeX Live 2022 설치
 import re, subprocess, html, os, shutil, tempfile
 from pathlib import Path
 from PIL import Image, ImageChops
+from table_polish import polish    # 2026-12-02 숫자만·영어·RR 굵게(원고 표는 그대로)
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "figures/tables"
@@ -47,7 +48,19 @@ TEX_ESC = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r
 NUMRUN = re.compile(r"[\d./,]+( · [\d./,]+)+( dB)?")   # 「0.0559 · 0.0558 · 0.0554」, 「1/32 · 1/64 · 1/128」 — 줄바꿈하지 않는다
 
 
+VALPAREN = re.compile(r"[\d.,/]+ \([\d.,/†]+\)")   # 「0.1189 (0.2478)」 2026-12-02
+ITALIC_C = re.compile(r"(?<![A-Za-z\\])c(?![A-Za-z])")   # 변수 c는 기울임꼴(2026-12-02)
+
+
 def tex_cell(s):
+    out = _tex_cell(s)
+    plain = s.replace("**", "")
+    if (NUMRUN.fullmatch(plain) and not NUMRUN.fullmatch(s)) or VALPAREN.fullmatch(plain):   # 수열·「값 (괄호 값)」은 줄바꿈하지 않는다
+        out = r"\mbox{" + out + "}"
+    return ITALIC_C.sub(r"\\textit{c}", out)
+
+
+def _tex_cell(s):
     if NUMRUN.fullmatch(s):
         return r"\mbox{" + "".join(TEX_ESC.get(ch, ch) for ch in s) + "}"
     out, k = [], 0
@@ -55,7 +68,7 @@ def tex_cell(s):
         if not part:
             continue
         if part.startswith("**"):
-            out.append(r"\textbf{" + tex_cell(part[2:-2]) + "}")
+            out.append(r"\textbf{" + _tex_cell(part[2:-2]) + "}")
         elif part.startswith("`"):
             code = "".join(TEX_ESC.get(ch, ch) for ch in part[1:-1])
             out.append(r"\texttt{" + code.replace("/", r"/\allowbreak{}").replace("-", r"-\allowbreak{}") + "}")   # 긴 체크포인트 이름 줄바꿈
@@ -76,14 +89,14 @@ def colspec(rows):
         whole = all(NUMRUN.fullmatch(c) or not re.search(r"\s", c) for c in body)
         return whole and (max(vlen(c) for c in body) > 12 or vlen(rows[0][k]) <= 8)   # 긴 값이 있거나 제목이 짧으면 고정
     def first():                               # 첫 열(대상 이름): 짧으면 한 줄, 길면 두 줄 고정 폭 — tabulary가 좁히지 않게
-        if w[0] <= 30:
+        if w[0] <= 30 or (not any(re.search(r"[가-힣]", r[0]) for r in rows) and w[0] <= 42):   # 영어 이름(2026-12-02)은 42자까지 한 줄
             return "l"
         tok = max(vlen(t) for r in rows for t in re.split(r"\s+", r[0]))
         return r">{\raggedright\arraybackslash}p{%.1fcm}" % max(tok * 0.172 + 0.1, w[0] * 0.46 * 0.172 + 0.1)   # 양쪽 맞춤의 넓은 띄어쓰기 방지
     return "".join(first() if k == 0 else ("c" if atomic(k) else "C") for k in range(n)), True
 
 
-def to_tex(num, cap, rows):
+def to_tex(num, cap, rows, notes=()):
     spec, wide = colspec(rows)
     env = (r"\begin{tabulary}{17cm}{" + spec + "}") if wide else (r"\begin{tabular}{" + spec + "}")
     end = r"\end{tabulary}" if wide else r"\end{tabular}"
@@ -95,11 +108,10 @@ def to_tex(num, cap, rows):
     return "\n".join([
         f"% 원고 <표 {num}> — scripts/tables_to_latex.py가 thesis_full_draft.md에서 생성. 컴파일: xelatex table_{num:02d}.tex",
         r"\documentclass[border=8pt,varwidth=18cm]{standalone}",
-        r"\usepackage{fontspec}", r"\usepackage{xeCJK}",
-        r"\setmainfont{Noto Serif CJK KR}", r"\setCJKmainfont{Noto Serif CJK KR}", r"\setmonofont{DejaVu Sans Mono}",
-        r"\xeCJKsetup{CJKspace=true, CJKecglue={}}",            # 한글 띄어쓰기 유지, 한글·영문 사이 자동 간격 없음
-        r'\xeCJKDeclareCharClass{Default}{"00B7}',             # 가운뎃점(·)을 일반 문자로 — 앞뒤 간격 없음
-        r'\xeCJKDeclareCharClass{Default}{"AC00 -> "D7A3, "3131 -> "318E}',  # 한글을 일반 문자로 — 공백에서만 줄바꿈(어절 단위)
+        # 2026-12-02 사용자 「논문용 폰트, 영어와 괴리감 없는」: 영문·숫자는 TeX Gyre Termes(Times 계열), 한글은 Noto Serif CJK KR(명조).
+        # kotex(xetexko)가 한글을 어절 단위로 줄바꿈한다(이전 xeCJK 설정과 같은 동작).
+        r"\usepackage{fontspec}", r"\usepackage{kotex}",
+        r"\setmainfont{TeX Gyre Termes}", r"\setmainhangulfont{Noto Serif CJK KR}", r"\setmonofont{DejaVu Sans Mono}",
         r"\usepackage{booktabs,tabulary,array}",
         r"\renewcommand{\arraystretch}{1.15}",
         r"\hyphenpenalty=10000",                                  # 영어 단어 자동 하이픈 금지
@@ -107,6 +119,7 @@ def to_tex(num, cap, rows):
         r"\begin{document}", r"\small",
         r"\noindent\textbf{<표 " + str(num) + r">} " + tex_cell(cap) + r"\par\smallskip",
         env, *body, end,
+        *([r"\par\smallskip{\footnotesize " + " ".join(tex_cell(n) for n in notes) + "}"] if notes else []),
         r"\end{document}", ""])
 
 
@@ -156,10 +169,13 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     tabs = parse()
     for num, cap, rows in tabs:
+        rows, notes, bold_cols = polish(num, rows)
+        rows = [rows[0]] + [[(f"**{c}**" if k in bold_cols and c and not c.startswith("**") and c != "—" else c)
+                             for k, c in enumerate(r)] for r in rows[1:]]
         png = OUT / f"table_{num:02d}.png"
         if shutil.which("xelatex"):
             with tempfile.TemporaryDirectory() as td:
-                Path(td, f"table_{num:02d}.tex").write_text(to_tex(num, cap, rows))
+                Path(td, f"table_{num:02d}.tex").write_text(to_tex(num, cap, rows, notes))
                 r = subprocess.run(["xelatex", "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={td}",
                                     str(Path(td, f"table_{num:02d}.tex"))], capture_output=True, text=True)
                 log = Path(td, f"table_{num:02d}.log").read_text(errors="ignore")
