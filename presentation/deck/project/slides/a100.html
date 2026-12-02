@@ -1,6 +1,6 @@
 <section id="a100">
 <div class="band"></div>
-<h2 class="ttl">부록 — 배포 런타임과 엣지 보드 (공식 Qwen 비전 인코더)</h2>
+<h2 class="ttl">V. 결과 — 배포 런타임과 엣지 보드 (공식 Qwen 비전 인코더)</h2>
 <div class="fig"><img src="/_blob/59c094355219fb261c42983b92efca9a" alt="표 11. A100 TensorRT 엔진 상실과 지연: fp32 0/799 193.7 ms, bf16 0/799 109.8 ms, fp16 무교정 550/799, fp16 + RR 0/799 102.9 ms" style="width:1272px; height:351px;"></div>
 <div class="fig gap"><img src="/_blob/01a267ba0331335220d746eebe66fff8" alt="표 12. Jetson Orin Nano 상실과 지연: fp16 무교정 555/799, fp16 + RR 0/799" style="width:1272px; height:245px;"></div>
 <ul class="b sp28 gap">
@@ -10,5 +10,5 @@
 <img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
 <img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
-<aside>A100 TensorRT fp16 엔진에서 무교정 엔진은 799장 중 550장에서 출력을 상실하였고, 다섯 번 다시 빌드해도 같은 550장에서 출력을 상실하였습니다. 잔차 재조정 엔진은 상실이 관측되지 않았고 지연은 bf16 엔진보다 짧았으며, fp32 엔진 대비 가중치는 1,348 MiB에서 677 MiB로 축소되었습니다. 같은 ONNX 그래프를 Jetson Orin Nano에서 빌드해 799장을 모두 실행한 결과, 무교정은 555장에서 출력을 상실하였고 잔차 재조정은 상실이 관측되지 않았습니다.</aside>
+<aside>(약 50초) A100 TensorRT fp16 엔진에서 무교정 엔진은 799장 중 550장에서 출력을 상실하였고, 다섯 번 다시 빌드해도 같은 550장에서 출력을 상실하였습니다. 잔차 재조정 엔진은 상실이 관측되지 않았고 지연은 bf16 엔진보다 짧았으며, fp32 엔진 대비 가중치는 1,348 MiB에서 677 MiB로 축소되었습니다. 같은 ONNX 그래프를 Jetson Orin Nano에서 빌드해 799장을 모두 실행한 결과, 무교정은 555장에서 출력을 상실하였고 잔차 재조정은 상실이 관측되지 않았습니다. — 누적 16분 40초</aside>
 </section>

@@ -6,5 +6,5 @@
 <img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
 <img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
-<aside>(약 1분) 교정한 Qwen 비전 인코더를 배포 런타임에서 확인하였습니다. 왼쪽 (a)는 실행 경로별 상실 비율입니다. 무교정 fp16은 PyTorch 71.5%, A100 TensorRT 68.8%, Jetson Orin Nano TensorRT 69.5%의 이미지에서 출력을 상실하고, 잔차 재조정은 세 경로 모두 상실이 관측되지 않았습니다. 오른쪽 (b)는 A100 TensorRT 엔진의 지연 p50입니다. fp32 엔진은 193.7 ms, bf16은 109.8 ms, 무교정 fp16은 113.1 ms이고, 잔차 재조정은 102.9 ms로 bf16보다 짧습니다. 가중치는 fp32 엔진 대비 1,348 MiB에서 677 MiB로 축소되었습니다. 엔진별 표는 부록에 있습니다. — 누적 14분 50초</aside>
+<aside>(약 30초) 왼쪽 (a)에서 무교정 fp16은 PyTorch 71.5%, A100 TensorRT 68.8%, Jetson Orin Nano TensorRT 69.5%의 이미지에서 출력을 상실하고, 잔차 재조정은 세 경로 모두 상실이 관측되지 않았습니다. 오른쪽 (b)는 A100 지연 p50으로, 잔차 재조정 102.9 ms가 bf16 109.8 ms보다 짧습니다. — 누적 17분 10초</aside>
 </section>
