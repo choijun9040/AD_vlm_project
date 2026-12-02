@@ -3,6 +3,10 @@
 <h2 class="ttl">V. 결과 — 실행 경로별 상실과 지연</h2>
 <div class="fig"><img src="/_blob/d2c5c435df748752202a3a6ef8d49529" alt="그림 10. (a) PyTorch, A100 TensorRT, Orin Nano TensorRT의 무교정 상실 71.5·68.8·69.5%와 잔차 재조정 0%. (b) A100 지연 p50: fp32 193.7, bf16 109.8, fp16 무교정 113.1, fp16 + RR 102.9 ms" style="width:1272px; height:413px;"></div>
 <p class="cap">&lt;그림 10&gt; (a) PyTorch, A100 TensorRT, Jetson Orin Nano TensorRT fp16 엔진의 무교정과 잔차 재조정 상실. (b) A100 TensorRT 엔진의 지연 p50</p>
+<ul class="b sp48 gap">
+<li>세 실행 경로 모두 무교정 fp16은 68.8~71.5%에서 출력 상실 → 잔차 재조정은 세 경로 모두 상실 관측되지 않음</li>
+<li>A100 지연 p50: 잔차 재조정 102.9 ms로 bf16(109.8 ms)·무교정 fp16(113.1 ms)보다 짧음 → 교정한 엔진의 지연이 무교정 엔진보다 길지 않음</li>
+</ul>
 <img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
 <img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
