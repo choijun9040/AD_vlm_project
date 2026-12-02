@@ -6,5 +6,5 @@
 <img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
 <img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
-<aside>(약 40초) 모든 대상의 원본 fp32 대비 상대 오차 중앙값을 모은 그림입니다. 회색이 bf16, 주황이 기존 처방, 파랑이 잔차 재조정이며, 모든 대상에서 잔차 재조정이 원본 fp32 출력에 가장 가깝습니다.</aside>
+<aside>(약 40초) 모든 대상의 원본 fp32 대비 상대 오차 중앙값을 로그 축으로 모은 그림입니다. 회색이 bf16, 주황이 FP16-Fix, 빗금이 Draw Things, 파랑이 잔차 재조정입니다. SDXL VAE에서는 FP16-Fix 0.02220 대 잔차 재조정 0.00209, FLUX에서는 Draw Things 0.3226 대 0.0763이고, 공식 VLM에서는 잔차 재조정이 bf16의 약 1/3입니다. 모든 대상에서 잔차 재조정이 원본 fp32 출력에 가장 가깝습니다. — 누적 13분 50초</aside>
 </section>
