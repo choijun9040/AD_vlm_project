@@ -19,7 +19,9 @@ ROOT = Path(__file__).resolve().parent.parent
 C = ROOT / "eval_results/cmp"
 OUT = ROOT / "figures"
 COL = {"fp16": "#c0392b", "bf16": "#8e959b", "prior": "#e08e2b", "R": "#1f5fa8", "fp32": "#2f2f2f"}
-plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 300})
+FIGW = 13.3 / 2.54          # 2026-12-02 사용자 「그림 크기도 통일」: 본문 폭 13.3cm(같은 학교 졸업생 논문 A4)로 그린다
+FIG_PX = round(13.3 / 2.54 * 300)   # 1571px — 저장 뒤 이 폭의 캔버스에 맞춘다(표와 같다)
+plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 300})
 J = lambda f: json.load(open(C / f))
 
 
@@ -30,59 +32,87 @@ FIGNUM = {"fig_teaser": 1, "fig_flow": 2, "fig_resid_schematic": 3, "fig_block_p
 
 def save(fig, name):
     name = f"fig_{FIGNUM[name]:02d}" if name in FIGNUM else name   # 원고 번호가 없는 그림(발표 전용)은 이름 그대로
-    fig.savefig(OUT / f"{name}.png", bbox_inches="tight")
+    out = OUT / f"{name}.png"
+    fig.savefig(out, bbox_inches="tight", pad_inches=0.03)
     plt.close(fig)
-    print("저장", OUT / f"{name}.png")
+    fit_width(out)
+    print("저장", out)
+
+
+def fit_width(png):
+    """2026-12-02: 모든 그림을 본문 폭 1571px(13.3cm, 300 dpi) 캔버스에 둔다 — 붙여 넣어 100%면 글자 크기가 그림끼리 같다.
+    여백을 자른 그림이 더 넓으면 배치를 고쳐야 한다(축소하면 글자가 작아지므로 하지 않는다)."""
+    from PIL import Image as _I
+    im = _I.open(png).convert("RGB")
+    if im.size[0] > FIG_PX:                    # 흰 여백(pad_inches) 때문일 수 있다 — 내용 상자로 먼저 자른다
+        from PIL import ImageChops as _C
+        box = _C.difference(im, _I.new("RGB", im.size, "white")).getbbox()
+        if box and box[2] - box[0] <= FIG_PX:
+            im = im.crop((box[0], 0, box[2], im.size[1]))
+    if im.size[0] > FIG_PX:
+        print(f"  ⚠ {png.name} 폭 {im.size[0]}px > {FIG_PX}px — 배치를 좁힐 것")
+    else:
+        bg = _I.new("RGB", (FIG_PX, im.size[1]), "white"); bg.paste(im, ((FIG_PX - im.size[0]) // 2, 0)); im = bg
+    im.save(png, dpi=(300, 300))
+
+
+def sdxl_view():
+    """그림 5-1(fig_05): cmp_sdxl_view.py가 만든 생성 이미지 격자(env8/sdxl_gen_view.png)를 본문 폭으로 줄여 둔다(글자 없음)."""
+    from PIL import Image as _I
+    im = _I.open(C / "env8/sdxl_gen_view.png").convert("RGB")
+    im = im.resize((FIG_PX, round(im.size[1] * FIG_PX / im.size[0])), _I.LANCZOS)
+    im.save(OUT / "fig_05.png", dpi=(300, 300)); print("저장", OUT / "fig_05.png")
 
 
 def schematic():
-    """그림 3-1: 잔차 재조정 구조 (2026-12-01 개정: 원고 용어 entry·norm·writer·exit, ×c 상자는 파랑, 출력부 연결)."""
-    fig, ax = plt.subplots(figsize=(7.2, 2.9))
+    """그림 3-1: 잔차 재조정 구조 (2026-12-02 본문 폭 13.3cm: 그림 폭 전체, 상자 글자 7pt, 상자 폭 재배치)."""
+    fig, ax = plt.subplots(figsize=(FIGW, 2.35))
     ax.set_xlim(0, 100); ax.set_ylim(-1, 40); ax.axis("off")
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.99, bottom=0.01)
     y = 27
-    ax.annotate("", xy=(93, y), xytext=(3, y), arrowprops=dict(arrowstyle="-", lw=2.2, color=COL["R"]))
-    ax.text(48, y + 8, "residual stream  h → c·h     (diagnosis max:  M·c ≤ 32,752)", ha="center", color=COL["R"], fontsize=9.2, fontweight="bold")
+    ax.annotate("", xy=(96, y), xytext=(2, y), arrowprops=dict(arrowstyle="-", lw=2.0, color=COL["R"]))
+    ax.text(49, y + 8, "residual stream  h → c·h     (diagnosis max:  M·c ≤ 32,752)", ha="center", color=COL["R"], fontsize=8, fontweight="bold")
     def box(x, w, t, col, yb=9, h=8, ls="-", tc="black"):
-        ax.add_patch(FancyBboxPatch((x, yb), w, h, boxstyle="round,pad=0.4", fc="white", ec=col, lw=1.3, ls=ls))
-        ax.text(x + w / 2, yb + h / 2, t, ha="center", va="center", fontsize=7.8, color=tc)
-    arr = lambda a, b, c="#555", lw=1: ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=9, color=c, lw=lw))
-    box(0.5, 13, "entry ×c\n(embedding)", COL["R"])
-    arr((7, 17.6), (7, y - 0.4), COL["R"], 1.2)                                  # 입력부가 흐름을 시작
-    for x0 in (17, 51):                                                          # 블록: 입력 정규화 → f → 기록 층 → 더하기
-        box(x0, 8, "norm\neps ×c²", "#555"); box(x0 + 11, 8, "block\nf(·)", "#b3b3b3", ls="--", tc="#666"); box(x0 + 22, 8, "writer\n×c", COL["R"])   # 점선 = 편집하지 않음
-        ax.plot([x0 + 4], [y], "o", ms=3, color="#555")
-        arr((x0 + 4, y - 0.3), (x0 + 4, 17.6))
-        arr((x0 + 8.6, 13), (x0 + 10.6, 13)); arr((x0 + 19.6, 13), (x0 + 21.6, 13))
-        arr((x0 + 26, 17.6), (x0 + 26, y - 0.4), COL["R"], 1.2)
-        ax.text(x0 + 27.2, y + 0.9, "+", color=COL["R"], fontsize=11, ha="left", va="bottom")
-    box(86, 12, "exit ×1/c", "#2f2f2f")
-    arr((92, y), (92, 17.6), "#2f2f2f", 1.2)
-    ax.text(92, 6.6, "(a non-norm layer\nreading the stream)", ha="center", va="top", fontsize=6.8, color="#555")
-    ax.text(48, 3.4, "norm(c·h) with eps·c² = norm(h)  ⇒  fp32 output unchanged", ha="center", fontsize=7.8, color="#333")
-    ax.text(48, 0.0, "only the magnitude of the residual stream shrinks by c", ha="center", fontsize=7.8, color="#333")
+        ax.add_patch(FancyBboxPatch((x, yb), w, h, boxstyle="round,pad=0.4", fc="white", ec=col, lw=1.2, ls=ls))
+        ax.text(x + w / 2, yb + h / 2, t, ha="center", va="center", fontsize=7, color=tc)
+    arr = lambda a, b, c="#555", lw=1: ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=8, color=c, lw=lw))
+    box(0.6, 13, "entry ×c\n(embedding)", COL["R"])
+    arr((7.1, 17.6), (7.1, y - 0.4), COL["R"], 1.1)                              # 입력부가 흐름을 시작
+    for x0 in (16.5, 50):                                                      # 블록: 입력 정규화 → f → 기록 층 → 더하기
+        box(x0, 9, "norm\neps ×c²", "#555"); box(x0 + 11.5, 8, "block\nf(·)", "#b3b3b3", ls="--", tc="#666"); box(x0 + 22, 9, "writer\n×c", COL["R"])   # 점선 = 편집하지 않음
+        ax.plot([x0 + 4.5], [y], "o", ms=3, color="#555")
+        arr((x0 + 4.5, y - 0.3), (x0 + 4.5, 17.6))
+        arr((x0 + 9.6, 13), (x0 + 11.0, 13)); arr((x0 + 20.1, 13), (x0 + 21.5, 13))
+        arr((x0 + 26.5, 17.6), (x0 + 26.5, y - 0.4), COL["R"], 1.1)
+        ax.text(x0 + 27.6, y + 0.9, "+", color=COL["R"], fontsize=8, ha="left", va="bottom")
+    box(84, 12, "exit ×1/c", "#2f2f2f")
+    arr((90, y), (90, 17.6), "#2f2f2f", 1.1)
+    ax.text(90, 6.4, "(a non-norm layer\nreading the stream)", ha="center", va="top", fontsize=7, color="#555")
+    ax.text(40, 3.6, "norm(c·h) with eps·c² = norm(h)  ⇒  fp32 output unchanged", ha="center", fontsize=7, color="#333")
+    ax.text(40, 0.2, "only the magnitude of the residual stream shrinks by c", ha="center", fontsize=7, color="#333")
     save(fig, "fig_resid_schematic")
 
 
 def calib_c():
     """그림 5-2: 측정용 최댓값 M과 c (2026-11-10)."""
-    rows = [("Qwen2.5-VL-3B", J("env4/dlm_gen_qwen.json.calib.json")["max_worst"], J("dlm_diag_qwen.json")["diagnosis_bf16"]["max_worst"],
+    rows = [("Qwen2.5-\nVL-3B", J("env4/dlm_gen_qwen.json.calib.json")["max_worst"], J("dlm_diag_qwen.json")["diagnosis_bf16"]["max_worst"],
              J("env4/dlm_gen_qwen.json.calib.json")["c"])]
     for m, mm in (("26B-A4B", "Gemma 4 26B-A4B"), ("31B", "Gemma 4 31B")):
         for t in (280, 1120):
             cal = J(f"calib100_gemma_{m}_{t}.json")
-            rows.append((f"{mm}·{t}", cal["max_worst"], J(f"dlm_diag_gemma_{m}_{t}.json")["diagnosis_bf16"]["max_worst"], cal["c"]))
-    sc = J("env8/sdxl_calib.json"); rows.append(("SDXL VAE dec.", sc["max_worst"], J("env8/sdxl_gen_cmp.json")["diag_orig"]["max_worst"], sc["c"]))   # 개정 44: 운전 장면 프롬프트
-    fc = J("env8/flux_calib.json")["diagnosis_bf16"]; rows.append(("FLUX.1-schnell", fc["max_worst"], fc["max_worst"], J("env8/flux_rev35.json")["c"]))
-    fig, ax = plt.subplots(figsize=(7.2, 2.7))                          # 2026-11-10 사용자 「평가 최댓값 생략, 그림은 안 1」: 측정용 M과 c만
+            rows.append((f"Gemma 4\n{m}\n{t} tok.", cal["max_worst"], J(f"dlm_diag_gemma_{m}_{t}.json")["diagnosis_bf16"]["max_worst"], cal["c"]))
+    sc = J("env8/sdxl_calib.json"); rows.append(("SDXL VAE\ndecoder", sc["max_worst"], J("env8/sdxl_gen_cmp.json")["diag_orig"]["max_worst"], sc["c"]))   # 개정 44: 운전 장면 프롬프트
+    fc = J("env8/flux_calib.json")["diagnosis_bf16"]; rows.append(("FLUX.1-\nschnell", fc["max_worst"], fc["max_worst"], J("env8/flux_rev35.json")["c"]))
+    fig, ax = plt.subplots(figsize=(FIGW, 2.3))                           # 2026-11-10 사용자 「평가 최댓값 생략, 그림은 안 1」: 측정용 M과 c만
     x = range(len(rows))
     ax.bar(list(x), [r[1] for r in rows], 0.55, color="#4a4f55", label="max $M$ (100 diagnosis inputs)")
     for i, r in enumerate(rows):
         ax.text(i, r[1] * 1.15, f"$c$ = 1/{round(1 / r[3])}", ha="center", va="bottom", fontsize=7)
     ax.axhline(65504, color=COL["fp16"], lw=1, ls="--", label="fp16 limit 65,504"); ax.axhline(32752, color="#333", lw=0.9, label="target 32,752")
     ax.set_yscale("log"); ax.set_ylim(2e4, 5e6)
-    ax.set_xticks(list(x)); ax.set_xticklabels([r[0] for r in rows], fontsize=7.4, rotation=12)
+    ax.set_xticks(list(x)); ax.set_xticklabels([r[0] for r in rows], fontsize=7)   # 2026-12-02 두 줄 이름(기울임 없음)
     ax.set_ylabel("max |activation| (bf16)")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=3, frameon=False, fontsize=7.6)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.28), ncol=3, frameon=False, fontsize=7)
     save(fig, "fig_calib_c")
 
 
@@ -97,8 +127,8 @@ def fidelity():
     for m, mm in (("26B-A4B", "Gemma 4 26B-A4B"), ("31B", "Gemma 4 31B")):
         for t in (280, 1120):
             d = J(f"dlm_fid_gemma_{m}_{t}.json")
-            groups.append(("Gemma 4\n" + mm.split()[-1] + f"·{t}\n(799)", [("bf16", d["bf16"]["rel_err"]["median"], "bf16"), ("RR", d["fp16_resid"]["rel_err"]["median"], "R")]))
-    fig, ax = plt.subplots(figsize=(7.2, 2.9))
+            groups.append(("Gemma 4\n" + mm.split()[-1] + f"\n{t} tok.\n(799)", [("bf16", d["bf16"]["rel_err"]["median"], "bf16"), ("RR", d["fp16_resid"]["rel_err"]["median"], "R")]))
+    fig, ax = plt.subplots(figsize=(FIGW, 2.7))
     pos, ticks, seen = 0.0, [], set()
     for name, bars in groups:
         xs = [pos + i * 0.8 for i in range(len(bars))]
@@ -110,12 +140,12 @@ def fidelity():
             nxt = bars[j + 1][1] if j + 1 < len(bars) else 0; prv = bars[j - 1][1] if j else 0
             # 라벨이 막대보다 넓어 더 높은 이웃 막대에 닿으면, 그 반대쪽 막대 가장자리에 맞춘다
             ha, xt = ("right", xx + 0.36) if nxt > v else ("left", xx - 0.36) if prv > v else ("center", xx)
-            ax.text(xt, v * 1.12, f"{v:.{nd}f}", ha=ha, fontsize=6.4)
+            ax.text(xx, v * 1.15, f"{v:.{nd}f}", ha="center", va="bottom", rotation=90, fontsize=7)   # 2026-12-02 본문 폭: 값은 세워서(이웃과 겹치지 않게)
         ticks.append((sum(xs) / len(xs), name)); pos = xs[-1] + 1.5
-    ax.set_yscale("log"); ax.set_ylim(1e-3, 1.0)
+    ax.set_yscale("log"); ax.set_ylim(1e-3, 8.0); ax.set_yticks([1e-3, 1e-2, 1e-1, 1])   # 세운 값 라벨 자리
     ax.set_xticks([t[0] for t in ticks]); ax.set_xticklabels([t[1] for t in ticks], fontsize=7)
     ax.set_ylabel("rel. error vs. original fp32\n(median, log)")
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.3), ncol=5, frameon=False, fontsize=8)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.36), ncol=5, frameon=False, fontsize=7)
     save(fig, "fig_fidelity")
 
 
@@ -127,18 +157,18 @@ def deploy():
     L799 = J("dlm_lat799.json")["engines"]                              # 2026-12-01 개정 46: 799장 전체 p50(이미지별 기록에서 재계산, 약점 L23)
     lat = [("fp32", L799["dlm_lat_f32"]["p50"], "fp32"), ("bf16", L799["dlm_lat_bf16"]["p50"], "bf16"),
            ("fp16\n(uncorr.)", L799["dlm_lat_f16"]["p50"], "fp16"), ("fp16+RR", L799["dlm_lat_f16_resid"]["p50"], "R")]
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.2, 2.6), gridspec_kw={"width_ratios": [1.3, 1]})
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(FIGW, 1.89), gridspec_kw={"width_ratios": [1.3, 1]})
     w = 0.36
     for i, (n, u, r) in enumerate(loss):
         a1.bar(i - w / 2, u, w, color=COL["fp16"], label="fp16 (uncorrected)" if i == 0 else None)
         a1.bar(i + w / 2, r, w, color=COL["R"], label="fp16 + RR" if i == 0 else None)
         a1.text(i - w / 2, u + 2, f"{u:.1f}", ha="center", fontsize=7); a1.text(i + w / 2, r + 2, f"{r:.0f}", ha="center", fontsize=7)
-    a1.set_xticks(range(3)); a1.set_xticklabels([l[0] for l in loss], fontsize=7.6); a1.set_ylabel("output loss (%)"); a1.set_ylim(0, 105)
-    a1.legend(frameon=False, fontsize=7.5, loc="upper center", ncol=2); a1.set_title("(a) loss, 799 images", fontsize=8.5)
+    a1.set_xticks(range(3)); a1.set_xticklabels([l[0] for l in loss], fontsize=7); a1.set_ylabel("output loss (%)"); a1.set_ylim(0, 105)
+    a1.legend(frameon=False, fontsize=7, loc="upper center", ncol=2); a1.set_title("(a) loss, 799 images", fontsize=8)
     for i, (n, v, k) in enumerate(lat):
         a2.bar(i, v, 0.6, color=COL[k]); a2.text(i, v + 3, f"{v:.1f}", ha="center", fontsize=7)
-    a2.set_xticks(range(4)); a2.set_xticklabels([l[0] for l in lat], fontsize=7.6); a2.set_ylabel("latency p50 (ms)"); a2.set_ylim(0, 225)
-    a2.set_title("(b) A100 TensorRT latency", fontsize=8.5)
+    a2.set_xticks(range(4)); a2.set_xticklabels([l[0] for l in lat], fontsize=7); a2.set_ylabel("latency p50 (ms)"); a2.set_ylim(0, 225)
+    a2.set_title("(b) A100 TensorRT latency", fontsize=8)
     fig.tight_layout()
     save(fig, "fig_deploy")
 
@@ -168,21 +198,21 @@ def example_items(n):
 def teaser():
     """그림 1-1: (a) 세 형식의 비트 구성과 상한, (b) DriveLM 전방 카메라 이미지에 대한 Qwen2.5-VL-3B 생성 답 — 원본 fp32 / fp16 무교정 / fp16 + RR."""
     from PIL import Image
-    fig = plt.figure(figsize=(7.2, 2.5))
-    ax = fig.add_axes([0.0, 0.0, 0.52, 1.0]); ax.set_xlim(0, 100); ax.set_ylim(5, 40); ax.axis("off")
+    fig = plt.figure(figsize=(FIGW, 3.55))                               # 2026-12-02 본문 폭: (a) 위, (b) 아래로 쌓는다
+    ax = fig.add_axes([0.0, 0.60, 1.0, 0.40]); ax.set_xlim(0, 100); ax.set_ylim(5, 40); ax.axis("off")
     fmts = [("fp32", 8, 23, "max ≈ 3.4×10³⁸"), ("bf16", 8, 7, "max ≈ 3.4×10³⁸"), ("fp16", 5, 10, "max = 65,504")]
-    unit = 62 / 32
+    unit = 58 / 32
     for k, (n, e, m, mx) in enumerate(fmts):
         y = 30 - k * 11
-        ax.text(0, y + 2.2, n, fontsize=9, fontweight="bold", va="center")
-        x = 11
+        ax.text(0, y + 2.2, n, fontsize=8, fontweight="bold", va="center")
+        x = 9
         for w, col, lab in ((1, "#2f2f2f", "s"), (e, COL["bf16"], f"exp {e}"), (m, "#d9d9d9", f"mantissa {m}" if m > 8 else f"mant. {m}")):
             ax.add_patch(plt.Rectangle((x, y), w * unit, 4.4, fc=col, ec="white", lw=0.8))
             if w > 1:
-                ax.text(x + w * unit / 2, y + 2.2, lab, ha="center", va="center", fontsize=6.8, color="white" if col != "#d9d9d9" else "#333")
+                ax.text(x + w * unit / 2, y + 2.2, lab, ha="center", va="center", fontsize=7, color="white" if col != "#d9d9d9" else "#333")
             x += w * unit
-        ax.text(x + 1.5, y + 2.2, mx, fontsize=7.4, va="center", color=COL["fp16"] if n == "fp16" else "#333")
-    ax.text(0, 38.5, "(a) Floating-point formats and their limits", fontsize=8.5)
+        ax.text(x + 1.5, y + 2.2, mx, fontsize=7, va="center", color=COL["fp16"] if n == "fp16" else "#333")
+    ax.text(0, 38.5, "(a) Floating-point formats and their limits", fontsize=8)
     # (b) 2026-11-30 피드백 「그림이 자율주행과 관련이 없다」: SDXL 복호 예 → DriveLM 전방 카메라에서의 Qwen 생성 답(그림 5-5와 같은 결과 파일·선정 규칙의 첫 문항)
     import sys, textwrap
     sys.path.insert(0, str(ROOT / "scripts"))
@@ -194,20 +224,20 @@ def teaser():
             build_token_to_images(str(ROOT / "data/QA_dataset_nus/v1_1_val_nus_q_only.json")).items() if "CAM_FRONT" in c]
     g = J("env4/dlm_gen_qwen.json"); P = g["predictions"]
     i0 = example_items(1)[0]                                              # 개정 45 선정 규칙(그림 9의 첫 예와 같다)
-    a = fig.add_axes([0.545, 0.40, 0.20, 0.44]); im = Image.open(rows[i0]["image"]).convert("RGB"); im.thumbnail((640, 360))
+    a = fig.add_axes([0.0, 0.12, 0.36, 0.40]); im = Image.open(rows[i0]["image"]).convert("RGB"); im.thumbnail((640, 360))
     a.imshow(im); a.axis("off")
-    fig.text(0.545, 0.40, "nuScenes front camera\n(DriveLM val)", fontsize=6.6, color="#555", va="top")
-    t = fig.add_axes([0.765, 0.04, 0.235, 0.84]); t.axis("off"); t.set_xlim(0, 1); t.set_ylim(0, 1)
-    qtxt = textwrap.fill("Q: " + rows[i0]["q"], 40)
-    t.text(0, 1.0, qtxt, fontsize=6.8, fontweight="bold", va="top")
-    top = 1.0 - 0.055 * (qtxt.count("\n") + 1) - 0.05                  # 질문 줄 수만큼 답을 내린다(개정 45, 긴 질문)
+    fig.text(0.0, 0.115, "nuScenes front camera (DriveLM val)", fontsize=7, color="#555", va="top")
+    t = fig.add_axes([0.39, 0.0, 0.61, 0.53]); t.axis("off"); t.set_xlim(0, 1); t.set_ylim(0, 1)
+    qtxt = textwrap.fill("Q: " + rows[i0]["q"], 52)
+    t.text(0, 1.0, qtxt, fontsize=7, fontweight="bold", va="top")
+    top = 1.0 - 0.075 * (qtxt.count("\n") + 1) - 0.04                  # 질문 줄 수만큼 답을 내린다(개정 45, 긴 질문)
     for j, (key, lab, c) in enumerate((("fp32", "original fp32", "#2f2f2f"), ("fp16", "fp16 (uncorrected)", COL["fp16"]),
                                        ("fp16_resid", "fp16 + RR", COL["R"]))):
         yy = top - j * (top + 0.02) / 3
-        t.text(0, yy, lab, fontsize=6.8, color=c, fontweight="bold", va="top")
-        ans = "!" * 26 + "…" if key == "fp16" else textwrap.shorten(P[key][i0].replace("\n", " "), 112, placeholder="…")
-        t.text(0, yy - 0.065, textwrap.fill(ans, 40), fontsize=6.6, color=c if key == "fp16" else "#222", va="top", linespacing=1.2)
-    fig.text(0.545, 0.95, "(b) Qwen2.5-VL-3B, fp16 vision encoder", fontsize=8.5)
+        t.text(0, yy, lab, fontsize=7, color=c, fontweight="bold", va="top")
+        ans = "!" * 40 + "…" if key == "fp16" else textwrap.shorten(P[key][i0].replace("\n", " "), 104, placeholder="…").replace(".…", ". …")
+        t.text(0, yy - 0.075, textwrap.fill(ans, 54), fontsize=7, color=c if key == "fp16" else "#222", va="top", linespacing=1.2)
+    fig.text(0.0, 0.56, "(b) Qwen2.5-VL-3B, fp16 vision encoder", fontsize=8)
     save(fig, "fig_teaser")
 
 
@@ -220,7 +250,7 @@ def remedies():
                  ["아니오", "예", "아니오", "예"],
                  ["아니오", "예", "아니오", "아니오"],
                  ["승격할 연산", "학습 설정", "축소할 블록과 배수", "c (진단 집합으로 결정),\n편집 층 (자동 구성 도구)"]]
-        fig, ax = plt.subplots(figsize=(7.2, 3.0)); ax.set_xlim(0, 100); ax.set_ylim(5.5, 50); ax.axis("off")
+        fig, ax = plt.subplots(figsize=(FIGW, 2.18)); ax.set_xlim(0, 100); ax.set_ylim(5.5, 50); ax.axis("off")
         x0, cw, rh = 16, 21, 8.2
         for j, c in enumerate(cols):
             fc = "#e8eef6" if j == 3 else "#efefef"
@@ -234,37 +264,39 @@ def remedies():
                 t = cells[i][j]
                 good = (i == 1 and t == "예") or (i == 2 and t == "아니오")
                 colr = (COL["R"] if j == 3 else "#222") if (i in (0, 3) or good) else "#9a9a9a"
-                ax.text(x0 + j * cw + cw / 2 - 0.3, y + h / 2, t, ha="center", va="center", fontsize=7.2 if i in (0, 3) else 8, color=colr)
+                ax.text(x0 + j * cw + cw / 2 - 0.3, y + h / 2, t, ha="center", va="center", fontsize=7 if i in (0, 3) else 8, color=colr)
         save(fig, "fig_remedies")
 
 
 def flow():
-    """그림 3-0: 방법 전체 흐름 (2026-12-01 개정: 영문 라벨 — 그림 속 글자는 영문 규칙, 수직 연결, 파랑은 자동 구성 도구만)."""
+    """그림 3-0: 방법 전체 흐름 (2026-12-02 본문 폭 13.3cm: 세 줄 — 진단 → c / 모델 → 자동 구성 도구 / 확인, 글자 7pt)."""
     from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    fig, ax = plt.subplots(figsize=(7.2, 2.9)); ax.set_xlim(0, 100); ax.set_ylim(-1.5, 40); ax.axis("off")
-    def box(x, y, w, h, t, ec="#777", fc="white", fs=7.4):
-        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.5", fc=fc, ec=ec, lw=1.1))
+    fig, ax = plt.subplots(figsize=(FIGW, 2.75)); ax.set_xlim(0, 100); ax.set_ylim(-1, 58); ax.axis("off")
+    fig.subplots_adjust(left=0.01, right=0.99, top=0.99, bottom=0.01)   # 모식도는 그림 폭 전체를 쓴다
+    def box(x, y, w, h, t, ec="#777", fc="white", fs=7):
+        ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.5", fc=fc, ec=ec, lw=1.0))
         ax.text(x + w / 2, y + h / 2, t, ha="center", va="center", fontsize=fs)
     def arr(x1, y1, x2, y2):
-        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=10, color="#555", lw=1.1, shrinkA=0, shrinkB=0))
+        ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=9, color="#555", lw=1.0, shrinkA=0, shrinkB=0))
     # 위 줄: 진단 → c
-    box(1, 28, 18, 10, "diagnosis set\n(100 inputs disjoint\nfrom evaluation)", fs=7)
-    box(23, 28.5, 15, 9, "bf16 diagnosis\n(per-op max)")
-    box(42, 28.5, 16, 9, "overflow point\nand max M")
-    box(62, 28.5, 16, 9, "choose c\nM·c ≤ 32,752")
-    for a, b in ((19.8, 22.4), (38.8, 41.4), (58.8, 61.4)):
-        arr(a, 33, b, 33)
-    # 아래 줄: 모델 → 자동 구성 도구 → 확인
-    box(1, 5.5, 14, 8, "model\n(original\nweights)", fs=7)
-    ax.add_patch(FancyBboxPatch((21, 1.5), 55, 18, boxstyle="round,pad=0.5", fc="#f3f6fa", ec=COL["R"], lw=1.1))
-    ax.text(23, 16.4, "automatic\nconfiguration tool", ha="left", va="center", fontsize=7.6, fontweight="bold", color=COL["R"])
-    box(23.5, 4, 14, 8.5, "trace\ngraph"); box(43, 4, 12, 8.5, "search\nregion"); box(62, 4, 12, 8.5, "apply\nedit")
-    arr(15.8, 9.5, 22.9, 9.5); arr(38.3, 8.2, 42.4, 8.2); arr(55.8, 8.2, 61.4, 8.2)
-    arr(50, 27.9, 50, 13.1); ax.text(51, 22.5, "start point", fontsize=6.8, color="#444", ha="left")      # 오버플로 지점 → 영역 탐색
-    arr(70, 27.9, 70, 13.1); ax.text(71, 22.5, "c", fontsize=8, color=COL["R"], fontstyle="italic", ha="left")   # c → 편집 적용
-    box(81, 11.5, 18, 8, "fp32 equivalence\n(evaluation inputs)", fs=7)
-    box(81, 0.5, 18, 8, "fp16 / runtime\nloss check", fs=7)
-    arr(76.8, 15.5, 80.4, 15.5); arr(90, 10.9, 90, 9.1)
+    box(1, 45, 21, 11, "diagnosis set\n(100 inputs disjoint\nfrom evaluation)")
+    box(26, 46, 20, 9, "bf16 diagnosis\n(per-op max)")
+    box(50, 46, 20, 9, "overflow point\nand max M")
+    box(74, 46, 22, 9, "choose c\nM·c ≤ 32,752")
+    for a, b in ((22.7, 25.4), (46.7, 49.4), (70.7, 73.4)):
+        arr(a, 50.5, b, 50.5)
+    # 가운데 줄: 모델 → 자동 구성 도구
+    box(1, 23, 13, 10, "model\n(original\nweights)")
+    ax.add_patch(FancyBboxPatch((18, 19), 79, 18.5, boxstyle="round,pad=0.5", fc="#f3f6fa", ec=COL["R"], lw=1.0))
+    ax.text(19.5, 34.8, "automatic configuration tool", ha="left", va="center", fontsize=7, fontweight="bold", color=COL["R"])
+    box(23, 21.5, 16, 9, "trace\ngraph"); box(52, 21.5, 16, 9, "search\nregion"); box(77, 21.5, 16, 9, "apply\nedit")
+    arr(14.8, 26, 22.4, 26); arr(39.7, 26, 51.4, 26); arr(68.7, 26, 76.4, 26)
+    arr(60, 45.4, 60, 31.1); ax.text(61, 40.5, "start point", fontsize=7, color="#444", ha="left")      # 오버플로 지점 → 영역 탐색
+    arr(85, 45.4, 85, 31.1); ax.text(86, 40.5, "c", fontsize=8, color=COL["R"], fontstyle="italic", ha="left")   # c → 편집 적용
+    # 아래 줄: 확인
+    box(74, 1, 22, 9, "fp32 equivalence\n(evaluation inputs)")
+    box(46, 1, 22, 9, "fp16 / runtime\nloss check")
+    arr(85, 18.4, 85, 10.6); arr(73.4, 5.5, 68.6, 5.5)
     save(fig, "fig_flow")
 
 
@@ -281,11 +313,11 @@ def region():
         ax.text(x, y, t, ha="center", va="center", fontsize=fs, color=tc, zorder=4)
     def arr(x1, y1, x2, y2, c=GR, ls="-", lw=1.1, ms=10):
         ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=ms, color=c, lw=lw, ls=ls, shrinkA=0, shrinkB=0, zorder=2))
-    edit = lambda x, y, t, va: ax.text(x, y, t, ha="center", va=va, fontsize=9.5, fontweight="bold", color=BLUE, zorder=5)
+    edit = lambda x, y, t, va: ax.text(x, y, t, ha="center", va=va, fontsize=8, fontweight="bold", color=BLUE, zorder=5)
     tap = lambda x: ax.plot([x], [Y], "o", ms=3.4, color=GR, zorder=5)
     # ② 영역(c배 텐서) 띠
     ax.add_patch(plt.Rectangle((26, Y - 6), 97, 12, fc="#cddcf0", ec=BLUE, lw=1.1, ls=(0, (4, 2.5)), zorder=1))   # 진한 바탕 + 파란 점선 테두리
-    ax.text(27.8, Y + 3.7, "region (×c tensors)", ha="left", va="center", fontsize=10.5, fontweight="bold", color=BLUE, zorder=4)
+    ax.text(27.8, Y + 3.7, "region (×c tensors)", ha="left", va="center", fontsize=9, fontweight="bold", color=BLUE, zorder=4)
     # ① 기록한 그래프: 잔차 흐름 + 블록 하나 + 다음 블록의 입력 정규화
     node(7, Y, "input", ec="#2f2f2f", w=9)
     node(20, Y, "entry", ec=BLUE); edit(20, Y + 5.2, "×c", "bottom")
@@ -297,18 +329,18 @@ def region():
     edit(34, 7.6, "eps ×c²", "top"); edit(66, 7.6, "×c", "top")
     arr(34, Y - 0.4, 34, 16.7); arr(39.7, 13, 43.3, 13); arr(56.7, 13, 60.3, 13); arr(67.5, 16.7, 74.5, Y - 3.7, BLUE)
     node(98, 13, "norm"); edit(98, 7.6, "eps ×c²", "top")
-    arr(98, Y - 0.4, 98, 16.7); arr(103.7, 13, 109, 13); ax.text(110, 13, "next block …", ha="left", va="center", fontsize=9, color="#888")
+    arr(98, Y - 0.4, 98, 16.7); arr(103.7, 13, 109, 13); ax.text(110, 13, "next block …", ha="left", va="center", fontsize=8, color="#888")
     # ② 출발점에서 양쪽으로
     S = 49
     arr(76, S, 27, S, RED, "--", 1.4, 12); arr(76, S, 122, S, RED, "--", 1.4, 12)
     ax.plot([76, 76], [Y + 6, S], ":", color=RED, lw=1.1, zorder=1)
-    ax.text(76, S + 1.6, "start (> 32,752)", ha="center", va="bottom", fontsize=10, color=RED)
+    ax.text(76, S + 1.6, "start (> 32,752)", ha="center", va="bottom", fontsize=8, color=RED)
     # ③ 경계 층에 편집(파란 굵은 글자) → 확인
     arr(137.7, Y, 141.5, Y)
     ax.add_patch(FancyBboxPatch((142, Y - 8), 17, 16, boxstyle="round,pad=0.3", fc="#f6f6f4", ec=GR, lw=1.2, zorder=3))
-    ax.text(150.5, Y + 3.6, "fp32\nequivalent?", ha="center", va="center", fontsize=9, zorder=4)
-    ax.text(150.5, Y - 3.8, "fp16\noutput loss?", ha="center", va="center", fontsize=9, zorder=4)
-    ax.text(150.5, Y + 9.8, "check", ha="center", va="bottom", fontsize=9.5, color=BLUE)
+    ax.text(150.5, Y + 3.6, "fp32\nequivalent?", ha="center", va="center", fontsize=8, zorder=4)
+    ax.text(150.5, Y - 3.8, "fp16\noutput loss?", ha="center", va="center", fontsize=8, zorder=4)
+    ax.text(150.5, Y + 9.8, "check", ha="center", va="bottom", fontsize=8, color=BLUE)
     save(fig, "slide_region_search")
 
 
@@ -326,33 +358,38 @@ def qwen_qual():
     g = J("env4/dlm_gen_qwen.json"); P = g["predictions"]
     idx = example_items(3)                                              # 개정 45 선정 규칙: 서로 다른 세 장면
     sel = [{**rows[i], "pred": {k: P[k][i] for k in ("fp32", "bf16", "fp16", "fp16_resid")}} for i in idx]
-    fig = plt.figure(figsize=(7.2, 6.0))
-    cut = lambda t, n=78: t if len(t) <= n else t[:n - 1] + "…"
+    fig = plt.figure(figsize=(FIGW, 4.36))
+    import textwrap
+    def cut(t, n=78):                                                   # 2026-12-02 낱말 경계에서 줄인다(경계 없는 답은 글자 수로)
+        if len(t) <= n:
+            return t
+        w = textwrap.shorten(t, n, placeholder="…")
+        return w if w != "…" else t[:n - 1] + "…"
     for k, r in enumerate(sel):
         y0 = 1 - (k + 1) * 0.325
         a = fig.add_axes([0.0, y0 + 0.03, 0.27, 0.27]); im = Image.open(r["image"]).convert("RGB"); im.thumbnail((640, 360))
         a.imshow(im); a.axis("off")
         t = fig.add_axes([0.29, y0 + 0.02, 0.71, 0.29]); t.axis("off"); t.set_xlim(0, 1); t.set_ylim(0, 1)
-        t.text(0, 0.93, cut("Q: " + r["q"], 84), fontsize=7.8, fontweight="bold", va="top")   # 긴 질문은 한 줄로 줄인다(개정 45)
+        t.text(0, 0.93, cut("Q: " + r["q"], 56), fontsize=8, fontweight="bold", va="top")   # 긴 질문은 한 줄로 줄인다(개정 45)
         for j, (key, lab, c) in enumerate((("fp32", "fp32", "#2f2f2f"), ("bf16", "bf16", COL["bf16"]),
                                            ("fp16", "fp16 (uncorr.)", COL["fp16"]), ("fp16_resid", "fp16 + RR", COL["R"]))):
             yy = 0.72 - j * 0.19
-            t.text(0, yy, lab, fontsize=7.2, color=c, fontweight="bold", va="top")
-            t.text(0.2, yy, cut(r["pred"][key].replace("\n", " ")), fontsize=7, color="#222" if key != "fp16" else c, va="top", wrap=True)
+            t.text(0, yy, lab, fontsize=7, color=c, fontweight="bold", va="top")
+            t.text(0.24, yy, cut(r["pred"][key].replace("\n", " "), 54), fontsize=7, color="#222" if key != "fp16" else c, va="top", wrap=True)
     save(fig, "fig_qwen_qual")
 
 
 def block_profile():
     """그림 3-3: Qwen2.5-VL-3B 비전 인코더 블록 출력 최댓값, 진단 집합 100장, bf16, 교정 전·잔차 재조정 뒤(개정 42 ①)."""
     d = J("env6/qwen_block_profile.json")
-    fig, ax = plt.subplots(figsize=(7.2, 2.6))
+    fig, ax = plt.subplots(figsize=(FIGW, 1.89))
     for k, lab, col, mk in (("before", "uncorrected", COL["fp16"], "o"), ("after", "RR (c = 1/4)", COL["R"], "s")):
         pb = [b for b in d[k]["per_block"] if b["block"] != "tower_out"]
         ax.plot([b["block"] for b in pb], [b["max_worst"] for b in pb], marker=mk, ms=3, lw=1.2, color=col, label=lab)
     ax.axhline(65504, color=COL["fp16"], lw=1, ls="--", label="fp16 limit 65,504"); ax.axhline(32752, color="#333", lw=0.9, label="target 32,752")
     ax.set_yscale("log"); ax.set_xlabel("vision encoder block"); ax.set_ylabel("max |block output| (bf16)")
     ax.set_xlim(-0.5, 31.5)
-    ax.legend(loc="lower right", frameon=False, fontsize=7.5, ncol=2)
+    ax.legend(loc="lower right", frameon=False, fontsize=7, ncol=2)
     save(fig, "fig_block_profile")
 
 
@@ -364,7 +401,7 @@ def flux_qual():
     d = json.load(open(D / "flux_qual.json"))
     rows = [("fp32", "original fp32", None), ("fp16_noclip", "fp16, no clipping", "fp16_noclip"),
             ("drawthings", "Draw Things", "drawthings"), ("resid", "fp16 + RR", "resid")]
-    fig, axes = plt.subplots(4, 4, figsize=(7.2, 7.6))
+    fig, axes = plt.subplots(4, 4, figsize=(FIGW, 5.53))
     for r, (name, lab, key) in enumerate(rows):
         for i in range(4):
             ax = axes[r][i]; ax.imshow(Image.open(D / f"{name}_{i}.png")); ax.set_xticks([]); ax.set_yticks([])
@@ -372,7 +409,7 @@ def flux_qual():
                 sp.set_visible(False)
             if r == 0:
                 desc = d["prompts"][i].split(": ", 1)[1]                      # 고정 접두어는 캡션에 적고 장면 설명만
-                ax.set_title("\n".join(textwrap.wrap(desc, 24)), fontsize=7)
+                ax.set_title("\n".join(textwrap.wrap(desc, 17)), fontsize=7)
             if i == 0:
                 ax.set_ylabel(lab, fontsize=8)
             if key:
@@ -384,4 +421,4 @@ def flux_qual():
 
 
 if __name__ == "__main__":
-    schematic(); calib_c(); fidelity(); deploy(); teaser(); remedies(); flow(); qwen_qual(); block_profile(); flux_qual()
+    schematic(); calib_c(); fidelity(); deploy(); teaser(); flow(); qwen_qual(); block_profile(); flux_qual(); sdxl_view()
