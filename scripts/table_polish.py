@@ -97,12 +97,13 @@ def polish(num, rows):
             if k in strip:
                 v = v.replace(strip[k], "")
             v = {"기준": "ref.", "없음": "0"}.get(v, v)
-            v = re.sub(r"\(원문 ([\d.]+)\)", r"(\1†)", v)
+            v = re.sub(r" ?\(원문 ([\d.]+)\)", r"¶(\1†)", v)   # 원문 보고값은 칸 안 둘째 줄에(본문 폭 13.3cm)
             v = _label(v) if k == 0 else COUNT.sub(r"\1", v)
             r[k] = f"**{v}**" if b else v
 
     if num == 6:
-        notes.append("† 원문(SDXL-VAE-FP16-Fix 토론 #7) 보고값")
+        notes.append("† 원문(SDXL-VAE-FP16-Fix 토론 #7) 보고값. RR은 인코더와 디코더를 모두 교정하였다.")
+        rows[-1][0] = rows[-1][0].replace("(encoder–decoder, ", "(")   # 본문 폭 13.3cm — 인코더·디코더는 주석으로
     if num == 8:
         bold_cols.add(len(head) - 1)
     if num == 10:

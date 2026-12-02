@@ -57,7 +57,7 @@ def tex_cell(s):
     plain = s.replace("**", "")
     if (NUMRUN.fullmatch(plain) and not NUMRUN.fullmatch(s)) or VALPAREN.fullmatch(plain):   # 수열·「값 (괄호 값)」은 줄바꿈하지 않는다
         out = r"\mbox{" + out + "}"
-    return ITALIC_C.sub(r"\\textit{c}", out)
+    return ITALIC_C.sub(r"\\textit{c}", out).replace("¶", r"\par ")   # ¶: 칸 안 줄바꿈(2026-12-02, 표 6 원문값) — \par라야 가운데 맞춤이 줄마다 된다
 
 
 def _tex_cell(s):
@@ -78,28 +78,60 @@ def _tex_cell(s):
 
 
 def colspec(rows):
-    """넓은 표는 tabulary(L·C 열)로 — LaTeX가 실제 글자 폭을 재서 열 폭을 내용에 맞게 나눈다."""
+    """열 폭을 직접 나눈다(2026-12-02, 본문 폭 13.3cm·8pt) — tabulary의 경험 규칙은 좁은 폭에서 표가 넘쳐 잘렸다.
+    자연 폭으로 들어가면 l·c 그대로, 넘으면 숫자 열(끊을 수 없는 칸)은 필요한 폭만, 나머지 폭을 글 열에 글 길이 비례로 준다.
+    합이 언제나 INNER_CM 안이다. 반환: (열 지정, wide) — wide면 p 열로 짠 tabular."""
     n = len(rows[0])
-    w = [max(vlen(r[k]) if k < len(r) else 0 for r in rows) for k in range(n)]
-    wide = sum(w) + 3 * n > 100               # 반각 100자 ≈ \small에서 17cm
-    if not wide:
+    U = 0.142 * (8 / 8)                        # 반각 한 자 폭(cm) 근사: \footnotesize(8pt) Termes·명조
+    SEP = 2 * 3.5 / 72 * 2.54                  # 열 하나의 좌우 여백(cm), \tabcolsep 3.5pt
+    plain = lambda c: re.sub(r"\*\*|`", "", c)
+    def need(c, bold=False):                   # 한 줄로 쓸 때 폭 — 고정폭(`…`) 글자는 1.35배, ¶로 나눈 칸은 긴 줄
+        if "¶" in c:
+            return max(need(x, bold or c.startswith("**")) for x in c.split("¶"))
+        code = sum(vlen(m) for m in re.findall(r"`([^`]+)`", c))
+        return (vlen(plain(c)) + 0.35 * code) * U * (1.07 if (bold or c.startswith("**")) else 1.0)
+    def word(c):                               # 끊을 수 없는 가장 긴 덩어리
+        code = "`" in c
+        c = plain(c)
+        if NUMRUN.fullmatch(c) or VALPAREN.fullmatch(c):
+            return vlen(c) * U * 1.07
+        toks = re.split(r"\s+|¶|(?<=[/·-])" if code else r"\s+|¶", c)   # 고정폭 이름은 /·-에서, ¶는 줄바꿈 표지
+        return max((vlen(t) for t in toks if t), default=0) * U * (1.35 if code else 1.07)
+    nat = [max(max(need(r[k]) for r in rows[1:]), need(rows[0][k], True)) for k in range(n)]
+    avail = INNER_CM - n * SEP
+    if sum(nat) <= avail * 0.9:               # 추정 오차에 10% 여유
         return "l" + "c" * (n - 1), False
-    def atomic(k):                             # 본문 칸이 모두 한 덩어리이고 그중 긴 것(12자 초과)이 있으면 줄바꿈하지 않는 열
-        body = [r[k] if k < len(r) else "" for r in rows[1:]]
-        whole = all(NUMRUN.fullmatch(c) or not re.search(r"\s", c) for c in body)
-        return whole and (max(vlen(c) for c in body) > 12 or vlen(rows[0][k]) <= 8)   # 긴 값이 있거나 제목이 짧으면 고정
-    def first():                               # 첫 열(대상 이름): 짧으면 한 줄, 길면 두 줄 고정 폭 — tabulary가 좁히지 않게
-        if w[0] <= 30 or (not any(re.search(r"[가-힣]", r[0]) for r in rows) and w[0] <= 42):   # 영어 이름(2026-12-02)은 42자까지 한 줄
-            return "l"
-        tok = max(vlen(t) for r in rows for t in re.split(r"\s+", r[0]))
-        return r">{\raggedright\arraybackslash}p{%.1fcm}" % max(tok * 0.172 + 0.1, w[0] * 0.46 * 0.172 + 0.1)   # 양쪽 맞춤의 넓은 띄어쓰기 방지
-    return "".join(first() if k == 0 else ("c" if atomic(k) else "C") for k in range(n)), True
+    body = lambda k: [r[k] if k < len(r) else "" for r in rows[1:]]
+    atomic = [all(NUMRUN.fullmatch(plain(c)) or VALPAREN.fullmatch(plain(c)) or not re.search(r"\s", plain(c)) for c in body(k))
+              for k in range(n)]
+    minw = [max([word(c) for c in body(k)] + [word(rows[0][k])]) for k in range(n)]   # 머리글은 접을 수 있다 — 가장 긴 낱말만
+    # 물 채우기(2026-12-02): 각 열을 바닥(끊을 수 없는 덩어리 / 숫자 열은 본문 한 줄)에서 시작해, 남는 폭을
+    # 아직 한 줄에 못 들어간 열(머리글 포함)에 고르게 나눠 준다. 다 들어가면 남은 폭은 쓰지 않는다(표가 좁아질 뿐).
+    floor = [max(max(need(c) for c in body(k)), minw[k]) if (atomic[k] and k > 0) else minw[k] for k in range(n)]
+    width = list(floor)
+    rest = avail - sum(width)
+    nat_body = [max(need(c) for c in body(k)) for k in range(n)]
+    prose = any(re.search(r"[가-힣]", c) for r in rows[1:] for c in r[1:])   # 설명 표(칸이 한국어 문장)
+    first = [list(nat_body)] if not prose else [[t if k else floor[0] for k, t in enumerate(nat_body)]]
+    for target in (*first, nat_body, nat):     # 설명 표는 첫 열(이름)보다 설명 열을 먼저 넓힌다 → 줄 수를 줄인다
+        while rest > 1e-3:
+            short = [k for k in range(n) if width[k] < target[k] - 1e-6]
+            if not short:
+                break
+            step = min(rest / len(short), min(target[k] - width[k] for k in short))
+            for k in short:
+                width[k] += step
+            rest -= step * len(short)
+    def col(k):
+        al = r"\raggedright" if k == 0 else r"\centering"
+        return r">{%s\arraybackslash}p{%.2fcm}" % (al, width[k])
+    return "".join(col(k) for k in range(n)), True
 
 
 def to_tex(num, cap, rows, notes=()):
     spec, wide = colspec(rows)
-    env = (r"\begin{tabulary}{17cm}{" + spec + "}") if wide else (r"\begin{tabular}{" + spec + "}")
-    end = r"\end{tabulary}" if wide else r"\end{tabular}"
+    env = r"\begin{tabular}{" + spec + "}"      # 2026-12-02: 넓은 표도 colspec이 정한 p 열 폭의 tabular
+    end = r"\end{tabular}"
     body = [r"\toprule", " & ".join(r"\textbf{" + tex_cell(c) + "}" if c else "" for c in rows[0]) + r" \\", r"\midrule"]
     for r in rows[1:]:
         r = r + [""] * (len(rows[0]) - len(r))
@@ -107,16 +139,16 @@ def to_tex(num, cap, rows, notes=()):
     body.append(r"\bottomrule")
     return "\n".join([
         f"% 원고 <표 {num}> — scripts/tables_to_latex.py가 thesis_full_draft.md에서 생성. 컴파일: xelatex table_{num:02d}.tex",
-        r"\documentclass[border=8pt,varwidth=18cm]{standalone}",
+        r"\documentclass[border=8pt,varwidth=%.1fcm]{standalone}" % INNER_CM,
         # 2026-12-02 사용자 「논문용 폰트, 영어와 괴리감 없는」: 영문·숫자는 TeX Gyre Termes(Times 계열), 한글은 Noto Serif CJK KR(명조).
         # kotex(xetexko)가 한글을 어절 단위로 줄바꿈한다(이전 xeCJK 설정과 같은 동작).
         r"\usepackage{fontspec}", r"\usepackage{kotex}",
         r"\setmainfont{TeX Gyre Termes}", r"\setmainhangulfont{Noto Serif CJK KR}", r"\setmonofont{DejaVu Sans Mono}",
         r"\usepackage{booktabs,tabulary,array}",
-        r"\renewcommand{\arraystretch}{1.15}",
+        r"\renewcommand{\arraystretch}{1.15}", r"\setlength{\tabcolsep}{3.5pt}",   # 2026-12-02 본문 폭에 넣으려고 열 사이 여백 6pt → 3.5pt
         r"\hyphenpenalty=10000",                                  # 영어 단어 자동 하이픈 금지
-        r"\setlength{\tymin}{2.4cm}",                              # tabulary 최소 열 폭 — 끊을 수 없는 단어가 칸을 넘지 않게
-        r"\begin{document}", r"\small",
+        r"\setlength{\tymin}{1.3cm}",                              # tabulary 최소 열 폭 (2026-12-02 본문 폭 13.3cm·8pt에 맞춰 2.4 → 1.3cm)
+        r"\begin{document}", TABLE_FONT,
         r"\noindent\textbf{<표 " + str(num) + r">} " + tex_cell(cap) + r"\par\smallskip",
         env, *body, end,
         *([r"\par\smallskip{\footnotesize " + " ".join(tex_cell(n) for n in notes) + "}"] if notes else []),
@@ -145,7 +177,13 @@ tbody tr:last-child td{{border-bottom:1.6px solid #000}} code{{font-family:'Deja
 <table><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div></body></html>"""
 
 
-CANVAS = 2200   # 2026-12-01 사용자 「table_05, table_06 등에서 글자 크기가 다른 것 같음」: 모든 표 PNG를 같은 폭으로 —
+# 2026-12-02 사용자 「일반적인 본문 폭」: 같은 학교 졸업생 논문(석사학위논문_성시호_제출용.pdf, A4)의 본문이 x = 120~496pt,
+# 폭 376pt = 13.3cm. 표 PNG를 그 폭(300 dpi 1571px)으로 맞춰, 붙여 넣어 100%로 두면 쪽 폭과 같고 글자는 TABLE_FONT 크기 그대로다.
+TEXT_CM = 13.3
+INNER_CM = TEXT_CM - 0.6          # standalone 테두리 8pt × 2 ≈ 0.56cm
+TABLE_FONT = r"\footnotesize"     # 8pt — 9pt(\small)는 13.3cm에서 표 10개가 넘쳐(표 13은 91pt) 모든 표를 함께 한 단계 낮춤
+CANVAS = round(TEXT_CM / 2.54 * 300)   # 1571px
+_OLD_CANVAS = 2200   # 2026-12-01 사용자 「table_05, table_06 등에서 글자 크기가 다른 것 같음」: 모든 표 PNG를 같은 폭으로 —
                 # 좁은 표를 「쪽 너비에 맞춤」으로 넣으면 확대되어 글자가 커 보였다. 글자 크기(\small, 300 dpi)는 그대로, 좌우 흰 여백으로 가운데
 
 
