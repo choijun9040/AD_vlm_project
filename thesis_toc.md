@@ -44,8 +44,8 @@ Abstract
 
 
 Ⅴ. 결과 및 분석  
-    1. SDXL VAE 잔차 재조정과 SDXL-VAE-FP16-Fix 비교  
-    2. FLUX.1-schnell 잔차 재조정과 Draw Things 공개 설정 비교  
+    1. SDXL VAE 잔차 재조정과 FP16-Fix 비교  
+    2. FLUX.1-schnell 잔차 재조정과 Draw Things 비교  
     3. 공식 모델 진단과 교정  
     4. 배포 런타임과 엣지 보드  
     5. 자동 구성 도구 결과  
