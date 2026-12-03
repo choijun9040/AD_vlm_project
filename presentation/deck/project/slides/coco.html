@@ -1,7 +1,7 @@
 <section id="coco">
 <div class="band"></div>
 <h2 class="ttl">V. 결과 — FP16-Fix 원문 조건: COCO val2017 재구성</h2>
-<div class="fig"><img src="/_blob/84584970e43d225fe55be75e62e93eac" alt="표 6. COCO val2017 재구성 결과 5,000장: LPIPS·SSIM·MSE와 원본 fp32 출력 대비 PSNR" style="width:1272px; height:567px;"></div>
+<div class="fig"><img src="/_blob/1baaeb1d28c8ccf0b1a599a9f72d3c7a" alt="표 6. COCO val2017 재구성의 상실, 재구성 지표, 원본 fp32 출력 대비 PSNR: LPIPS·SSIM·MSE와 원본 fp32 출력 대비 PSNR" style="width:1272px; height:599px;"></div>
 <ul class="b sp24 gap">
 <li>원본 VAE fp16은 5,000장 모두 상실 → 인코더·디코더 모두 교정(c = 1/32), fp16 실행에서 LPIPS·SSIM·MSE가 원본 fp32와 표기 자릿수에서 같음</li>
 <li>원본 출력 대비 PSNR: 잔차 재조정 45.1 dB, FP16-Fix fp16 38.2 dB (<span class="key"><b>+6.9 dB</b></span>)</li>

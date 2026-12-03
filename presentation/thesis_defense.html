@@ -102,7 +102,7 @@
 <!-- 4 서론: 출력 상실 예 -->
 <section class="slide">
   <div class="body">
-    <div class="sec">Ⅰ. 서론 <small>16비트 부동소수 형식과 fp16 출력 상실</small></div>
+    <div class="sec">Ⅰ. 서론 <small>부동소수 형식의 표현 상한과 fp16 출력 상실</small></div>
     <div class="fig"><img src="../figures/fig_01.png" alt="그림 1" style="max-height:640px"></div>
     <div class="cap">&lt;그림 1&gt; (a) fp32·bf16·fp16의 비트 구성과 표현 상한. (b) nuScenes 전방 카메라 이미지에 대한 Qwen2.5-VL-3B 생성 답 — 원본 fp32, 무교정 fp16(출력 상실로 「!」만 반복), fp16 + 잔차 재조정(c = 1/4)</div>
   </div>
@@ -238,7 +238,7 @@
     <div class="sec">Ⅴ. 결과 <small>SDXL VAE 디코더 — SDXL-VAE-FP16-Fix 대비</small></div>
     <div class="fig"><img src="../figures/tables/table_05.png" alt="표 5" style="width:1400px"></div>
     <ul style="margin-top:22px">
-      <li>진단 최댓값 1,351,680 (마지막 업 블록 셋째 잔차 블록 덧셈) → c = 1/64. fp32 등가성 코사인 최소 0.9999999999999997</li>
+      <li>최댓값 M = 1,351,680 (마지막 업 블록 셋째 잔차 블록 덧셈) → c = 1/64. fp32 등가성 코사인 최소 0.9999999999999997</li>
       <li>두 처방 모두 상실 없음. 원본 출력 대비 상대 오차는 FP16-Fix가 잔차 재조정의 <span class="key">10배 이상</span> (0.02220 대 0.00209)</li>
       <li>원본 VAE를 bf16으로 실행해도(0.01431) FP16-Fix보다 원본에 가까움 → FP16-Fix의 차이는 형식이 아니라 미세조정으로 바뀐 함수에서 옴</li>
     </ul>
@@ -273,7 +273,7 @@
     <div class="sec">Ⅴ. 결과 <small>FLUX.1-schnell — Draw Things 대비</small></div>
     <div class="fig"><img src="../figures/tables/table_07.png" alt="표 7" style="width:1350px"></div>
     <ul style="margin-top:22px">
-      <li>진단 최댓값 230,400 → c = 1/8. 클리핑을 끈 fp16은 149개 모두 상실, 잔차 재조정은 0/149</li>
+      <li>최댓값 M = 230,400 → c = 1/8. 클리핑을 끈 fp16은 149개 모두 상실, 잔차 재조정은 0/149</li>
       <li>상실이 없는 네 구성 중 잔차 재조정이 fp32 출력에 가장 가까움: Draw Things 공개 설정(잔차 fp32)은 약 <span class="key">4배</span>, bf16도 약 2배</li>
     </ul>
   </div>
@@ -303,7 +303,7 @@
     <div class="sec">Ⅴ. 결과 <small>공식 VLM 진단과 fp16 상실</small></div>
     <div class="fig"><img src="../figures/tables/table_08.png" alt="표 8" style="width:1500px"></div>
     <ul style="margin-top:26px">
-      <li>Qwen: 진단 최댓값 81,920 (마지막 블록 MLP 출력 투영) → c = 1/4, 무교정 fp16 571/799(71.5%) 상실</li>
+      <li>Qwen: 최댓값 M = 81,920 (마지막 블록 MLP 출력 투영) → c = 1/4, 무교정 fp16 571/799(71.5%) 상실</li>
       <li>Gemma 4: 공식 구현(경로 i)은 fp32 승격으로 상실 없음, 승격이 없는 배포 경로(ii)는 네 조건 모두 799장 상실</li>
     </ul>
   </div>
@@ -312,7 +312,7 @@
 <!-- 19b 결과: 최댓값과 c -->
 <section class="slide">
   <div class="body">
-    <div class="sec">Ⅴ. 결과 <small>대상별 진단 최댓값과 c</small></div>
+    <div class="sec">Ⅴ. 결과 <small>대상별 최댓값과 c</small></div>
     <div class="fig"><img src="../figures/fig_07.png" alt="그림 7" style="max-height:640px"></div>
     <div class="cap">&lt;그림 7&gt; 진단 집합 100개의 최댓값 M(로그 축). 점선은 fp16 상한 65,504, 실선은 목표 32,752, 막대 위의 값은 c</div>
   </div>

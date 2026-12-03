@@ -128,6 +128,14 @@ def colspec(rows):
     return "".join(col(k) for k in range(n)), True
 
 
+CAP_UNIT = re.compile(r"(\d[\d,.]*(?:스텝|장|개|회|토큰|배))")
+
+
+def cap_tex(cap):
+    """캡션: 숫자와 단위(「4스텝」「799장」)가 줄 끝에서 갈라지지 않게 묶는다(2026-12-03 표 7·11 캡션)."""
+    return CAP_UNIT.sub(r"\\mbox{\1}", tex_cell(cap))
+
+
 def to_tex(num, cap, rows, notes=()):
     spec, wide = colspec(rows)
     env = r"\begin{tabular}{" + spec + "}"      # 2026-12-02: 넓은 표도 colspec이 정한 p 열 폭의 tabular
@@ -149,7 +157,7 @@ def to_tex(num, cap, rows, notes=()):
         r"\hyphenpenalty=10000",                                  # 영어 단어 자동 하이픈 금지
         r"\setlength{\tymin}{1.3cm}",                              # tabulary 최소 열 폭 (2026-12-02 본문 폭 13.3cm·8pt에 맞춰 2.4 → 1.3cm)
         r"\begin{document}", TABLE_FONT,
-        r"\noindent\textbf{<표 " + str(num) + r">} " + tex_cell(cap) + r"\par\smallskip",
+        r"\noindent\textbf{<표 " + str(num) + r">} " + cap_tex(cap) + r"\par\smallskip",
         env, *body, end,
         *([r"\par\smallskip{\footnotesize " + " ".join(tex_cell(n) for n in notes) + "}"] if notes else []),
         r"\end{document}", ""])
