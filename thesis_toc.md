@@ -44,8 +44,8 @@ Abstract
 
 
 Ⅴ. 결과 및 분석  
-    1. SDXL VAE: SDXL-VAE-FP16-Fix 대비  
-    2. FLUX.1-schnell: Draw Things 대비  
+    1. SDXL VAE 잔차 재조정과 SDXL-VAE-FP16-Fix 비교  
+    2. FLUX.1-schnell 잔차 재조정과 Draw Things 공개 설정 비교  
     3. 공식 모델 진단과 교정  
     4. 배포 런타임과 엣지 보드  
     5. 자동 구성 도구 결과  
@@ -98,16 +98,16 @@ These results show that, when the overflow lies in the residual stream, a traini
 표 2. 대상 모델에서 잔차 재조정이 변경하는 층  
 표 3. 대상 모델과 형식을 변경한 범위  
 표 4. 평가 데이터, 진단 집합, 후보 집합  
-표 5. SDXL VAE 디코더의 상실과 원본 fp32 출력 대비 차이 (운전 장면 생성 잠재 149개)  
-표 6. COCO val2017 재구성의 상실, 재구성 지표, 원본 fp32 출력 대비 PSNR (5,000장, FP16-Fix 원문 조건, LPIPS는 원문 재현 설정)  
+표 5. SDXL VAE 디코더 상실과 원본 fp32 출력 대비 차이 (운전 장면 생성 잠재 149개)  
+표 6. COCO val2017 재구성 상실, 재구성 지표, 원본 fp32 출력 대비 PSNR (5,000장, FP16-Fix 원문 조건, LPIPS는 원문 재현 설정)  
 표 7. FLUX.1-schnell 트랜스포머 구성별 상실과 원본 fp32 출력 대비 차이 (운전 장면 프롬프트 149개, 4스텝)  
 표 8. 공식 VLM 진단과 fp16 상실 (진단용 DriveLM 학습 100장, 평가 DriveLM 검증 799장)  
-표 9. Qwen2.5-VL-3B 비전 인코더의 상실과 원본 fp32 출력 대비 차이 (DriveLM 검증 799장)  
-표 10. Gemma 4 비전 인코더의 상실과 원본 fp32 출력 대비 차이 (경로 (ii), DriveLM 검증 799장)  
-표 11. A100 TensorRT 엔진의 상실, 지연, 가중치 (공식 Qwen2.5-VL-3B 비전 인코더, DriveLM 검증 799장, 1596×896)  
-표 12. Jetson Orin Nano TensorRT 엔진의 상실, 지연, 메모리 정점 (공식 Qwen2.5-VL-3B 비전 인코더, DriveLM 검증 799장, 1596×896, 15W 전원 모드)  
+표 9. Qwen2.5-VL-3B 비전 인코더 상실과 원본 fp32 출력 대비 차이 (DriveLM 검증 799장)  
+표 10. Gemma 4 비전 인코더 상실과 원본 fp32 출력 대비 차이 (경로 (ii), DriveLM 검증 799장)  
+표 11. A100 TensorRT 엔진 상실, 지연, 가중치 (공식 Qwen2.5-VL-3B 비전 인코더, DriveLM 검증 799장, 1596×896)  
+표 12. Jetson Orin Nano TensorRT 엔진 상실, 지연, 메모리 정점 (공식 Qwen2.5-VL-3B 비전 인코더, DriveLM 검증 799장, 1596×896, 15W 전원 모드)  
 표 13. 자동 구성 도구가 식별한 영역과 교정 결과 (다섯 대상, 진단 집합 100개로 구성, 코사인과 상실은 평가 입력)  
-표 14. 진단 표본 수별 c의 일치 횟수와 후보 집합 최댓값 (후보 집합 500개에서 N개 재표집, 시드 1,000개, 기준 c는 진단 집합 100개로 결정)  
+표 14. 진단 표본 수별 c 일치 횟수와 후보 집합 최댓값 (후보 집합 500개에서 N개 재표집, 시드 1,000개, 기준 c는 진단 집합 100개로 결정)  
 표 15. 목표 여유별 c, 상실, 원본 fp32 출력 대비 차이 (1·2·4배)  
 부록 표 1. 측정 환경
 
