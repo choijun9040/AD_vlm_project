@@ -14,16 +14,17 @@
 | 그림 3-0 | <그림 2> | `figures/fig_02.png` | `scripts/plot_thesis_v2.py` | (개념도) |
 | 그림 3-1 | <그림 3> | `figures/fig_03.png` | `scripts/plot_thesis_v2.py` | (개념도) |
 | 그림 3-3 | <그림 4> | `figures/fig_04.png` | `scripts/plot_thesis_v2.py` | `env6/qwen_block_profile.json` |
-| 그림 5-1 | <그림 5> | `figures/fig_05.png` | `scripts/cmp_sdxl_view.py` (결과 `env8/sdxl_gen_view.png`를 복사) | `env8/sdxl_gen_cmp.latents.pt` (평가 1~8번) |
-| 그림 5-6 | <그림 6> | `figures/fig_06.png` | `scripts/plot_thesis_v2.py` | `env8/flux_qual/` |
-| 그림 5-2 | <그림 7> | `figures/fig_07.png` | `scripts/plot_thesis_v2.py` | `env4/dlm_gen_qwen.json.calib.json`, `calib100_gemma_*.json`, `dlm_diag_*.json`, `env8/sdxl_calib.json`, `env8/sdxl_gen_cmp.json`, `env8/flux_calib.json`, `env8/flux_rev35.json` |
-| 그림 5-5 | <그림 8> | `figures/fig_08.png` | `scripts/plot_thesis_v2.py` | `env4/dlm_gen_qwen.json`, `data/nuscenes/samples`, nuScenes `scene.json`(선정 규칙: 개요 개정 45) |
-| 그림 5-3 | <그림 9> | `figures/fig_09.png` | `scripts/plot_thesis_v2.py` | `env4/dlm_fid_qwen.json`, `dlm_fid_gemma_*.json`, `env8/sdxl_gen_bf16.json`, `env8/flux_rev35.json` |
-| 그림 5-4 | <그림 10> | `figures/fig_10.png` | `scripts/plot_thesis_v2.py` | `dlm_diag_qwen.json`, `dlm_lat_*.json`, `orin_dlm/results/*.json` |
+| 그림 3-4 | <그림 5> | `figures/fig_05.png` | `scripts/plot_thesis_v2.py` (`region()`) | (개념도, 실제 모델이 아닌 예시) |
+| 그림 5-1 | <그림 6> | `figures/fig_06.png` | `scripts/cmp_sdxl_view.py` (결과 `env8/sdxl_gen_view.png`를 복사) | `env8/sdxl_gen_cmp.latents.pt` (평가 1~8번) |
+| 그림 5-6 | <그림 7> | `figures/fig_07.png` | `scripts/plot_thesis_v2.py` | `env8/flux_qual/` |
+| 그림 5-2 | <그림 8> | `figures/fig_08.png` | `scripts/plot_thesis_v2.py` | `env4/dlm_gen_qwen.json.calib.json`, `calib100_gemma_*.json`, `dlm_diag_*.json`, `env8/sdxl_calib.json`, `env8/sdxl_gen_cmp.json`, `env8/flux_calib.json`, `env8/flux_rev35.json` |
+| 그림 5-5 | <그림 9> | `figures/fig_09.png` | `scripts/plot_thesis_v2.py` | `env4/dlm_gen_qwen.json`, `data/nuscenes/samples`, nuScenes `scene.json`(선정 규칙: 개요 개정 45) |
+| 그림 5-3 | <그림 10> | `figures/fig_10.png` | `scripts/plot_thesis_v2.py` | `env4/dlm_fid_qwen.json`, `dlm_fid_gemma_*.json`, `env8/sdxl_gen_bf16.json`, `env8/flux_rev35.json` |
+| 그림 5-4 | <그림 11> | `figures/fig_11.png` | `scripts/plot_thesis_v2.py` | `dlm_diag_qwen.json`, `dlm_lat_*.json`, `orin_dlm/results/*.json` |
 
 파일 이름은 원고 합본의 <그림 N>에 맞춘다(png만). 그림 순서가 바뀌어 번호가 달라지면 `scripts/build_thesis.py`가 멈추므로 파일 이름을 함께 바꾼다.
 표 이미지는 `figures/tables/table_NN.png`(<표 N>, `scripts/tables_to_latex.py`)이다.
-발표 전용 그림(원고 번호 없음): `figures/slide_region_search.png` — 자동 구성 도구 모식도(`plot_thesis_v2.region()`). 기록한 그래프 하나 위에 ① 그래프 기록, ② 영역 탐색(출발점에서 양쪽으로), ③ 경계 층 편집과 확인을 겹쳐 그렸다. 원고 그림 5(영역 탐색 모식도)는 방향별 문구가 실제 탐색과 다르게 읽혀 생략했다. 석사학위 발표자료 11쪽에서 쓴다.
+그림 3-4(영역 탐색 모식도)는 2026-12-01에 원고에서 뺐다가(옛 판의 방향별 문구가 실제 탐색과 다르게 읽힘) 2026-12-03 사용자 「3장 4절 slide_region_search 포함」으로, 그 뒤 다시 그린 발표판(출발점에서 양쪽으로 넓히는 영역, 생산자·소비자 표현 없음)을 원고 규격(13.0cm, 7pt)으로 그려 넣었다. 옛 발표판 파일 `figures/slide_region_search.png`는 더 쓰지 않는다.
 
 ## 캡션
 
@@ -42,6 +43,8 @@
 **그림 3-0.** 진단과 교정 방법 흐름. 평가와 겹치지 않는 진단 집합을 bf16으로 진단하여 오버플로 지점과 최댓값 M을 식별하고, M으로 c를 정한다. 자동 구성 도구(automatic configuration tool)는 원본 모델의 연산 그래프를 추적하고, 목표 초과 연산(오버플로 지점 포함)에서 출발해 영역을 탐색하여 편집할 층을 식별한 뒤 c로 편집을 적용한다. 교정한 모델은 평가 입력에서 fp32 등가성과 fp16 실행의 상실을 확인한다.
 
 **그림 3-3.** Qwen2.5-VL-3B 비전 인코더 블록 출력 최댓값 (교정 전후). 진단 집합(DriveLM 학습 100장)을 bf16으로 측정한 블록별 최댓값이며, 세로축은 로그 축이다. 점선은 fp16 상한 65,504, 실선은 목표 32,752이다. 범례의 RR은 잔차 재조정(c = 1/4)이다.
+
+**그림 3-4.** 자동 구성 도구 영역 탐색 모식도. 실제 모델이 아닌 예시 그래프이다. 회색 상자는 기록한 연산, 빨간 상자는 목표(32,752) 초과 연산(출발점), 빨간 점선 화살표는 출발점에서 입력 쪽과 출력 쪽으로 넓히는 탐색, 파란 점선 띠는 영역(c배 텐서)이다. 파란 굵은 글자는 영역 경계의 층에 적용하는 편집(입력부와 기록 층 ×c, 입력 정규화 eps ×c², 출력부 ×1/c)이고, 점선 상자 f(·)는 편집하지 않는 블록 내부이다. 편집 뒤 평가 입력에서 fp32 등가성과 fp16 상실 여부를 확인한다.
 
 **그림 5-5.** Qwen2.5-VL-3B 생성 답 예. DriveLM 검증 799장에서 무교정 fp16 비전 인코더가 출력을 상실한 서로 다른 세 장면의 예이다. 질문은 NuScenes-QA 검증 문항이고, 답은 탐욕 해독으로 최대 128토큰까지 생성한 것을 줄여 표시하였다. 범례의 RR은 잔차 재조정이다.
 

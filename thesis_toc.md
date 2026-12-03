@@ -119,9 +119,10 @@ These results show that, when the overflow lies in the residual stream, a traini
 그림 2. 진단과 교정 방법 흐름  
 그림 3. 잔차 재조정 구조  
 그림 4. Qwen2.5-VL-3B 비전 인코더 블록 출력 최댓값 (교정 전후)  
-그림 5. SDXL VAE 디코더 복호 결과 예  
-그림 6. FLUX.1-schnell 생성 결과 예  
-그림 7. 대상별 최댓값과 c  
-그림 8. Qwen2.5-VL-3B 생성 답 예  
-그림 9. 원본 fp32 출력 대비 상대 오차 중앙값  
-그림 10. 실행 경로별 상실과 A100 지연 (Qwen2.5-VL-3B 비전 인코더)
+그림 5. 자동 구성 도구 영역 탐색 모식도  
+그림 6. SDXL VAE 디코더 복호 결과 예  
+그림 7. FLUX.1-schnell 생성 결과 예  
+그림 8. 대상별 최댓값과 c  
+그림 9. Qwen2.5-VL-3B 생성 답 예  
+그림 10. 원본 fp32 출력 대비 상대 오차 중앙값  
+그림 11. 실행 경로별 상실과 A100 지연 (Qwen2.5-VL-3B 비전 인코더)

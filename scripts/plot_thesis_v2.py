@@ -26,8 +26,8 @@ J = lambda f: json.load(open(C / f))
 
 
 # 2026-12-01 사용자: 그림은 png만, 이름은 원고 번호(<그림 N>)로 fig_NN — 함수 이름(옛 파일 이름) → 번호
-# 2026-12-01 그림 5(영역 탐색 모식도) 원고에서 생략 — region()은 발표판(make_big_summary_figs.py)만 쓴다
-FIGNUM = {"fig_teaser": 1, "fig_flow": 2, "fig_resid_schematic": 3, "fig_block_profile": 4, "fig_sdxl_gen_view": 5, "fig_flux_qual": 6, "fig_calib_c": 7, "fig_qwen_qual": 8, "fig_fidelity": 9, "fig_deploy": 10}
+# 2026-12-01 그림 5(영역 탐색 모식도) 원고에서 생략 → 2026-12-03 사용자 「3장 4절 slide_region_search 포함」: 다시 그림 5(3.4절), 뒤 그림은 6~11
+FIGNUM = {"fig_teaser": 1, "fig_flow": 2, "fig_resid_schematic": 3, "fig_block_profile": 4, "fig_region": 5, "fig_sdxl_gen_view": 6, "fig_flux_qual": 7, "fig_calib_c": 8, "fig_qwen_qual": 9, "fig_fidelity": 10, "fig_deploy": 11}
 
 
 def save(fig, name):
@@ -57,11 +57,11 @@ def fit_width(png):
 
 
 def sdxl_view():
-    """그림 5-1(fig_05): cmp_sdxl_view.py가 만든 생성 이미지 격자(env8/sdxl_gen_view.png)를 본문 폭으로 줄여 둔다(글자 없음)."""
+    """그림 5-1(fig_06, 2026-12-03 전 fig_05): cmp_sdxl_view.py가 만든 생성 이미지 격자(env8/sdxl_gen_view.png)를 본문 폭으로 줄여 둔다(글자 없음)."""
     from PIL import Image as _I
     im = _I.open(C / "env8/sdxl_gen_view.png").convert("RGB")
     im = im.resize((FIG_PX, round(im.size[1] * FIG_PX / im.size[0])), _I.LANCZOS)
-    im.save(OUT / "fig_05.png", dpi=(300, 300)); print("저장", OUT / "fig_05.png")
+    im.save(OUT / "fig_06.png", dpi=(300, 300)); print("저장", OUT / "fig_06.png")   # 2026-12-03 그림 5 삽입으로 6
 
 
 def schematic():
@@ -305,19 +305,20 @@ def region():
     2026-12-01 개정(그림 안 ①②③ 번호와 ①·③ 설명 줄은 이어서 삭제, 슬라이드 글머리와 중복): ①그래프 기록 ②영역 탐색 ③적용과 확인을 그래프 하나에 겹쳐 그림 — 같은 연산이 한 번씩만 나오고,
     회색 상자 = 기록한 연산, 파란 띠 = 영역, 빨강 = 출발점·탐색 방향, 파란 굵은 글자 = 경계 층에 적용하는 편집."""
     from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    fig, ax = plt.subplots(figsize=(10.0, 3.4)); ax.set_xlim(0, 160); ax.set_ylim(5, 56); ax.axis("off")
+    fig, ax = plt.subplots(figsize=(FIGW, FIGW * 0.36)); ax.set_xlim(0, 166); ax.set_ylim(5, 56); ax.axis("off")   # 2026-12-03 원고 그림 5(13.0cm)
+    fig.subplots_adjust(left=0.005, right=0.995, top=0.99, bottom=0.01)
     RED, BLUE, GR = COL["fp16"], COL["R"], "#555"
     Y = 34
-    def node(x, y, t, ec=GR, w=11, h=7, fs=9.5, ls="-", tc="black"):
+    def node(x, y, t, ec=GR, w=11, h=7, fs=7, ls="-", tc="black"):
         ax.add_patch(FancyBboxPatch((x - w / 2, y - h / 2), w, h, boxstyle="round,pad=0.3", fc="white", ec=ec, lw=1.2, ls=ls, zorder=3))
         ax.text(x, y, t, ha="center", va="center", fontsize=fs, color=tc, zorder=4)
     def arr(x1, y1, x2, y2, c=GR, ls="-", lw=1.1, ms=10):
         ax.add_patch(FancyArrowPatch((x1, y1), (x2, y2), arrowstyle="-|>", mutation_scale=ms, color=c, lw=lw, ls=ls, shrinkA=0, shrinkB=0, zorder=2))
-    edit = lambda x, y, t, va: ax.text(x, y, t, ha="center", va=va, fontsize=8, fontweight="bold", color=BLUE, zorder=5)
+    edit = lambda x, y, t, va: ax.text(x, y, t, ha="center", va=va, fontsize=7, fontweight="bold", color=BLUE, zorder=5)
     tap = lambda x: ax.plot([x], [Y], "o", ms=3.4, color=GR, zorder=5)
     # ② 영역(c배 텐서) 띠
     ax.add_patch(plt.Rectangle((26, Y - 6), 97, 12, fc="#cddcf0", ec=BLUE, lw=1.1, ls=(0, (4, 2.5)), zorder=1))   # 진한 바탕 + 파란 점선 테두리
-    ax.text(27.8, Y + 3.7, "region (×c tensors)", ha="left", va="center", fontsize=9, fontweight="bold", color=BLUE, zorder=4)
+    ax.text(27.8, Y + 3.7, "region (×c tensors)", ha="left", va="center", fontsize=7, fontweight="bold", color=BLUE, zorder=4)
     # ① 기록한 그래프: 잔차 흐름 + 블록 하나 + 다음 블록의 입력 정규화
     node(7, Y, "input", ec="#2f2f2f", w=9)
     node(20, Y, "entry", ec=BLUE); edit(20, Y + 5.2, "×c", "bottom")
@@ -325,23 +326,23 @@ def region():
     node(132, Y, "exit", ec="#2f2f2f"); edit(132, Y + 5, "×1/c", "bottom")
     arr(11.8, Y, 14.3, Y); arr(25.7, Y, 71.3, Y, BLUE); arr(80.7, Y, 126.3, Y, BLUE)
     tap(34); tap(98)
-    node(34, 13, "norm"); node(50, 13, "block f(·)", ec="#b3b3b3", w=13, ls="--", tc="#666"); node(66, 13, "writer", ec=BLUE)
+    node(34, 13, "norm"); node(50, 13, "block f(·)", ec="#b3b3b3", w=17, ls="--", tc="#666"); node(66, 13, "writer", ec=BLUE)
     edit(34, 7.6, "eps ×c²", "top"); edit(66, 7.6, "×c", "top")
-    arr(34, Y - 0.4, 34, 16.7); arr(39.7, 13, 43.3, 13); arr(56.7, 13, 60.3, 13); arr(67.5, 16.7, 74.5, Y - 3.7, BLUE)
+    arr(34, Y - 0.4, 34, 16.7); arr(39.7, 13, 41.2, 13); arr(58.8, 13, 60.3, 13); arr(67.5, 16.7, 74.5, Y - 3.7, BLUE)
     node(98, 13, "norm"); edit(98, 7.6, "eps ×c²", "top")
-    arr(98, Y - 0.4, 98, 16.7); arr(103.7, 13, 109, 13); ax.text(110, 13, "next block …", ha="left", va="center", fontsize=8, color="#888")
+    arr(98, Y - 0.4, 98, 16.7); arr(103.7, 13, 109, 13); ax.text(110, 13, "next block …", ha="left", va="center", fontsize=7, color="#888")
     # ② 출발점에서 양쪽으로
     S = 49
     arr(76, S, 27, S, RED, "--", 1.4, 12); arr(76, S, 122, S, RED, "--", 1.4, 12)
     ax.plot([76, 76], [Y + 6, S], ":", color=RED, lw=1.1, zorder=1)
-    ax.text(76, S + 1.6, "start (> 32,752)", ha="center", va="bottom", fontsize=8, color=RED)
+    ax.text(76, S + 1.6, "start (> 32,752)", ha="center", va="bottom", fontsize=7, color=RED)
     # ③ 경계 층에 편집(파란 굵은 글자) → 확인
     arr(137.7, Y, 141.5, Y)
-    ax.add_patch(FancyBboxPatch((142, Y - 8), 17, 16, boxstyle="round,pad=0.3", fc="#f6f6f4", ec=GR, lw=1.2, zorder=3))
-    ax.text(150.5, Y + 3.6, "fp32\nequivalent?", ha="center", va="center", fontsize=8, zorder=4)
-    ax.text(150.5, Y - 3.8, "fp16\noutput loss?", ha="center", va="center", fontsize=8, zorder=4)
-    ax.text(150.5, Y + 9.8, "check", ha="center", va="bottom", fontsize=8, color=BLUE)
-    save(fig, "slide_region_search")
+    ax.add_patch(FancyBboxPatch((142, Y - 8), 23, 16, boxstyle="round,pad=0.3", fc="#f6f6f4", ec=GR, lw=1.2, zorder=3))
+    ax.text(153.5, Y + 3.6, "fp32\nequivalent?", ha="center", va="center", fontsize=7, zorder=4)
+    ax.text(153.5, Y - 3.8, "fp16\noutput loss?", ha="center", va="center", fontsize=7, zorder=4)
+    ax.text(153.5, Y + 9.8, "check", ha="center", va="bottom", fontsize=7, color=BLUE)
+    save(fig, "fig_region")
 
 
 def qwen_qual():
@@ -421,4 +422,4 @@ def flux_qual():
 
 
 if __name__ == "__main__":
-    schematic(); calib_c(); fidelity(); deploy(); teaser(); flow(); qwen_qual(); block_profile(); flux_qual(); sdxl_view()
+    schematic(); region(); calib_c(); fidelity(); deploy(); teaser(); flow(); qwen_qual(); block_profile(); flux_qual(); sdxl_view()
