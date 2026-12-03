@@ -1,10 +1,10 @@
-<!-- 자동 생성: scripts/build_thesis.py (2026-12-01). 직접 고치지 말 것 — 장별 초안을 고치고 다시 생성한다. -->
+<!-- 자동 생성: scripts/build_thesis.py (2026-12-03). 직접 고치지 말 것 — 장별 초안을 고치고 다시 생성한다. -->
 
 # 비전-언어 모델과 확산 모델의 저정밀 배포를 위한 오버플로 진단 및 잔차 재조정
 
 *Overflow Diagnosis and Residual Rescaling for Low-Precision Deployment of Vision-Language and Diffusion Models*
 
-석사학위논문 목차 · 합본 생성 2026-12-01 · 학교 양식 적용 전
+석사학위논문 목차 · 합본 생성 2026-12-03 · 학교 양식 적용 전
 
 ---
 
@@ -107,7 +107,7 @@ These results show that, when the overflow lies in the residual stream, a traini
 표 11. A100 TensorRT 엔진 상실과 지연 (공식 Qwen 비전 인코더, 799장, 1596×896)  
 표 12. Jetson Orin Nano 상실과 지연 (공식 Qwen 비전 인코더, 799장, 1596×896, 15W 전원 모드)  
 표 13. 자동 구성 도구 결과 (다섯 대상, 진단 집합 100개로 구성, 코사인과 상실은 평가 입력)  
-표 14. N개로 결정한 c가 본 논문의 c와 일치한 횟수 (시드 1,000개 중, 후보 집합 500개에서 재표집)  
+표 14. 진단 표본 수별 c의 일치 횟수와 후보 집합 최댓값 (후보 집합 500개에서 N개 재표집, 시드 1,000개, 기준 c는 진단 집합 100개로 결정)  
 표 15. 목표 여유별 c와 평가 입력 결과 (원본 fp32 출력 대비)  
 부록 표 1. 측정 환경
 
