@@ -1,7 +1,7 @@
 <section id="sdxl">
 <div class="band"></div>
 <h2 class="ttl">V. 결과 — SDXL VAE 디코더 잔차 재조정과 SDXL-VAE-FP16-Fix 비교</h2>
-<div class="fig"><img src="/_blob/182426481b55be212c0fcbe6de2ce515" alt="표 5. SDXL VAE 디코더 상실과 원본 fp32 출력 대비 차이: 원본 VAE fp16 149/149 상실, FP16-Fix와 잔차 재조정 0/149, PSNR 중앙 47.4 대 67.8 dB" style="width:1272px; height:319px;"></div>
+<div class="fig"><img src="/_blob/155c46344c74f7563d776bf9d8ad8ab3" alt="표 5. SDXL VAE 디코더 상실과 원본 fp32 출력 대비 차이: 원본 VAE fp16 149/149 상실, FP16-Fix와 잔차 재조정 0/149, PSNR 중앙 47.4 대 67.8 dB" style="width:1272px; height:319px;"></div>
 <ul class="b sp84 gap">
 <li>최댓값 M = 1,351,680 (마지막 업 블록 셋째 잔차 블록 덧셈) → c = 1/64. fp32 등가성 코사인 최소 0.9999999999999997</li>
 <li>두 처방 모두 상실 관측되지 않음. 원본 출력 대비 상대 오차는 FP16-Fix가 잔차 재조정의 <span class="key"><b>10배 이상</b></span> (0.02220 대 0.00209)</li>

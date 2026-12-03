@@ -1,8 +1,8 @@
 <section id="a100">
 <div class="band"></div>
-<h2 class="ttl">V. 결과 — 배포 런타임과 엣지 보드 (공식 Qwen2.5-VL-3B 비전 인코더)</h2>
-<div class="fig"><img src="/_blob/6daabe9f5eefe1989c68ebb4bbc40437" alt="표 11. A100 TensorRT 엔진 상실, 지연, 가중치: fp32 0/799 193.7 ms, bf16 0/799 109.8 ms, fp16 무교정 550/799, fp16 + RR 0/799 102.9 ms" style="width:1272px; height:383px;"></div>
-<div class="fig" style="margin-top:12px;"><img src="/_blob/d85f9178522cc25886ca27095a20833b" alt="표 12. Jetson Orin Nano TensorRT 엔진 상실, 지연, 메모리 정점: fp16 무교정 555/799, fp16 + RR 0/799" style="width:1272px; height:277px;"></div>
+<h2 class="ttl">V. 결과 — 배포 런타임과 엣지 보드 (Qwen2.5-VL-3B 비전 인코더)</h2>
+<div class="fig"><img src="/_blob/98502a633ede29c9f59dfac039731798" alt="표 11. A100 TensorRT 엔진 상실, 지연, 가중치: fp32 0/799 193.7 ms, bf16 0/799 109.8 ms, fp16 무교정 550/799, fp16 + RR 0/799 102.9 ms" style="width:1272px; height:351px;"></div>
+<div class="fig" style="margin-top:12px;"><img src="/_blob/b6cd11178496d302ab618ae130415c10" alt="표 12. Jetson Orin Nano TensorRT 엔진 상실, 지연, 메모리 정점: fp16 무교정 555/799, fp16 + RR 0/799" style="width:1272px; height:277px;"></div>
 <ul class="b" style="margin-top:12px;">
 <li>A100: 무교정 550장(68.8%) 상실 → RR 0장, 지연 p50 102.9 ms로 bf16(109.8 ms)보다 짧음</li>
 <li>Orin Nano(15W 전원 모드): 무교정 555장(69.5%) 상실 → RR 0장, 지연은 무교정과 같은 수준(+0.4%)</li>
