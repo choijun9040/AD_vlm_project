@@ -120,7 +120,7 @@
           <li>① SDXL VAE: 상실 149/149 → 0/149, 원본 fp32 대비 PSNR 중앙값 <span class="key">67.8 dB</span> (SDXL-VAE-FP16-Fix 47.4 dB)</li>
           <li>② FLUX.1-schnell: fp16만으로 상실 0/149, 최종 잠재 상대 오차 중앙값 <span class="key">0.0763</span> (Draw Things 공개 설정 0.323)</li>
           <li>③ 공식 Qwen·Gemma 4: 상실 0, 원본 출력 대비 오차가 bf16의 약 1/3, A100·Jetson Orin Nano TensorRT fp16 엔진에서도 799장 모두 상실 없음</li>
-          <li>④ 자동 구성 도구: 다섯 대상 모두 fp32 등가성 기준 통과, 평가 입력에서 fp16 상실 없음</li>
+          <li>④ 자동 구성 도구: 다섯 대상 모두 편집할 층 식별, 평가 입력에서 fp16 상실 없음</li>
         </ul>
       </li>
       <li class="note">주장: 평가한 입력에서 fp16 상실이 관측되지 않으면서 원본 모델(fp32) 출력과의 수치적 차이가 작게 유지된다 — 과제 정확도·화질 향상은 주장하지 않음</li>
@@ -145,7 +145,7 @@
   <div class="body">
     <div class="sec">Ⅲ. 진단 및 교정 방법 <small>전체 흐름</small></div>
     <div class="fig"><img src="../figures/fig_02.png" alt="그림 2" style="max-height:640px"></div>
-    <div class="cap">&lt;그림 2&gt; 진단 집합을 bf16으로 진단해 오버플로 지점과 최댓값 M을 찾고 c를 정함 → 자동 구성 도구가 편집할 층을 식별해 적용 → 평가 입력에서 fp32 등가성과 fp16 상실 확인</div>
+    <div class="cap">&lt;그림 2&gt; 진단 집합을 bf16으로 진단해 오버플로 지점과 최댓값 M을 찾고 c를 정함 → 자동 구성 도구가 편집할 층을 식별해 적용 → 평가 입력에서 fp16 상실 확인</div>
   </div>
 </section>
 
@@ -181,7 +181,6 @@
     <div class="cap">&lt;그림 3&gt; entry(입력부)·writer(기록 층) ×c, norm(입력 정규화) eps ×c², exit(출력부) ×1/c. 점선 f(·)는 편집하지 않음</div>
     <ul style="margin-top:18px">
       <li>정규화는 입력 전체에 곱한 배수를 상쇄: norm(c·h; eps·c²) = norm(h) → 블록의 계산은 그대로이고 잔차 흐름의 크기만 c배</li>
-      <li>교정 후 fp32 출력이 원본과 같은지(등가성, 코사인 ≥ 0.99999)와 fp16에서 상실이 사라졌는지를 평가 입력에서 확인</li>
     </ul>
   </div>
 </section>
@@ -208,7 +207,7 @@
           <li>덧셈·모양 바꾸기·평균은 통과, 비선형 연산이 닿으면 교정할 수 없다고 보고</li>
         </ul>
       </li>
-      <li><b>③ 적용과 확인</b>: 식별한 층에 c로 편집을 적용하고 평가 입력에서 fp32 등가성과 fp16 상실 여부를 확인</li>
+      <li><b>③ 적용과 확인</b>: 식별한 층에 c로 편집을 적용하고 평가 입력에서 fp16 상실 여부를 확인</li>
     </ul>
     <div class="fig" style="margin-top:16px"><img src="../figures/fig_05.png" alt="그림 5" style="max-height:330px"></div>
     <div class="cap">&lt;그림 5&gt; 자동 구성 도구 영역 탐색 모식도 (실제 모델이 아닌 예시). 빨강 = 출발점과 탐색 방향, 파란 띠 = 영역, 파란 굵은 글자 = 경계 층 편집</div>
@@ -233,7 +232,7 @@
     <ul style="margin-top:22px">
       <li>확산 모델 프롬프트: nuScenes 장면 설명 + 고정 접두어 「A dashcam photo of a driving scene: …」 (평가 = DriveLM 검증 149개 장면)</li>
       <li>출력 상실: 출력에 비유한 값이 있는 입력 수 (k/n). 모든 비교의 기준은 <b>원본 모델의 fp32 출력</b></li>
-      <li>차이: 상대 오차 ‖y − y₃₂‖ / ‖y₃₂‖, PSNR, 코사인 (이미지별 중앙값과 최악값). 등가성: 교정 전후 fp32 출력의 코사인 최솟값</li>
+      <li>차이: 상대 오차 ‖y − y₃₂‖ / ‖y₃₂‖, PSNR, 코사인 (이미지별 중앙값과 최악값)</li>
     </ul>
   </div>
 </section>
@@ -245,7 +244,7 @@
     <div class="cap" style="margin:0 0 8px;">&lt;표 5&gt; SDXL VAE 디코더 상실과 원본 fp32 출력 대비 차이 (생성 잠재 149개)</div>
     <div class="fig"><img src="../figures/tables/table_05.png" alt="표 5" style="width:1400px"></div>
     <ul style="margin-top:22px">
-      <li>최댓값 M = 1,351,680 (마지막 업 블록 셋째 잔차 블록 덧셈) → c = 1/64. fp32 등가성 코사인 최소 0.9999999999999997</li>
+      <li>최댓값 M = 1,351,680 (마지막 업 블록 셋째 잔차 블록 덧셈) → c = 1/64</li>
       <li>두 처방 모두 상실 없음. 원본 출력 대비 상대 오차는 FP16-Fix가 잔차 재조정의 <span class="key">10배 이상</span> (0.02220 대 0.00209)</li>
       <li>원본 VAE를 bf16으로 실행해도(0.01431) FP16-Fix보다 원본에 가까움 → FP16-Fix의 차이는 형식이 아니라 미세조정으로 바뀐 함수에서 옴</li>
     </ul>
@@ -335,7 +334,7 @@
     <div class="cap" style="margin:0 0 8px;">&lt;표 9&gt; Qwen2.5-VL-3B 비전 인코더 상실과 원본 fp32 출력 대비 차이 (799장)</div>
     <div class="fig"><img src="../figures/tables/table_09.png" alt="표 9" style="width:1300px"></div>
     <ul style="margin-top:22px">
-      <li>잔차 재조정: 799장 모두 상실 없음, 상대 오차 중앙 <span class="key">0.0558</span>로 bf16(0.1835)의 약 1/3. fp32 등가성 코사인 최소 0.9999999999997387</li>
+      <li>잔차 재조정: 799장 모두 상실 없음, 상대 오차 중앙 <span class="key">0.0558</span>로 bf16(0.1835)의 약 1/3</li>
       <li>생성 답이 fp32 생성과 같은 문항 비율: 잔차 재조정 <span class="key">73.1%</span>, bf16 40.9%, 무교정 fp16 22.7%</li>
       <li>무교정 fp16은 비전 인코더 출력을 상실한 571문항 모두에서 「!」만 반복</li>
       <li>언어 모델 디코더는 fp16에서도 상실 없음 → 이 모델의 fp16 상실은 비전 인코더에서만 관측</li>
@@ -418,7 +417,7 @@
     <div class="cap" style="margin:0 0 8px;">&lt;표 13&gt; 자동 구성 도구 영역 식별과 교정 결과 (다섯 대상)</div>
     <div class="fig"><img src="../figures/tables/table_13.png" alt="표 13" style="width:1500px"></div>
     <ul style="margin-top:22px">
-      <li>다섯 대상 모두 영역 탐색 성공, fp32 등가성 기준(코사인 0.99999) 통과, 교정 후 fp16 상실 없음</li>
+      <li>다섯 대상 모두 영역 탐색 성공, 교정 후 fp16 상실 없음</li>
       <li>본 논문의 모든 교정은 도구가 식별한 구성을 사용 (Gemma 4는 표준화 배율을 출력부로 식별)</li>
     </ul>
   </div>
@@ -464,7 +463,7 @@
         </ul>
       </li>
       <li>교정한 Qwen 비전 인코더는 A100·Jetson Orin Nano TensorRT fp16 엔진에서도 799장 모두 상실 없음</li>
-      <li>실무 권고: 배포 전 대표 입력 100개로 bf16 진단 → 목표 초과·잔차 흐름이면 잔차 재조정 → fp32 등가성과 배포 엔진 자체의 상실 확인</li>
+      <li>실무 권고: 배포 전 대표 입력 100개로 bf16 진단 → 목표 초과·잔차 흐름이면 잔차 재조정 → 배포 엔진 자체의 상실 확인</li>
     </ul>
   </div>
 </section>
