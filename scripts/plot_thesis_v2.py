@@ -19,8 +19,8 @@ ROOT = Path(__file__).resolve().parent.parent
 C = ROOT / "eval_results/cmp"
 OUT = ROOT / "figures"
 COL = {"fp16": "#c0392b", "bf16": "#8e959b", "prior": "#e08e2b", "R": "#1f5fa8", "fp32": "#2f2f2f"}
-FIGW = 13.3 / 2.54          # 2026-12-02 사용자 「그림 크기도 통일」: 본문 폭 13.3cm(같은 학교 졸업생 논문 A4)로 그린다
-FIG_PX = round(13.3 / 2.54 * 300)   # 1571px — 저장 뒤 이 폭의 캔버스에 맞춘다(표와 같다)
+FIGW = 13.0 / 2.54          # 2026-12-02 사용자 「그림 크기도 통일」: 본문 폭 13.3cm(같은 학교 졸업생 논문 A4)로 그린다
+FIG_PX = round(13.0 / 2.54 * 300)   # 1535px (2026-12-03 사용자 「표, 그림 figure 너비는 130mm」, 이전 13.3cm·1571px) — 저장 뒤 이 폭의 캔버스에 맞춘다(표와 같다)
 plt.rcParams.update({"font.size": 8, "axes.spines.top": False, "axes.spines.right": False, "savefig.dpi": 300})
 J = lambda f: json.load(open(C / f))
 
@@ -40,7 +40,7 @@ def save(fig, name):
 
 
 def fit_width(png):
-    """2026-12-02: 모든 그림을 본문 폭 1571px(13.3cm, 300 dpi) 캔버스에 둔다 — 붙여 넣어 100%면 글자 크기가 그림끼리 같다.
+    """2026-12-02: 모든 그림을 본문 폭 FIG_PX(2026-12-03부터 1535px = 13.0cm, 300 dpi) 캔버스에 둔다 — 붙여 넣어 100%면 글자 크기가 그림끼리 같다.
     여백을 자른 그림이 더 넓으면 배치를 고쳐야 한다(축소하면 글자가 작아지므로 하지 않는다)."""
     from PIL import Image as _I
     im = _I.open(png).convert("RGB")
@@ -141,10 +141,10 @@ def fidelity():
             # 라벨이 막대보다 넓어 더 높은 이웃 막대에 닿으면, 그 반대쪽 막대 가장자리에 맞춘다
             ha, xt = ("right", xx + 0.36) if nxt > v else ("left", xx - 0.36) if prv > v else ("center", xx)
             ax.text(xx, v * 1.15, f"{v:.{nd}f}", ha="center", va="bottom", rotation=90, fontsize=7)   # 2026-12-02 본문 폭: 값은 세워서(이웃과 겹치지 않게)
-        ticks.append((sum(xs) / len(xs), name)); pos = xs[-1] + 1.5
+        ticks.append((sum(xs) / len(xs), name)); pos = xs[-1] + 1.9   # 2026-12-03 13.0cm: 이름이 붙지 않게 그룹 간격 1.5 → 1.9
     ax.set_yscale("log"); ax.set_ylim(1e-3, 8.0); ax.set_yticks([1e-3, 1e-2, 1e-1, 1])   # 세운 값 라벨 자리
     ax.set_xticks([t[0] for t in ticks]); ax.set_xticklabels([t[1] for t in ticks], fontsize=7)
-    ax.set_ylabel("rel. error vs. original fp32\n(median, log)")
+    ax.set_ylabel("rel. err. vs. original fp32 (median)")   # 한 줄 — 축 폭 확보(로그 축은 캡션)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.36), ncol=5, frameon=False, fontsize=7)
     save(fig, "fig_fidelity")
 

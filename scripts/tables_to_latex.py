@@ -157,7 +157,7 @@ def to_tex(num, cap, rows, notes=()):
         r"\hyphenpenalty=10000",                                  # 영어 단어 자동 하이픈 금지
         r"\setlength{\tymin}{1.3cm}",                              # tabulary 최소 열 폭 (2026-12-02 본문 폭 13.3cm·8pt에 맞춰 2.4 → 1.3cm)
         r"\begin{document}", TABLE_FONT,
-        r"\noindent\textbf{<표 " + str(num) + r">} " + cap_tex(cap) + r"\par\smallskip",
+        # 2026-12-03 사용자 「표에 제목은 그림 안에 포함하지 않음」: 캡션은 원고(한글 문서) 글자로 넣고 이미지는 표 본체만
         env, *body, end,
         *([r"\par\smallskip{\footnotesize " + " ".join(tex_cell(n) for n in notes) + "}"] if notes else []),
         r"\end{document}", ""])
@@ -181,16 +181,16 @@ body{{margin:0;background:#fff;font-family:'Noto Serif CJK KR',serif;color:#111;
 th,td{{padding:4px 10px;text-align:center;vertical-align:top}} th:first-child,td:first-child{{text-align:left}}
 thead th{{border-top:1.6px solid #000;border-bottom:0.8px solid #000;font-weight:700}}
 tbody tr:last-child td{{border-bottom:1.6px solid #000}} code{{font-family:'DejaVu Sans Mono',monospace;font-size:13px}}
-</style></head><body><div id="w"><p class="cap"><b>&lt;표 {num}&gt;</b> {html_cell(cap)}</p>
+</style></head><body><div id="w">
 <table><thead><tr>{th}</tr></thead><tbody>{trs}</tbody></table></div></body></html>"""
 
 
 # 2026-12-02 사용자 「일반적인 본문 폭」: 같은 학교 졸업생 논문(석사학위논문_성시호_제출용.pdf, A4)의 본문이 x = 120~496pt,
 # 폭 376pt = 13.3cm. 표 PNG를 그 폭(300 dpi 1571px)으로 맞춰, 붙여 넣어 100%로 두면 쪽 폭과 같고 글자는 TABLE_FONT 크기 그대로다.
-TEXT_CM = 13.3
+TEXT_CM = 13.0                    # 2026-12-03 사용자 「표, 그림 figure 너비는 130mm」 → 권장안 반영 (이전 13.3cm)
 INNER_CM = TEXT_CM - 0.6          # standalone 테두리 8pt × 2 ≈ 0.56cm
 TABLE_FONT = r"\footnotesize"     # 8pt — 9pt(\small)는 13.3cm에서 표 10개가 넘쳐(표 13은 91pt) 모든 표를 함께 한 단계 낮춤
-CANVAS = round(TEXT_CM / 2.54 * 300)   # 1571px
+CANVAS = round(TEXT_CM / 2.54 * 300)   # 1535px
 _OLD_CANVAS = 2200   # 2026-12-01 사용자 「table_05, table_06 등에서 글자 크기가 다른 것 같음」: 모든 표 PNG를 같은 폭으로 —
                 # 좁은 표를 「쪽 너비에 맞춤」으로 넣으면 확대되어 글자가 커 보였다. 글자 크기(\small, 300 dpi)는 그대로, 좌우 흰 여백으로 가운데
 

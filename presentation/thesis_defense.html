@@ -132,6 +132,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅱ. 관련 연구 <small>기존 fp16 오버플로 처방</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 1&gt; fp16 오버플로 처방 비교</div>
     <div class="fig"><img src="../figures/tables/table_01.png" alt="표 1" style="width:1700px"></div>
     <ul style="margin-top:24px">
       <li>형식 승격은 fp32 경로가 필요하고, 미세조정(SDXL-VAE-FP16-Fix)은 모델의 출력을 변경하며, 고정 배수 축소(Draw Things)는 모델마다 블록·배수를 조정해야 함</li>
@@ -189,6 +190,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅲ. 진단 및 교정 방법 <small>대상 모델에서 변경하는 층</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 2&gt; 대상 모델별 잔차 재조정 변경 층</div>
     <div class="fig"><img src="../figures/tables/table_02.png" alt="표 2" style="max-height:760px"></div>
   </div>
 </section>
@@ -215,6 +217,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅳ. 실험 구성 <small>대상 모델</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 3&gt; 대상 모델과 형식 변경 범위</div>
     <div class="fig"><img src="../figures/tables/table_03.png" alt="표 3" style="max-height:760px"></div>
   </div>
 </section>
@@ -223,6 +226,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅳ. 실험 구성 <small>데이터와 지표</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 4&gt; 평가 데이터, 진단 집합, 후보 집합</div>
     <div class="fig"><img src="../figures/tables/table_04.png" alt="표 4" style="width:1470px"></div>
     <ul style="margin-top:22px">
       <li>확산 모델 프롬프트: nuScenes 장면 설명 + 고정 접두어 「A dashcam photo of a driving scene: …」 (평가 = DriveLM 검증 149개 장면)</li>
@@ -236,6 +240,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅴ. 결과 <small>SDXL VAE 잔차 재조정과 FP16-Fix 비교</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 5&gt; SDXL VAE 디코더 상실과 원본 fp32 출력 대비 차이 (생성 잠재 149개)</div>
     <div class="fig"><img src="../figures/tables/table_05.png" alt="표 5" style="width:1400px"></div>
     <ul style="margin-top:22px">
       <li>최댓값 M = 1,351,680 (마지막 업 블록 셋째 잔차 블록 덧셈) → c = 1/64. fp32 등가성 코사인 최소 0.9999999999999997</li>
@@ -258,6 +263,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅴ. 결과 <small>COCO val2017 재구성 (FP16-Fix 원문 조건)</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 6&gt; COCO val2017 재구성 상실과 지표 (5,000장, FP16-Fix 원문 조건)</div>
     <div class="fig"><img src="../figures/tables/table_06.png" alt="표 6" style="width:1500px"></div>
     <ul style="margin-top:22px">
       <li>원본 VAE fp16은 5,000장 모두 상실 (인코더 출력에서 이미 비유한 값) → 인코더·디코더 모두 교정 (둘 다 c = 1/32)</li>
@@ -271,6 +277,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅴ. 결과 <small>FLUX.1-schnell 잔차 재조정과 Draw Things 비교</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 7&gt; FLUX.1-schnell 구성별 상실과 원본 fp32 출력 대비 차이 (프롬프트 149개, 4스텝)</div>
     <div class="fig"><img src="../figures/tables/table_07.png" alt="표 7" style="width:1350px"></div>
     <ul style="margin-top:22px">
       <li>최댓값 M = 230,400 → c = 1/8. 클리핑을 끈 fp16은 149개 모두 상실, 잔차 재조정은 0/149</li>
@@ -301,6 +308,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅴ. 결과 <small>공식 VLM 진단과 fp16 상실</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 8&gt; 공식 VLM 진단과 fp16 상실 (진단 100장, 평가 799장)</div>
     <div class="fig"><img src="../figures/tables/table_08.png" alt="표 8" style="width:1500px"></div>
     <ul style="margin-top:26px">
       <li>Qwen: 최댓값 M = 81,920 (마지막 블록 MLP 출력 투영) → c = 1/4, 무교정 fp16 571/799(71.5%) 상실</li>
@@ -322,6 +330,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅴ. 결과 <small>Qwen2.5-VL-3B 비전 인코더</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 9&gt; Qwen2.5-VL-3B 비전 인코더 상실과 원본 fp32 출력 대비 차이 (799장)</div>
     <div class="fig"><img src="../figures/tables/table_09.png" alt="표 9" style="width:1300px"></div>
     <ul style="margin-top:22px">
       <li>잔차 재조정: 799장 모두 상실 없음, 상대 오차 중앙 <span class="key">0.0558</span>로 bf16(0.1835)의 약 1/3. fp32 등가성 코사인 최소 0.9999999999997387</li>
@@ -345,6 +354,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅴ. 결과 <small>Gemma 4 비전 인코더 (배포 경로)</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 10&gt; Gemma 4 비전 인코더 상실과 원본 fp32 출력 대비 차이 (경로 (ii), 799장)</div>
     <div class="fig"><img src="../figures/tables/table_10.png" alt="표 10" style="width:1500px"></div>
     <ul style="margin-top:22px">
       <li>네 조건(26B-A4B·31B × 비전 토큰 280·1,120) 모두 무교정 799/799 상실 → 잔차 재조정 0/799</li>
@@ -367,6 +377,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅴ. 결과 <small>A100 TensorRT fp16 엔진 (공식 Qwen 비전 인코더, 799장)</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 11&gt; A100 TensorRT 엔진 상실, 지연, 가중치 (Qwen2.5-VL-3B 비전 인코더, 799장)</div>
     <div class="fig"><img src="../figures/tables/table_11.png" alt="표 11" style="width:1500px"></div>
     <ul style="margin-top:26px">
       <li>무교정 엔진 550장(68.8%) 상실 → 잔차 재조정 엔진 0장. 무교정 엔진을 다섯 번 다시 빌드해도 다섯 번 모두 같은 550장 상실</li>
@@ -379,6 +390,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅴ. 결과 <small>Jetson Orin Nano (15W 전원 모드)</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 12&gt; Jetson Orin Nano TensorRT 엔진 상실, 지연, 메모리 정점 (Qwen2.5-VL-3B 비전 인코더, 799장, 15W 전원 모드)</div>
     <div class="fig"><img src="../figures/tables/table_12.png" alt="표 12" style="width:1400px"></div>
     <ul style="margin-top:26px">
       <li>같은 ONNX 그래프를 보드에서 TensorRT fp16 엔진으로 빌드해 799장 전부 실행</li>
@@ -401,6 +413,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅴ. 결과 <small>자동 구성 도구</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 13&gt; 자동 구성 도구 영역 식별과 교정 결과 (다섯 대상)</div>
     <div class="fig"><img src="../figures/tables/table_13.png" alt="표 13" style="width:1500px"></div>
     <ul style="margin-top:22px">
       <li>다섯 대상 모두 영역 탐색 성공, fp32 등가성 기준(코사인 0.99999) 통과, 교정 후 fp16 상실 없음</li>
@@ -413,6 +426,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅴ. 결과 <small>진단 표본 수 민감도</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 14&gt; 진단 표본 수별 c 일치 횟수와 후보 집합 최댓값 (시드 1,000개)</div>
     <div class="fig"><img src="../figures/tables/table_14.png" alt="표 14" style="width:1500px"></div>
     <ul style="margin-top:22px">
       <li>후보 집합 500개(진단 집합 제외)의 최댓값은 M의 1.01~1.33배, 후보 전체로 정한 c는 모든 대상에서 본 논문의 c와 일치</li>
@@ -425,6 +439,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅴ. 결과 <small>목표 여유 민감도</small></div>
+    <div class="cap" style="margin:0 0 8px;">&lt;표 15&gt; 목표 여유별 c, 상실, 원본 fp32 출력 대비 차이 (1·2·4배)</div>
     <div class="fig"><img src="../figures/tables/table_15.png" alt="표 15" style="width:1330px"></div>
     <ul style="margin-top:14px">
       <li>목표 여유 1배에서도 상실 없음(실제 여유 1.14~1.90배) — 2배는 진단 집합 밖 입력에 대비한 보수적 설계 값</li>

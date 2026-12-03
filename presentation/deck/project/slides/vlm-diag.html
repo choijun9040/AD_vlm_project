@@ -1,7 +1,8 @@
 <section id="vlm-diag">
 <div class="band"></div>
 <h2 class="ttl">V. 결과 — 공식 VLM 진단과 fp16 상실</h2>
-<div class="fig"><img src="/_blob/8540381dbfabdeb8cd7d0278d307c16d" alt="표 8. 공식 VLM 진단과 fp16 상실: Qwen 최댓값 81,920, c = 1/4, 무교정 571/799; Gemma 4 네 조건 최댓값 91,136~93,696, 경로 (ii) 799/799, 잔차 재조정 0/799" style="width:1272px; height:388px;"></div>
+<p class="cap" style="margin:0 0 8px;">&lt;표 8&gt; 공식 VLM 진단과 fp16 상실 (진단 100장, 평가 799장)</p>
+<div class="fig"><img src="/_blob/2de41940c1d732bef25d94c5bbca09c2" alt="표 8. 공식 VLM 진단과 fp16 상실: Qwen 최댓값 81,920, c = 1/4, 무교정 571/799; Gemma 4 네 조건 최댓값 91,136~93,696, 경로 (ii) 799/799, 잔차 재조정 0/799" style="width:1272px; height:353px;"></div>
 <ul class="b sp96 gap">
 <li>Qwen: 최댓값 M = 81,920 (마지막 블록 MLP 출력 투영) → c = 1/4, 무교정 fp16 571/799(71.5%) 상실</li>
 <li>Gemma 4: 공식 구현(경로 i)은 fp32 승격으로 상실 관측되지 않음, 승격이 없는 배포 경로(ii)는 네 조건 모두 799장 상실</li>
