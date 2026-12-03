@@ -301,7 +301,7 @@ def flow():
 
 
 def region():
-    """발표 전용 그림(figures/slide_region_search.png): 자동 구성 도구 모식도 (실제 모델이 아니다).
+    """그림 5(fig_05, 3장 4절, 캡션 키 3-4): 자동 구성 도구 영역 탐색 모식도 (실제 모델이 아닌 예시). 2026-12-03 전에는 발표 전용(slide_region_search.png)이었다.
     2026-12-01 개정(그림 안 ①②③ 번호와 ①·③ 설명 줄은 이어서 삭제, 슬라이드 글머리와 중복): ①그래프 기록 ②영역 탐색 ③적용과 확인을 그래프 하나에 겹쳐 그림 — 같은 연산이 한 번씩만 나오고,
     회색 상자 = 기록한 연산, 파란 띠 = 영역, 빨강 = 출발점·탐색 방향, 파란 굵은 글자 = 경계 층에 적용하는 편집."""
     from matplotlib.patches import FancyBboxPatch, FancyArrowPatch

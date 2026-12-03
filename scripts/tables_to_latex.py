@@ -19,7 +19,7 @@ def parse():
     lines = SRC.read_text().splitlines()
     tabs, i = [], 0
     while i < len(lines):
-        m = re.match(r"^\*\*<표 (\d+)>\*\* (.+)$", lines[i])
+        m = re.match(r"^\*\*<(부록 )?표 (\d+)>\*\* (.+)$", lines[i])   # 2026-12-03 부록 표도 (번호 "A1")
         if m:
             j = i + 1
             while j < len(lines) and not lines[j].startswith("|"):
@@ -30,7 +30,7 @@ def parse():
                 if not all(re.fullmatch(r":?-{3,}:?", c) for c in cells):
                     rows.append(cells)
                 j += 1
-            tabs.append((int(m.group(1)), m.group(2).strip(), rows))
+            tabs.append((f"A{m.group(2)}" if m.group(1) else int(m.group(2)), m.group(3).strip(), rows))
             i = j
         else:
             i += 1
@@ -146,7 +146,7 @@ def to_tex(num, cap, rows, notes=()):
         body.append(" & ".join(tex_cell(c) for c in r) + r" \\")
     body.append(r"\bottomrule")
     return "\n".join([
-        f"% 원고 <표 {num}> — scripts/tables_to_latex.py가 thesis_full_draft.md에서 생성. 컴파일: xelatex table_{num:02d}.tex",
+        f"% 원고 <표 {num}> — scripts/tables_to_latex.py가 thesis_full_draft.md에서 생성. 컴파일: xelatex table_{num:02d}.tex" if isinstance(num, int) else f"% 원고 <부록 표 {num[1:]}> — scripts/tables_to_latex.py가 생성",
         r"\documentclass[border=8pt,varwidth=%.1fcm]{standalone}" % INNER_CM,
         # 2026-12-02 사용자 「논문용 폰트, 영어와 괴리감 없는」: 영문·숫자는 TeX Gyre Termes(Times 계열), 한글은 Noto Serif CJK KR(명조).
         # kotex(xetexko)가 한글을 어절 단위로 줄바꿈한다(이전 xeCJK 설정과 같은 동작).
@@ -217,27 +217,28 @@ if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
     tabs = parse()
     for num, cap, rows in tabs:
-        rows, notes, bold_cols = polish(num, rows)
+        stem = f"table_{num:02d}" if isinstance(num, int) else f"table_{num}"   # 부록 표: table_A1
+        rows, notes, bold_cols = polish(num, rows) if isinstance(num, int) else (rows, [], set())   # 부록 표는 설명 표처럼 원고 글 그대로
         rows = [rows[0]] + [[(f"**{c}**" if k in bold_cols and c and not c.startswith("**") and c != "—" else c)
                              for k, c in enumerate(r)] for r in rows[1:]]
-        png = OUT / f"table_{num:02d}.png"
+        png = OUT / f"{stem}.png"
         if shutil.which("xelatex"):
             with tempfile.TemporaryDirectory() as td:
-                Path(td, f"table_{num:02d}.tex").write_text(to_tex(num, cap, rows, notes))
+                Path(td, f"{stem}.tex").write_text(to_tex(num, cap, rows, notes))
                 r = subprocess.run(["xelatex", "-interaction=nonstopmode", "-halt-on-error", f"-output-directory={td}",
-                                    str(Path(td, f"table_{num:02d}.tex"))], capture_output=True, text=True)
-                log = Path(td, f"table_{num:02d}.log").read_text(errors="ignore")
+                                    str(Path(td, f"{stem}.tex"))], capture_output=True, text=True)
+                log = Path(td, f"{stem}.log").read_text(errors="ignore")
                 if r.returncode != 0:
                     raise SystemExit(f"표 {num} 컴파일 실패:\n" + "\n".join(l for l in log.splitlines() if l.startswith("!")))
                 warn = [l for l in log.splitlines() if l.startswith(("Overfull", "Missing character"))]
-                subprocess.run(["pdftoppm", "-r", "300", "-png", "-singlefile", str(Path(td, f"table_{num:02d}.pdf")),
+                subprocess.run(["pdftoppm", "-r", "300", "-png", "-singlefile", str(Path(td, f"{stem}.pdf")),
                                 str(png.with_suffix(""))], check=True)
             how = "xelatex" + (f" (경고 {len(warn)}: {warn[0][:60]})" if warn else "")
         else:
-            h = OUT / f"table_{num:02d}.html"
+            h = OUT / f"{stem}.html"
             h.write_text(to_html(num, cap, rows))
             snap(h, png)
             h.unlink()
             how = "HTML 미리보기"
         pad_width(png)
-        print(f"표 {num:2d}: {len(rows)-1}행 × {len(rows[0])}열 → table_{num:02d}.png ({how})")
+        print(f"표 {num!s:>3}: {len(rows)-1}행 × {len(rows[0])}열 → {stem}.png ({how})")
