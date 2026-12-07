@@ -130,8 +130,13 @@ def fidelity():
             groups.append(("Gemma 4\n" + mm.split()[-1] + f"\n{t} tok.\n(799)", [("bf16", d["bf16"]["rel_err"]["median"], "bf16"), ("RR", d["fp16_resid"]["rel_err"]["median"], "R")]))
     fig, ax = plt.subplots(figsize=(FIGW, 2.7))
     pos, ticks, seen = 0.0, [], set()
+    SLOTS = ("bf16", "FP16-Fix", "Draw Things", "RR")                    # 2026-12-07 사용자: 묶음마다 같은 네 자리, 없는 비교는 빈칸(RR은 늘 끝)
     for name, bars in groups:
-        xs = [pos + i * 0.8 for i in range(len(bars))]
+        have = {lab: (lab, v, k) for lab, v, k in bars}
+        assert set(have) <= set(SLOTS), have
+        slot_x = [pos + i * 0.8 for i in range(len(SLOTS))]
+        xs = [slot_x[SLOTS.index(lab)] for lab, _, _ in bars]
+        bars = [have[l] for l in SLOTS if l in have]; xs = sorted(xs)
         for j, (xx, (lab, v, k)) in enumerate(zip(xs, bars)):
             ax.bar(xx, v, 0.72, color=COL[k], hatch={"Draw Things": "///", "Draw Things (fp16 acc.)": "xxx"}.get(lab), edgecolor="white" if lab.startswith("Draw Things") else None,
                    label=None if lab in seen else lab)
@@ -141,11 +146,12 @@ def fidelity():
             # 라벨이 막대보다 넓어 더 높은 이웃 막대에 닿으면, 그 반대쪽 막대 가장자리에 맞춘다
             ha, xt = ("right", xx + 0.36) if nxt > v else ("left", xx - 0.36) if prv > v else ("center", xx)
             ax.text(xx, v * 1.15, f"{v:.{nd}f}", ha="center", va="bottom", rotation=90, fontsize=7)   # 2026-12-02 본문 폭: 값은 세워서(이웃과 겹치지 않게)
-        ticks.append((sum(xs) / len(xs), name)); pos = xs[-1] + 1.9   # 2026-12-03 13.0cm: 이름이 붙지 않게 그룹 간격 1.5 → 1.9
+        ticks.append((sum(slot_x) / len(slot_x), name)); pos = slot_x[-1] + 1.9   # 2026-12-03 13.0cm: 이름이 붙지 않게 그룹 간격 1.5 → 1.9
     ax.set_yscale("log"); ax.set_ylim(1e-3, 8.0); ax.set_yticks([1e-3, 1e-2, 1e-1, 1])   # 세운 값 라벨 자리
     ax.set_xticks([t[0] for t in ticks]); ax.set_xticklabels([t[1] for t in ticks], fontsize=7)
     ax.set_ylabel("rel. err. vs. original fp32 (median)")   # 한 줄 — 축 폭 확보(로그 축은 캡션)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.36), ncol=5, frameon=False, fontsize=7)
+    h, l = ax.get_legend_handles_labels(); hl = dict(zip(l, h))         # 범례도 자리 순서로
+    ax.legend([hl[x] for x in SLOTS], list(SLOTS), loc="upper center", bbox_to_anchor=(0.5, -0.36), ncol=5, frameon=False, fontsize=7)
     save(fig, "fig_fidelity")
 
 
