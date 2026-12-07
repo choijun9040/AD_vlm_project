@@ -376,7 +376,11 @@ def qwen_qual():
                                            ("fp16", "fp16 (uncorr.)", COL["fp16"]), ("fp16_resid", "fp16 + RR", COL["R"]))):
             yy = 0.72 - j * 0.19
             t.text(0, yy, lab, fontsize=7, color=c, fontweight="bold", va="top")
-            t.text(0.24, yy, cut(r["pred"][key].replace("\n", " "), 54), fontsize=7, color="#222" if key != "fp16" else c, va="top", wrap=True)
+            shown = cut(r["pred"][key].replace("\n", " "), 54)
+            ref = cut(r["pred"]["fp32"].replace("\n", " "), 54)
+            diff = key in ("bf16", "fp16_resid") and shown != ref       # 2026-12-07: 표시한 앞부분이 fp32와 다른 정상 답은 노란 바탕(상실은 이미 빨강)
+            t.text(0.24, yy, shown, fontsize=7, color="#222" if key != "fp16" else c, va="top", wrap=True,
+                   bbox=dict(boxstyle="round,pad=0.25", fc="#FFF1A8", ec="none") if diff else None)
     save(fig, "fig_qwen_qual")
 
 
