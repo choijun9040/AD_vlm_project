@@ -180,7 +180,8 @@
     <div class="fig"><img src="../figures/fig_03.png" alt="그림 3" style="max-height:560px"></div>
     <div class="cap">&lt;그림 3&gt; entry(입력부)·writer(기록 층) ×c, norm(입력 정규화) eps ×c², exit(출력부) ×1/c. 점선 f(·)는 편집하지 않음</div>
     <ul style="margin-top:18px">
-      <li>정규화는 입력 전체에 곱한 배수를 상쇄: norm(c·h; eps·c²) = norm(h) → 블록의 계산은 그대로이고 잔차 흐름의 크기만 c배</li>
+      <li>정규화: norm(h; eps) = h / √(mean(h²) + eps) (RMSNorm의 예). <b>eps</b>는 0으로 나누지 않도록 분모에 더하는 작은 상수 (LayerNorm·GroupNorm은 mean(h²) 대신 분산)</li>
+      <li>입력이 c배면 mean(h²)는 c²배 → eps도 c²배 하면 norm(c·h; eps·c²) = norm(h): 블록 계산은 그대로, 잔차 흐름의 크기만 c배</li>
     </ul>
   </div>
 </section>
