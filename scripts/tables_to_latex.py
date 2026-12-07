@@ -52,11 +52,31 @@ VALPAREN = re.compile(r"[\d.,/]+ \([\d.,/†]+\)")   # 「0.1189 (0.2478)」 202
 ITALIC_C = re.compile(r"(?<![A-Za-z\\])c(?![A-Za-z])")   # 변수 c는 기울임꼴(2026-12-02)
 
 
-def tex_cell(s):
-    out = _tex_cell(s)
+SHORTPAREN = re.compile(r"\(([^()]*\s[^()]*)\)")
+NB = "\x01"                                      # 줄을 바꾸지 않는 빈칸 표지 → TeX의 ~
+
+
+LATIN_PARTICLE = re.compile(r"(?<![\\A-Za-z0-9.])([A-Za-z0-9][A-Za-z0-9.]*[가-힣]+)")
+
+
+def keep_paren(s):
+    """괄호 묶음(「(fp32 경로)」「(본 논문)」), 수와 단위, 「fp16 + RR」 안에서는 줄을 바꾸지 않는다 — 괄호 앞에서만 꺾인다(2026-12-07 사용자 표 1).
+    묶음이 열 폭에 들어갈 때만 쓴다(colspec의 PAREN_FIT, 칸마다) — 길이 상한 30은 그 판정의 보조."""
+    s = SHORTPAREN.sub(lambda m: "(" + re.sub(r"\s+", NB, m.group(1)) + ")" if vlen(m.group(1)) <= 30 else m.group(0), s)
+    s = re.sub(r"(\d[\d,]*) (tokens|장|개)\b", r"\1" + NB + r"\2", s)        # 「280 tokens」: 수와 단위
+    return re.sub(r"fp16 \+ RR", "fp16" + NB + "+" + NB + "RR", s)            # 「fp16 + RR」은 한 이름
+
+
+PAREN_FIT = None                                 # colspec이 정한 판정: (칸, 열) → 묶은 덩어리가 열 폭에 들어가는가
+
+
+def tex_cell(s, paren=True):
+    s = keep_paren(s) if paren else s
+    out = _tex_cell(s).replace(NB, "~")
     plain = s.replace("**", "")
     if (NUMRUN.fullmatch(plain) and not NUMRUN.fullmatch(s)) or VALPAREN.fullmatch(plain):   # 수열·「값 (괄호 값)」은 줄바꿈하지 않는다
         out = r"\mbox{" + out + "}"
+    out = LATIN_PARTICLE.sub(r"\\mbox{\1}", out)   # 「fp32에서」「MLP를」: 영문·숫자 낱말과 붙은 조사 사이에서 줄을 바꾸지 않는다(2026-12-07 표 1)
     return ITALIC_C.sub(r"\\textit{c}", out).replace("¶", r"\par ")   # ¶: 칸 안 줄바꿈(2026-12-02, 표 6 원문값) — \par라야 가운데 맞춤이 줄마다 된다
 
 
@@ -90,9 +110,9 @@ def colspec(rows):
             return max(need(x, bold or c.startswith("**")) for x in c.split("¶"))
         code = sum(vlen(m) for m in re.findall(r"`([^`]+)`", c))
         return (vlen(plain(c)) + 0.35 * code) * U * (1.07 if (bold or c.startswith("**")) else 1.0)
-    def word(c):                               # 끊을 수 없는 가장 긴 덩어리
+    def word(c, paren=False):                  # 끊을 수 없는 가장 긴 덩어리 (paren: 짧은 괄호 묶음도 한 덩어리로)
         code = "`" in c
-        c = plain(c)
+        c = keep_paren(plain(c)) if paren else plain(c)
         if NUMRUN.fullmatch(c) or VALPAREN.fullmatch(c):
             return vlen(c) * U * 1.07
         toks = re.split(r"\s+|¶|(?<=[/·-])" if code else r"\s+|¶", c)   # 고정폭 이름은 /·-에서, ¶는 줄바꿈 표지
@@ -122,6 +142,10 @@ def colspec(rows):
             for k in short:
                 width[k] += step
             rest -= step * len(short)
+    # 짧은 괄호 묶음(keep_paren)은 폭을 바꾸지 않고, 이미 정한 폭에 들어가는 열에서만 묶는다(2026-12-07).
+    # 묶음에 맞춰 열을 넓히면 다른 열의 글이 줄어 줄 수가 늘었다(표 3·15).
+    global PAREN_FIT
+    PAREN_FIT = lambda c, k: word(c, True) <= width[k] + 1e-6     # 칸마다: 묶은 덩어리가 그 열 폭에 들어가는가
     def col(k):
         al = r"\raggedright" if k == 0 else r"\centering"
         return r">{%s\arraybackslash}p{%.2fcm}" % (al, width[k])
@@ -140,10 +164,11 @@ def to_tex(num, cap, rows, notes=()):
     spec, wide = colspec(rows)
     env = r"\begin{tabular}{" + spec + "}"      # 2026-12-02: 넓은 표도 colspec이 정한 p 열 폭의 tabular
     end = r"\end{tabular}"
-    body = [r"\toprule", " & ".join(r"\textbf{" + tex_cell(c) + "}" if c else "" for c in rows[0]) + r" \\", r"\midrule"]
+    fit = (lambda c, k: PAREN_FIT(c, k)) if wide else (lambda c, k: True)   # 자연 폭(l·c 열)이면 줄바꿈이 없어 모두 묶는다
+    body = [r"\toprule", " & ".join(r"\textbf{" + tex_cell(c, fit(c, k)) + "}" if c else "" for k, c in enumerate(rows[0])) + r" \\", r"\midrule"]
     for r in rows[1:]:
         r = r + [""] * (len(rows[0]) - len(r))
-        body.append(" & ".join(tex_cell(c) for c in r) + r" \\")
+        body.append(" & ".join(tex_cell(c, fit(c, k)) for k, c in enumerate(r)) + r" \\")
     body.append(r"\bottomrule")
     return "\n".join([
         f"% 원고 <표 {num}> — scripts/tables_to_latex.py가 thesis_full_draft.md에서 생성. 컴파일: xelatex table_{num:02d}.tex" if isinstance(num, int) else f"% 원고 <부록 표 {num[1:]}> — scripts/tables_to_latex.py가 생성",
