@@ -147,7 +147,8 @@ def colspec(rows):
     global PAREN_FIT
     PAREN_FIT = lambda c, k: word(c, True) <= width[k] + 1e-6     # 칸마다: 묶은 덩어리가 그 열 폭에 들어가는가
     def col(k):
-        al = r"\raggedright" if k == 0 else r"\centering"
+        # 첫 열: 둘째 줄부터 1글자 내어쓰기 — 꺾인 대상 이름(「280 tokens」)이 다른 행으로 읽히지 않게(2026-12-07 표 13)
+        al = r"\raggedright\hangindent=1em\hangafter=1" if k == 0 else r"\centering"
         return r">{%s\arraybackslash}p{%.2fcm}" % (al, width[k])
     return "".join(col(k) for k in range(n)), True
 
@@ -166,9 +167,9 @@ def to_tex(num, cap, rows, notes=()):
     end = r"\end{tabular}"
     fit = (lambda c, k: PAREN_FIT(c, k)) if wide else (lambda c, k: True)   # 자연 폭(l·c 열)이면 줄바꿈이 없어 모두 묶는다
     body = [r"\toprule", " & ".join(r"\textbf{" + tex_cell(c, fit(c, k)) + "}" if c else "" for k, c in enumerate(rows[0])) + r" \\", r"\midrule"]
-    for r in rows[1:]:
+    for i, r in enumerate(rows[1:], 1):
         r = r + [""] * (len(rows[0]) - len(r))
-        body.append(" & ".join(tex_cell(c, fit(c, k)) for k, c in enumerate(r)) + r" \\")
+        body.append(" & ".join(tex_cell(c, fit(c, k)) for k, c in enumerate(r)) + r" \\" + (r" \addlinespace[3pt]" if wide and i < len(rows) - 1 else ""))   # 행 사이 간격: 행 경계가 줄 간격과 구별되게(2026-12-07)
     body.append(r"\bottomrule")
     return "\n".join([
         f"% 원고 <표 {num}> — scripts/tables_to_latex.py가 thesis_full_draft.md에서 생성. 컴파일: xelatex table_{num:02d}.tex" if isinstance(num, int) else f"% 원고 <부록 표 {num[1:]}> — scripts/tables_to_latex.py가 생성",
