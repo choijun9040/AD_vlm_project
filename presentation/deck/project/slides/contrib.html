@@ -1,20 +1,19 @@
 <section id="contrib">
 <div class="band"></div>
 <h2 class="ttl">I. 서론 — 연구 목적 및 기여</h2>
-<ul class="b sp44" style="transform:translate(0, -5px)">
-<li><b>표현 범위 여유 진단</b>: bf16으로 실행하며 모든 연산 출력의 최대 절댓값을 측정 → 오버플로 지점과 최댓값 M (평가와 겹치지 않는 진단 집합 100개, bf16 순전파 한 번)</li>
-<li><b>잔차 재조정</b>(RR): 기록 층 ×c, 입력 정규화 eps ×c², 출력부 ×1/c → fp32 함수는 그대로, 잔차 흐름의 크기만 c배. 변경할 층은 <b>자동 구성 도구</b>가 탐색</li>
-<li>기여
+<div style="display:flex; flex-direction:column; justify-content:center; height:800px;">
+<ul class="b sp56" style="transform:translate(0, -5px); word-break:keep-all;">
+<li><b>① 표현 범위 여유 진단</b>: bf16 순전파 한 번으로 배포 전에 fp16 오버플로 지점과 상한 초과 정도(최댓값 M)를 식별하고 교정 배수 c 결정. 상실 뒤 원인 층을 찾는 사후 진단과 달리 초과 정도를 측정</li>
+<li><b>② 잔차 재조정</b>(RR): 학습 없이 fp32 함수를 유지하며 잔차 흐름의 크기만 c배 축소 → fp16만으로 실행. 형식 승격의 fp32 경로, 미세조정의 재학습, 모델별 블록·배수 조정이 필요 없음
 <ul>
-<li>① SDXL VAE: 상실 149/149 → 0/149, 원본 fp32 대비 PSNR 중앙값 <span class="key"><b>67.8 dB</b></span> (SDXL-VAE-FP16-Fix 47.4 dB)</li>
-<li>② FLUX.1-schnell: fp16만으로 상실 0/149, 최종 잠재 상대 오차 중앙값 <span class="key"><b>0.0763</b></span> (Draw Things 공개 설정 0.3226)</li>
-<li>③ 공식 Qwen·Gemma 4: 상실 관측되지 않음, 원본 대비 오차가 bf16의 약 1/3, A100·Jetson Orin Nano TensorRT fp16 엔진에서도 799장 모두 상실 관측되지 않음</li>
-<li>④ 자동 구성 도구: 다섯 대상 모두 편집할 층 식별, 평가 입력에서 fp16 상실 관측되지 않음</li>
+<li>기존 처방이 다룬 모델에서 같은 조건으로 비교(SDXL VAE와 FP16-Fix, FLUX.1-schnell과 Draw Things), 공식 Qwen·Gemma 4와 A100·Jetson Orin Nano TensorRT fp16 엔진에서 검증</li>
 </ul>
 </li>
+<li><b>③ 자동 구성 도구</b>: 진단이 식별한 연산에서 연산 그래프를 따라 편집할 층을 탐색 → 모델마다 손으로 하던 구성을 자동화, 구조가 다른 다섯 대상에 적용</li>
 </ul>
+</div>
 <img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
 <img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
-<aside>(약 1분 20초) 본 논문은 두 가지 방법을 제안합니다. 표현 범위 여유 진단은 모델을 bf16으로 한 번 실행하며 모든 연산 출력의 최대 절댓값을 측정해, 오버플로 지점과 최댓값 M을 식별합니다. 잔차 재조정은 기록 층을 c배, 입력 정규화의 eps를 c²배, 출력부를 1/c배 하여, fp32 함수는 그대로 두고 잔차 흐름의 크기만 c배로 축소합니다. 기여는 네 가지입니다. SDXL VAE에서 원본 fp32 대비 PSNR 중앙값이 67.8 dB로 FP16-Fix의 47.4 dB보다 높았고, FLUX.1-schnell은 fp16만으로 상실이 관측되지 않았으며 상대 오차 중앙값이 0.0763으로 Draw Things 공개 설정 0.3226보다 작았습니다. 공식 Qwen과 Gemma 4는 오차가 bf16의 약 1/3이었고, 자동 구성 도구는 다섯 대상 모두에서 편집할 층을 식별하였고 평가 입력에서 fp16 상실이 관측되지 않았습니다. 과제 정확도나 화질 지표의 향상은 주장하지 않으며, 모든 비교의 기준은 원본 모델의 fp32 출력입니다. — 누적 3분 30초</aside>
+<aside>(약 1분 20초) 본 논문의 기여는 세 가지입니다. 첫째, 표현 범위 여유 진단은 모델을 bf16으로 한 번 순전파하여, 배포 전에 fp16 오버플로 지점과 상한을 초과하는 정도를 식별하고 교정 배수 c를 결정합니다. 상실이 일어난 뒤 원인 층을 찾는 사후 진단과 달리 초과의 정도를 측정하므로 배수를 바로 정할 수 있습니다. 둘째, 잔차 재조정은 학습 없이 fp32 함수를 유지하면서 잔차 흐름의 크기만 c배로 축소하여 fp16만으로 실행합니다. 형식 승격의 fp32 경로, 미세조정의 재학습, 모델별 블록과 배수 조정이 필요하지 않습니다. 기존 처방이 다룬 SDXL VAE와 FLUX.1-schnell에서 같은 조건으로 비교하였고, 공식 Qwen과 Gemma 4, TensorRT fp16 엔진에서 검증하였습니다. 셋째, 자동 구성 도구는 진단이 식별한 연산에서 연산 그래프를 따라 편집할 층을 찾아, 모델마다 손으로 하던 구성을 자동화합니다. 과제 정확도나 화질 지표의 향상은 주장하지 않으며, 모든 비교의 기준은 원본 모델의 fp32 출력입니다. — 누적 3분 30초</aside>
 </section>
