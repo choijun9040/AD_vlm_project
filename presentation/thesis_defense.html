@@ -24,6 +24,9 @@
   ul { margin: 0; padding-left: 36px; }
   li { font-size: 30px; line-height: 1.45; margin: 6px 0; }
   li li { font-size: 26px; color: #333; }
+  ul.num { list-style: none; padding-left: 6px; }   /* ①②③ 목록: 글머리표 없이 원문자만(2026-12-07) */
+  ul.num > li { padding-left: 1.3em; text-indent: -1.3em; }
+  ul.num > li > ul { text-indent: 0; }
   .row { display: flex; gap: 40px; align-items: flex-start; }
   .col { flex: 1; min-width: 0; }
   .fig { text-align: center; }
@@ -112,7 +115,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅰ. 서론 <small>연구 목적 및 기여</small></div>
-    <ul>
+    <ul class="num">
       <li><b>① 표현 범위 여유 진단</b>: bf16 순전파 한 번으로 배포 전에 fp16 오버플로 지점과 상한 초과 정도(최댓값 M)를 식별하고 교정 배수 c 결정. 상실 뒤 원인 층을 찾는 사후 진단과 달리 초과 정도를 측정</li>
       <li><b>② 잔차 재조정</b>(RR): 학습 없이 fp32 함수를 유지하며 잔차 흐름의 크기만 c배 축소 → fp16만으로 실행. 형식 승격의 fp32 경로, 미세조정의 재학습, 모델별 블록·배수 조정이 필요 없음
         <ul>
@@ -195,7 +198,7 @@
 <section class="slide">
   <div class="body">
     <div class="sec">Ⅲ. 진단 및 교정 방법 <small>자동 구성 도구</small></div>
-    <ul>
+    <ul class="num">
       <li><b>① 그래프 기록</b>: 작은 입력으로 한 번 실행하며 연산마다 입력 텐서의 출처(앞 연산·매개변수·외부 입력)와 모듈 경로를 기록</li>
       <li><b>② 영역 탐색</b>: 목표(32,752) 초과 연산 전부를 출발점으로, c배 해도 되는 텐서의 집합(영역)을 입력 쪽과 출력 쪽으로 넓힘
         <ul>
