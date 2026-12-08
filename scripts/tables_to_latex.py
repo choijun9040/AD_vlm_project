@@ -147,8 +147,7 @@ def colspec(rows):
     global PAREN_FIT
     PAREN_FIT = lambda c, k: word(c, True) <= width[k] + 1e-6     # 칸마다: 묶은 덩어리가 그 열 폭에 들어가는가
     def col(k):
-        # 첫 열: 둘째 줄부터 1글자 내어쓰기 — 꺾인 대상 이름(「280 tokens」)이 다른 행으로 읽히지 않게(2026-12-07 표 13)
-        al = r"\raggedright\hangindent=1em\hangafter=1" if k == 0 else r"\centering"
+        al = r"\raggedright" if k == 0 else r"\centering"   # 첫 열 내어쓰기는 2026-12-08 사용자 「표 들여쓰기 취소」로 뺐다(행 사이 간격만 유지)
         return r">{%s\arraybackslash}p{%.2fcm}" % (al, width[k])
     return "".join(col(k) for k in range(n)), True
 
