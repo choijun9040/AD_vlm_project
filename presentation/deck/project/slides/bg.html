@@ -2,7 +2,7 @@
 <div class="band"></div>
 <h2 class="ttl">I. 서론 — 연구 배경</h2>
 <div style="display:flex; flex-direction:column; justify-content:center; height:800px;">
-<ul class="b sp40" style="transform:translate(0, -30px)">
+<ul class="b">
 <li>자율주행 VLM은 엣지 가속기의 작은 메모리·연산 예산 때문에 <b>16비트 부동소수</b>로 배포</li>
 <li>bf16을 지원하지 않는 가속기(예: Jetson DLA)에서는 16비트 형식이 <b>fp16</b>뿐</li>
 <li>fp16 상한 <span class="key"><b>65,504</b></span>를 한 연산이라도 초과하면 그 값이 무한대 → NaN 전파 → 그 입력의 출력 전체가 무효 (<b>출력 상실</b>)</li>

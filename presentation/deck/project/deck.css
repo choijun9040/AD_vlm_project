@@ -9,7 +9,9 @@ section { background: var(--paper); padding: 168px 72px 112px; box-sizing: borde
 .pno { position: absolute; left: 860px; top: 1018px; width: 200px; margin: 0; font-size: 24px; color: #8A8A8E; text-align: center; }
 .pno::after { content: counter(page); }
 .b { margin: 0; padding-left: 40px; font-size: 34px; line-height: 1.45; color: var(--ink); }
-.b li { margin-top: 10px; }
+/* 글머리 간격 두 단계(2026-12-09): 위 항목 사이 24px, 하위 항목(위 항목 → 첫 하위, 하위끼리) 8px — 쪽마다 sp 간격을 따로 두지 않는다 */
+.b > li { margin-top: 24px; }
+.b li li { margin-top: 8px; }
 .b.sp16 li { margin-top: 16px; }
 .b.sp20 li { margin-top: 20px; }
 .b.sp24 li { margin-top: 24px; }
