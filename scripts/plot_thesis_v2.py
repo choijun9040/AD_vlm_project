@@ -76,8 +76,8 @@ def sdxl_view():
 
 def schematic():
     """그림 3-1: 잔차 재조정 구조 (2026-12-02 본문 폭 13.3cm: 그림 폭 전체, 상자 글자 7pt, 상자 폭 재배치)."""
-    fig, ax = plt.subplots(figsize=(FIGW, 2.35 * 38.5 / 41))
-    ax.set_xlim(0, 100); ax.set_ylim(1.5, 40); ax.axis("off")
+    fig, ax = plt.subplots(figsize=(FIGW, 2.35 * 32.5 / 41))
+    ax.set_xlim(0, 101.5); ax.set_ylim(7.5, 40); ax.axis("off")
     fig.subplots_adjust(left=0.01, right=0.99, top=0.99, bottom=0.01)
     y = 27
     ax.annotate("", xy=(96, y), xytext=(2, y), arrowprops=dict(arrowstyle="-", lw=2.0, color=COL["R"]))
@@ -95,9 +95,8 @@ def schematic():
         arr((x0 + 9.6, 13), (x0 + 11.0, 13)); arr((x0 + 20.1, 13), (x0 + 21.5, 13))
         arr((x0 + 26.5, 17.6), (x0 + 26.5, y - 0.4), COL["R"], 1.1)
         ax.text(x0 + 27.6, y + 0.9, "+", color=COL["R"], fontsize=8, ha="left", va="bottom")
-    box(84, 12, "exit ×1/c", "#2f2f2f")
-    arr((90, y), (90, 17.6), "#2f2f2f", 1.1)
-    ax.text(90, 6.4, "(a non-norm layer\nreading the stream)", ha="center", va="top", fontsize=7, color="#555")
+    box(83.5, 17, "exit ×1/c\n(non-norm layer)", "#2f2f2f")               # 2026-12-09 설명을 상자 안으로(entry와 같은 형식), 「reading the stream」은 화살표가 보여 줌
+    arr((92, y), (92, 17.6), "#2f2f2f", 1.1)
     # 2026-12-09 하단 두 줄(정규화 식, 「scaled by c」) 삭제 — 발표 9쪽 글머리·원고 캡션·위 줄과 중복. 위 줄은 그대로
     save(fig, "fig_resid_schematic")
 
