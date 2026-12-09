@@ -80,9 +80,10 @@ def polish(num, rows):
             for k, c in enumerate(r):
                 for a, b in rep:
                     c = c.replace(a, b)
-                c = COUNT.sub(r"\1", c)
-                if k:                                  # 첫 열(모델 이름, 「Gemma 4」)은 그대로
-                    c = re.sub(r" (\d[\d,]*)$", r" (\1)", c)   # 2026-12-09 수는 괄호로 — 「val2017, 5,000」의 쉼표가 천 단위 쉼표와 섞이던 문제
+                if k:                                  # 수량은 단위와 함께 괄호로(2026-12-09: 「(799)」만으로는 무엇의 수인지 몰랐다 — 장 = 이미지, 개 = 장면 설명)
+                    c = re.sub(r" (\d[\d,]*)(장|개)$", r" (\1\2)", c)
+                else:                                  # 첫 열(모델 이름, 「Gemma 4」)은 그대로
+                    c = COUNT.sub(r"\1", c)   # 2026-12-09 수는 괄호로 — 「val2017, 5,000」의 쉼표가 천 단위 쉼표와 섞이던 문제
                 out.append(c)
             r[:] = out
         return rows, notes, bold_cols
