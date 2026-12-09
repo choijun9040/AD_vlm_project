@@ -4,9 +4,14 @@
 <div style="display:flex; flex-direction:column; justify-content:center; height:800px;">
 <p class="cap" style="margin:0 0 8px;">&lt;표 3&gt; 대상 모델과 형식 변경 범위</p>
 <div class="fig"><img src="/_blob/d4c921ec89692634b9becbe7a6ed4011" alt="표 3. 대상 모델과 형식 변경 범위: Qwen2.5-VL-3B, Gemma 4, SDXL VAE, FLUX.1-schnell" style="width:1700px; height:314px;"></div>
+<ul class="b sp24 gap">
+<li>VLM은 공식 체크포인트·처리기 설정 그대로 사용</li>
+<li>확산 모델은 기존 처방이 다룬 모델 (SDXL VAE ↔ FP16-Fix, FLUX.1-schnell ↔ Draw Things)</li>
+<li>Gemma 4는 두 체크포인트 × 비전 토큰 280·1,120 = 네 조건</li>
+</ul>
 </div>
 <img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
 <img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
-<aside>(약 30초) 대상은 공식 VLM 두 계열인 Qwen2.5-VL-3B와 Gemma 4, 확산 모델 두 개인 SDXL VAE와 FLUX.1-schnell입니다. 표 3은 모델마다 형식을 변경한 범위입니다. Gemma 4는 비전 인코더, SDXL은 VAE 인코더와 디코더, FLUX.1-schnell은 트랜스포머의 형식을 변경하였습니다. — 누적 8분 20초</aside>
+<aside>(약 30초) 대상은 공식 VLM 두 계열인 Qwen2.5-VL-3B와 Gemma 4, 확산 모델 두 개인 SDXL VAE와 FLUX.1-schnell입니다. 표 3은 모델마다 형식을 변경한 범위입니다. Gemma 4는 비전 인코더, SDXL은 VAE 인코더와 디코더, FLUX.1-schnell은 트랜스포머의 형식을 변경하였습니다. 두 VLM은 공식 체크포인트와 처리기 설정을 그대로 사용하였고, 두 확산 모델은 기존 처방이 다룬 모델로, SDXL VAE는 FP16-Fix와, FLUX.1-schnell은 Draw Things와 비교합니다. — 누적 8분 20초</aside>
 </section>
