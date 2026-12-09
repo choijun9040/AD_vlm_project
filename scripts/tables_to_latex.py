@@ -239,7 +239,7 @@ SLIDE_ROWS = {
         ["Gemma 4", "`google/gemma-4-{26B-A4B,31B}-it`", "비전 인코더", "bf16, fp16, fp16+RR"],
         ["SDXL VAE", "`stabilityai/sdxl-vae`, FP16-Fix", "인코더·디코더", "bf16, fp16, FP16-Fix, fp16+RR"],
         ["FLUX.1-schnell", "`black-forest-labs/FLUX.1-schnell`", "transformer", "bf16, fp16, Draw Things, fp16+RR"]],
-    4: [["모델", "평가", "진단 (c)", "후보 집합"],
+    4: [["모델", "평가", "진단 집합", "후보 집합"],
         ["Qwen2.5-VL-3B, Gemma 4", "DriveLM val (799장)", "DriveLM train (100장)", "DriveLM train (500장)"],
         ["SDXL VAE (재구성)", "COCO val2017 (5,000장)", "COCO train2017 (100장)", "COCO train2017 (500장)"],
         ["SDXL VAE (생성 잠재)", "DriveLM val 장면 (149개)", "DriveLM train 장면 (100개)", "DriveLM train 장면 (500개)"],
