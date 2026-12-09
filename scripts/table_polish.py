@@ -55,7 +55,22 @@ def _bold(s):
     return s if (not s or s.startswith("**") or s in ("—",)) else f"**{s}**"
 
 
+ARROW = re.compile(r"\s*([↑↓])$")
+
+
 def polish(num, rows):
+    """머리글 끝의 지표 방향 화살표(↑ 높을수록, ↓ 낮을수록 좋음; 2026-12-09)를 떼어 두고 다듬은 뒤 같은 열에 다시 붙인다."""
+    rows = [list(r) for r in rows]
+    arrows = [ARROW.search(h.replace("**", "")) for h in rows[0]]
+    rows[0] = [ARROW.sub("", h) for h in rows[0]]
+    out, notes, bold_cols = _polish(num, rows)
+    if any(arrows):
+        assert len(out[0]) == len(arrows), num        # 화살표가 있는 표는 열 수가 그대로여야 한다
+        out[0] = [h + " " + a.group(1) if a else h for h, a in zip(out[0], arrows)]
+    return out, notes, bold_cols
+
+
+def _polish(num, rows):
     rows = [list(r) for r in rows]
     notes, bold_cols = [], set()
     head = rows[0]
@@ -120,10 +135,10 @@ def polish(num, rows):
                     .replace("매개변수 57", "57*").replace("표준화 배율", "1*"))
         notes.append("+1: 편향만 c배 하는 층. * Gemma 4: 기록 층은 c배 하는 매개변수 수, 출력부는 표준화 배율.")
     if num == 15:                                  # 지표 열 → 행 이름, 본 논문의 2× 값 굵게
-        metric = {"상대 오차 중앙": "", "PSNR 평균": "PSNR mean (dB)",      # 대부분 상대 오차 중앙 — 다른 지표만 행 이름에
-                  "최종 잠재 상대 오차 중앙": "final-latent rel. err."}
+        metric = {"상대 오차 중앙 ↓": "", "PSNR 평균 ↑": "PSNR mean (dB) ↑",      # 대부분 상대 오차 중앙 — 다른 지표만 행 이름에
+                  "최종 잠재 상대 오차 중앙 ↓": "final-latent rel. err. ↓"}
         out = [["Target (n)"] + rows[0][2:]]
-        notes.append("차이는 상대 오차 중앙이다(행 이름에 지표를 적은 행 제외).")
+        notes.append("차이는 상대 오차 중앙(↓)이다(행 이름에 지표를 적은 행 제외).")
         for r in rows[1:]:
             m = metric.get(r[1], r[1])
             lab = f"{r[0]}, {m}" if m else r[0]

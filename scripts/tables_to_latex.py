@@ -42,7 +42,8 @@ def vlen(s):                                  # 화면 폭 추정: 한글 2, 나
 
 
 TEX_ESC = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#", "_": r"\_",
-           "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
+           "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
+           "↑": r"$\smash{\uparrow}$", "↓": r"$\smash{\downarrow}$"}   # 2026-12-09 지표 방향 화살표
 
 
 NUMRUN = re.compile(r"[\d./,]+( · [\d./,]+)+( dB)?")   # 「0.0559 · 0.0558 · 0.0554」, 「1/32 · 1/64 · 1/128」 — 줄바꿈하지 않는다
@@ -71,8 +72,9 @@ PAREN_FIT = None                                 # colspec이 정한 판정: (�
 
 
 def tex_cell(s, paren=True):
+    s = re.sub(r" ([↑↓])", "\x02" + r"\1", s)    # 2026-12-09 화살표 앞은 좁은 빈칸(\,) — 줄을 바꾸지 않고 폭도 적게
     s = keep_paren(s) if paren else s
-    out = _tex_cell(s).replace(NB, "~")
+    out = _tex_cell(s).replace(NB, "~").replace("\x02", r"\,")
     plain = s.replace("**", "")
     if (NUMRUN.fullmatch(plain) and not NUMRUN.fullmatch(s)) or VALPAREN.fullmatch(plain):   # 수열·「값 (괄호 값)」은 줄바꿈하지 않는다
         out = r"\mbox{" + out + "}"
@@ -109,7 +111,8 @@ def colspec(rows):
         if "¶" in c:
             return max(need(x, bold or c.startswith("**")) for x in c.split("¶"))
         code = sum(vlen(m) for m in re.findall(r"`([^`]+)`", c))
-        return (vlen(plain(c)) + 0.35 * code) * U * (1.07 if (bold or c.startswith("**")) else 1.0)
+        arrow = -0.67 * len(re.findall(r" [↑↓]", c))   # 「\,↑」(좁은 빈칸 1/6em + 화살표 0.5em)는 반각 약 1.33자 — vlen의 2자보다 좁다(2026-12-09)
+        return (vlen(plain(c)) + 0.35 * code + arrow) * U * (1.07 if (bold or c.startswith("**")) else 1.0)
     def word(c, paren=False):                  # 끊을 수 없는 가장 긴 덩어리 (paren: 짧은 괄호 묶음도 한 덩어리로)
         code = "`" in c
         c = keep_paren(plain(c)) if paren else plain(c)
@@ -246,9 +249,9 @@ SLIDE_ROWS = {
         ["FLUX.1-schnell", "DriveLM val 장면 (149개)", "DriveLM train 장면 (100개)", "DriveLM train 장면 (500개)"]],
 }
 SLIDE_HEAD = {
-    7: ["Configuration", "Loss", "Rel. err. median (max)", "PSNR median (min), dB"],
-    10: ["Model, tokens", "fp16 loss", "bf16 rel. err. (max)", "bf16 cos. min", "RR loss", "RR rel. err. (max)", "RR cos. min"],
-    13: ["Target", "Start", "Region", "Writers/eps/exits", "n", "fp32 cosine min", "RR fp16 loss"],
+    7: ["Configuration", "Loss", "Rel. err. median (max) ↓", "PSNR median (min), dB ↑"],
+    10: ["Model, tokens", "fp16 loss", "bf16 rel. err. (max) ↓", "bf16 cos. min ↑", "RR loss", "RR rel. err. (max) ↓", "RR cos. min ↑"],
+    13: ["Target", "Start", "Region", "Writers/eps/exits", "n", "fp32 cosine min ↑", "RR fp16 loss"],
     14: ["Target", "Max ÷ M", "> M (/500)", "N=10", "N=25", "N=50", "N=100", "N=200"],
     15: ["Target (n)", "c (1× · 2× · 4×)", "Loss", "Difference (1× · 2× · 4×)"],
 }
@@ -288,6 +291,8 @@ if __name__ == "__main__":
         if SLIDE and num in SLIDE_HEAD:
             assert len(SLIDE_HEAD[num]) == len(rows[0]), num
             rows = [list(SLIDE_HEAD[num])] + rows[1:]
+        if SLIDE and num == 10:                   # 2026-12-09 머리글 「Model, tokens」가 토큰을 말하므로 칸의 「 tokens」는 뺀다 — 화살표로 넓어진 머리글이 한 줄에 들도록
+            rows = [rows[0]] + [[r[0].replace(" tokens", "")] + r[1:] for r in rows[1:]]
         rows = [rows[0]] + [[(f"**{c}**" if k in bold_cols and c and not c.startswith("**") and c != "—" else c)
                              for k, c in enumerate(r)] for r in rows[1:]]
         png = OUT / f"{stem}.png"
