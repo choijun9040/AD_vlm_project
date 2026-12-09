@@ -99,7 +99,7 @@ def schematic():
     arr((90, y), (90, 17.6), "#2f2f2f", 1.1)
     ax.text(90, 6.4, "(a non-norm layer\nreading the stream)", ha="center", va="top", fontsize=7, color="#555")
     ax.text(40, 3.6, "norm(c·h) with eps·c² = norm(h)  ⇒  fp32 output unchanged", ha="center", fontsize=7, color="#333")
-    ax.text(40, 0.2, "only the magnitude of the residual stream shrinks by c", ha="center", fontsize=7, color="#333")
+    ax.text(40, 0.2, "only the residual stream is scaled by c (c < 1, e.g. 1/4)", ha="center", fontsize=7, color="#333")
     save(fig, "fig_resid_schematic")
 
 
