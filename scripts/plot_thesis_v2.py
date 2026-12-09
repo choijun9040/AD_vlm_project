@@ -81,7 +81,7 @@ def schematic():
     fig.subplots_adjust(left=0.01, right=0.99, top=0.99, bottom=0.01)
     y = 27
     ax.annotate("", xy=(96, y), xytext=(2, y), arrowprops=dict(arrowstyle="-", lw=2.0, color=COL["R"]))
-    ax.text(49, y + 8, "residual stream  h → c·h   (c < 1, e.g. 1/4)", ha="center", color=COL["R"], fontsize=8, fontweight="bold")
+    ax.text(49, y + 8, "residual stream  h → c·h     (diagnosis max:  M·c ≤ 32,752)", ha="center", color=COL["R"], fontsize=8, fontweight="bold")
     def box(x, w, t, col, yb=9, h=8, ls="-", tc="black"):
         ax.add_patch(FancyBboxPatch((x, yb), w, h, boxstyle="round,pad=0.4", fc="white", ec=col, lw=1.2, ls=ls))
         ax.text(x + w / 2, yb + h / 2, t, ha="center", va="center", fontsize=7, color=tc)
@@ -98,7 +98,7 @@ def schematic():
     box(84, 12, "exit ×1/c", "#2f2f2f")
     arr((90, y), (90, 17.6), "#2f2f2f", 1.1)
     ax.text(90, 6.4, "(a non-norm layer\nreading the stream)", ha="center", va="top", fontsize=7, color="#555")
-    # 2026-12-09 아래 두 줄(정규화 식, 「scaled by c」) 삭제 — 발표 9쪽 글머리·원고 캡션과 중복, c < 1은 위 줄로
+    # 2026-12-09 하단 두 줄(정규화 식, 「scaled by c」) 삭제 — 발표 9쪽 글머리·원고 캡션·위 줄과 중복. 위 줄은 그대로
     save(fig, "fig_resid_schematic")
 
 
