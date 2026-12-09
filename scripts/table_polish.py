@@ -72,15 +72,17 @@ def polish(num, rows):
                     .replace("트랜스포머(transformer)", "transformer") for c in r]
         return rows, notes, bold_cols
     if num == 4:                                   # 데이터 — 수량·분할 이름을 영어로
-        rep = [("검증 전방 카메라", "val CAM_FRONT,"), ("학습 전방 카메라", "train CAM_FRONT,"),
-               ("검증 장면 설명", "val scene descriptions,"), ("학습 장면 설명", "train scene descriptions,"),
+        rep = [("검증 전방 카메라", "val CAM_FRONT"), ("학습 전방 카메라", "train CAM_FRONT"),
+               ("검증 장면 설명", "val scene descriptions"), ("학습 장면 설명", "train scene descriptions"),
                ("(재구성)", "(reconstruction)"), ("(생성 잠재)", "(generated latents)")]
         for r in rows[1:]:
             out = []
-            for c in r:
+            for k, c in enumerate(r):
                 for a, b in rep:
                     c = c.replace(a, b)
-                c = re.sub(r"(val2017|train2017) (\d)", r"\1, \2", COUNT.sub(r"\1", c))
+                c = COUNT.sub(r"\1", c)
+                if k:                                  # 첫 열(모델 이름, 「Gemma 4」)은 그대로
+                    c = re.sub(r" (\d[\d,]*)$", r" (\1)", c)   # 2026-12-09 수는 괄호로 — 「val2017, 5,000」의 쉼표가 천 단위 쉼표와 섞이던 문제
                 out.append(c)
             r[:] = out
         return rows, notes, bold_cols

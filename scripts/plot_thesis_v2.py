@@ -67,8 +67,8 @@ def sdxl_view():
     ax = fig.add_axes([L, 0, 1 - L, 1]); ax.imshow(im, interpolation="lanczos")
     ax.set_xticks([]); ax.set_yticks([128 + 256 * i for i in range(4)])
     ax.set_yticklabels(["original fp32", "original fp16", "FP16-Fix fp16", "fp16 + RR"], fontsize=7)
-    for t, c in zip(ax.get_yticklabels(), ["#2f2f2f", COL["fp16"], COL["prior"], COL["R"]]):
-        t.set_color(c); t.set_fontweight("bold")
+    for t in ax.get_yticklabels():                                     # 2026-12-09 사용자 「글자 검정색」
+        t.set_color("#1f1f22"); t.set_fontweight("bold")
     ax.tick_params(length=0, pad=3)
     for sp in ax.spines.values(): sp.set_visible(False)
     save(fig, "fig_sdxl_gen_view")
@@ -321,7 +321,7 @@ def region():
     2026-12-01 개정(그림 안 ①②③ 번호와 ①·③ 설명 줄은 이어서 삭제, 슬라이드 글머리와 중복): ①그래프 기록 ②영역 탐색 ③적용과 확인을 그래프 하나에 겹쳐 그림 — 같은 연산이 한 번씩만 나오고,
     회색 상자 = 기록한 연산, 파란 띠 = 영역, 빨강 = 출발점·탐색 방향, 파란 굵은 글자 = 경계 층에 적용하는 편집."""
     from matplotlib.patches import FancyBboxPatch, FancyArrowPatch
-    fig, ax = plt.subplots(figsize=(FIGW, FIGW * 0.45)); ax.set_xlim(0, 166); ax.set_ylim(-6, 56); ax.axis("off")   # 2026-12-03 원고 그림 5(13.0cm)
+    fig, ax = plt.subplots(figsize=(FIGW, FIGW * 0.36)); ax.set_xlim(0, 166); ax.set_ylim(5, 56); ax.axis("off")   # 2026-12-03 원고 그림 5(13.0cm)
     fig.subplots_adjust(left=0.005, right=0.995, top=0.99, bottom=0.01)
     RED, BLUE, GR = COL["fp16"], COL["R"], "#555"
     Y = 34
@@ -358,9 +358,7 @@ def region():
     ax.text(153.5, Y + 3.6, "fp32\nequivalent?", ha="center", va="center", fontsize=7, zorder=4)
     ax.text(153.5, Y - 3.8, "fp16\noutput loss?", ha="center", va="center", fontsize=7, zorder=4)
     ax.text(153.5, Y + 9.8, "check", ha="center", va="bottom", fontsize=7, color=BLUE)
-    # 2026-12-09 사용자 「그림 5 빨강, 파란 띠, 파란 굵은 글자 표시」: 캡션의 부연을 그림 안 범례로
-    ax.text(83, -1.8, "red: start ops (> 32,752), search direction     blue band: region\nbold blue: edits on boundary layers     dashed box: not edited",
-            ha="center", va="center", fontsize=6.3, color="#333", linespacing=1.3)
+    # 2026-12-09 범례 줄은 뺐다(사용자 「필요성 검토」): start·region 글자와 파란 굵은 편집 글자가 그림 안에 이미 있다
     save(fig, "fig_region")
 
 
