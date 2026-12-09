@@ -15,6 +15,7 @@ HEAD = {
     "최종 잠재 상대 오차 중앙 (최대)": "Final-latent rel. err. median (max)", "코사인 최소 / 중앙": "Cosine min / median",
     "지연 p50 / p95": "Latency p50 / p95 (ms)", "가중치": "Weights (MiB)", "메모리 정점": "Peak memory (MiB)",
     "fp32 엔진 대비 코사인 최소 / 중앙": "Cosine vs. fp32 engine, min / median",
+    "fp32 엔진 대비 코사인 중앙 (최소)": "Cosine vs. fp32 engine, median (min)", "코사인 중앙 (최소)": "Cosine median (min)",
     "원본 fp32 출력 대비 PSNR": "PSNR vs. original fp32 (dB)",
     "디코더": "Decoder", "구성": "Configuration", "형식": "Format", "엔진": "Engine",
     "모델 · 비전 토큰": "Model, vision tokens", "최댓값 M": "Max. M", "c": "c",
