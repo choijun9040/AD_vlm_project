@@ -19,7 +19,8 @@ HEAD = {
     "원본 fp32 출력 대비 PSNR": "PSNR vs. original fp32 (dB)",
     "디코더": "Decoder", "구성": "Configuration", "형식": "Format", "엔진": "Engine",
     "모델 · 비전 토큰": "Model, vision tokens", "최댓값 M": "Max. M", "c": "c",
-    "무교정 fp16 상실": "Loss, fp16 (uncorr.)", "경로 (i) 상실": "Loss, path (i)", "RR fp16 상실": "Loss, fp16 + RR",
+    "무교정 fp16 상실": "Loss, fp16 (uncorr.)", "무교정 fp16(승격 없음) 상실": "Loss, fp16 (uncorr., no promo.)",
+    "공식 구현(fp32 승격) 상실": "Loss, official (fp32 promo.)", "RR fp16 상실": "Loss, fp16 + RR",   # 2026-12-09 「경로 (i)·(ii)」 이름을 뜻으로
     "bf16 상대 오차 중앙 (최대)": "bf16 rel. err. median (max)", "bf16 코사인 최소": "bf16 cosine min",
     "RR 상실": "RR loss", "RR 상대 오차 중앙 (최대)": "RR rel. err. median (max)", "RR 코사인 최소": "RR cosine min",
     "대상": "Target", "출발점": "Start ops", "영역 연산": "Region ops", "기록 층 / eps / 출력부": "Writers / eps / exits",

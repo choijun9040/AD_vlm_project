@@ -103,7 +103,7 @@ These results show that, when the overflow lies in the residual stream, a traini
 표 7. FLUX.1-schnell 구성별 상실과 원본 fp32 출력 대비 차이 (프롬프트 149개, 4스텝)  
 표 8. 공식 VLM 진단과 fp16 상실 (진단 100장, 평가 799장)  
 표 9. Qwen2.5-VL-3B 비전 인코더 상실과 원본 fp32 출력 대비 차이 (799장)  
-표 10. Gemma 4 비전 인코더 상실과 원본 fp32 출력 대비 차이 (경로 (ii), 799장)  
+표 10. Gemma 4 비전 인코더 상실과 원본 fp32 출력 대비 차이 (승격 없는 fp16, 799장)  
 표 11. A100 TensorRT 엔진 상실, 지연, 가중치 (Qwen2.5-VL-3B 비전 인코더, 799장)  
 표 12. Jetson Orin Nano TensorRT 엔진 상실, 지연, 메모리 정점 (Qwen2.5-VL-3B 비전 인코더, 799장, 15W 전원 모드)  
 표 13. 자동 구성 도구 영역 식별과 교정 결과 (다섯 대상)  

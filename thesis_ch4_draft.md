@@ -10,14 +10,14 @@
 ## 4.1 대상 모델
 
 대상은 네 모델이다([표:대상-모델]). 두 VLM은 공식 체크포인트를 공식 저장소 설정 그대로 사용하고, 두 이미지 생성 모델은 기존 처방(SDXL-VAE-FP16-Fix, Draw Things)이 대상으로 한 모델과 같은 모델을 사용한다. 모든 실험에서 형식(fp32·bf16·fp16), 교정 여부, 그리고 아래에
-밝힌 실행 경로(Gemma 4의 두 경로, FLUX.1-schnell의 클리핑과 Draw Things 구성)만 변경하고 나머지 설정은 동일하게 두었다.
+밝힌 실행 경로(Gemma 4의 승격 유무, FLUX.1-schnell의 클리핑과 Draw Things 구성)만 변경하고 나머지 설정은 동일하게 두었다.
 
 **표 [대상-모델].** 대상 모델과 형식 변경 범위
 
 | 모델 | 체크포인트 | 형식을 변경한 범위 | 비교한 구성 |
 |---|---|---|---|
 | Qwen2.5-VL-3B-Instruct | `Qwen/Qwen2.5-VL-3B-Instruct` (공식) | 비전 인코더 비교는 비전 인코더, 문장 수준 비교는 모델 전체, 언어 모델 확인은 언어 모델 | bf16, fp16 무교정, fp16+RR |
-| Gemma 4 26B-A4B·31B | `google/gemma-4-26B-A4B-it`·`google/gemma-4-31B-it` 비전 인코더 (공식) | 비전 인코더 | bf16, fp16 무교정(두 경로), fp16+RR |
+| Gemma 4 26B-A4B·31B | `google/gemma-4-26B-A4B-it`·`google/gemma-4-31B-it` 비전 인코더 (공식) | 비전 인코더 | bf16, fp16 무교정, 공식 구현(fp32 승격), fp16+RR |
 | SDXL VAE | `stabilityai/sdxl-vae` (원본), `madebyollin/sdxl-vae-fp16-fix` (FP16-Fix) | VAE 인코더·디코더 | bf16, fp16 무교정, FP16-Fix, fp16+RR |
 | FLUX.1-schnell | `black-forest-labs/FLUX.1-schnell` | 트랜스포머(transformer) | bf16, fp16 무교정(두 설정), Draw Things 공개 설정, fp16+RR |
 
@@ -26,9 +26,9 @@ Qwen2.5-VL-3B는 공식 처리기의 기본값(`max_pixels` 12,845,056, `min_pix
 원문에 공식 채팅 템플릿을 적용하며, 생성은 탐욕 해독에 공식 생성 설정의 반복 벌점 1.05를 사용한다. 언어 모델 확인은 비전 인코더를 bf16으로 고정하고 언어 모델 디코더만 fp16으로 실행한다. Gemma 4는 공식 처리기의 기본 비전 토큰
 수 280과 최대 지원값 1,120의 두 조건을 측정한다.
 
-Gemma 4는 두 경로로 구분한다. 공식 transformers 구현은 비전 인코더 마지막의 풀링 뒤 스케일 곱과 표준화를 fp32로 승격하여 계산한다. 본 논문은 이
-구현을 경로 (i), 이 두 연산을 모델 형식(fp16) 그대로 계산하는 배포 경로(이슈 #40290 시점의 vLLM 구현처럼 두 연산을 승격하지 않는 fp16 추론 경로)를 경로 (ii)라 한다.
-진단과 잔차 재조정은 경로 (ii)에서 실행한다.
+Gemma 4는 비전 인코더 마지막의 풀링 뒤 스케일 곱과 표준화를 fp32로 승격하는지에 따라 두 가지로 실행한다. 공식 transformers 구현(이하 공식 구현)은
+두 연산을 fp32로 승격하여 계산하고, 이슈 #40290 시점의 vLLM 구현 같은 배포 엔진은 두 연산을 모델 형식(fp16) 그대로 계산한다(이하 승격 없는 fp16).
+진단과 잔차 재조정은 승격 없는 fp16에서 실행한다.
 
 원본 SDXL VAE와 SDXL-VAE-FP16-Fix는 각 저장소의 공개 가중치를 그대로 사용한다. 텍스트-이미지 생성 경로의 잠재는 SDXL base 1.0
 (`stabilityai/stable-diffusion-xl-base-1.0`, fp16 UNet)으로 생성한다. 생성 설정은 1024×1024, 30스텝, 안내 배율 5.0, 시드 = 프롬프트 순번(0부터)이다.

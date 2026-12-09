@@ -250,6 +250,7 @@ SLIDE_ROWS = {
 }
 SLIDE_HEAD = {
     7: ["Configuration", "Loss", "Rel. err. median (max) ↓", "PSNR median (min), dB ↑"],
+    8: ["Model, tokens", "Max. M", "c", "fp16 loss (no promo.)", "Official loss (fp32 promo.)", "RR fp16 loss"],   # 2026-12-09 경로 이름을 뜻으로
     10: ["Model, tokens", "fp16 loss", "bf16 rel. err. (max) ↓", "bf16 cos. min ↑", "RR loss", "RR rel. err. (max) ↓", "RR cos. min ↑"],
     13: ["Target", "Start", "Region", "Writers/eps/exits", "n", "fp32 cosine min ↑", "RR fp16 loss"],
     14: ["Target", "Max ÷ M", "> M (/500)", "N=10", "N=25", "N=50", "N=100", "N=200"],
@@ -291,7 +292,7 @@ if __name__ == "__main__":
         if SLIDE and num in SLIDE_HEAD:
             assert len(SLIDE_HEAD[num]) == len(rows[0]), num
             rows = [list(SLIDE_HEAD[num])] + rows[1:]
-        if SLIDE and num == 10:                   # 2026-12-09 머리글 「Model, tokens」가 토큰을 말하므로 칸의 「 tokens」는 뺀다 — 화살표로 넓어진 머리글이 한 줄에 들도록
+        if SLIDE and num in (8, 10):                   # 2026-12-09 머리글 「Model, tokens」가 토큰을 말하므로 칸의 「 tokens」는 뺀다 — 화살표로 넓어진 머리글이 한 줄에 들도록
             rows = [rows[0]] + [[r[0].replace(" tokens", "")] + r[1:] for r in rows[1:]]
         rows = [rows[0]] + [[(f"**{c}**" if k in bold_cols and c and not c.startswith("**") and c != "—" else c)
                              for k, c in enumerate(r)] for r in rows[1:]]
