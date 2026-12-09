@@ -1,13 +1,15 @@
 <section id="gemma">
 <div class="band"></div>
 <h2 class="ttl">V. 결과 — Gemma 4 비전 인코더 (배포 경로)</h2>
+<div style="display:flex; flex-direction:column; justify-content:center; height:800px;">
 <p class="cap" style="margin:0 0 8px;">&lt;표 10&gt; Gemma 4 비전 인코더 상실과 원본 fp32 출력 대비 차이 (경로 (ii), 799장)</p>
-<div class="fig"><img src="/_blob/8a47146dcc16c6fa38ee208f363e57fb" alt="표 10. Gemma 4 비전 인코더 상실과 원본 fp32 출력 대비 차이(경로 ii): 네 조건 모두 무교정 799/799 상실, 잔차 재조정 0/799, 상대 오차 중앙 bf16 0.1189~0.1308 대 잔차 재조정 0.0380~0.0433" style="width:1229px; height:430px;"></div>
+<div class="fig"><img src="/_blob/59089edbda5f7e3f50b78d438e7381f2" alt="표 10. Gemma 4 비전 인코더 상실과 원본 fp32 출력 대비 차이(경로 ii): 네 조건 모두 무교정 799/799 상실, 잔차 재조정 0/799, 상대 오차 중앙 bf16 0.1189~0.1308 대 잔차 재조정 0.0380~0.0433" style="width:1700px; height:314px;"></div>
 <ul class="b sp56 gap">
 <li>네 조건(26B-A4B·31B × 비전 토큰 280·1,120) 모두 무교정 799/799 상실 → 잔차 재조정 0/799</li>
 <li>원본 fp32 출력 대비 상대 오차 중앙 0.0380~0.0433으로 bf16(0.1189~0.1308)의 약 1/3</li>
 <li>최댓값은 풀링 뒤 스케일 곱(×√1152)에서 발생 → 표준화 배율을 출력부(×1/c)로 편집</li>
 </ul>
+</div>
 <img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
 <img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>

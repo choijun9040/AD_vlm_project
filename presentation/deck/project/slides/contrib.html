@@ -2,15 +2,24 @@
 <div class="band"></div>
 <h2 class="ttl">I. 서론 — 연구 목적 및 기여</h2>
 <div style="display:flex; flex-direction:column; justify-content:center; height:800px;">
-<p style="margin:0 0 24px; padding-left:8px; font-size:34px; line-height:1.45; word-break:keep-all;"><b>목적</b>: fp16 배포에서 출력 상실을 일으키는 오버플로를 배포 전에 진단하고, 학습 없이 fp16만으로 실행하면서 원본 fp32 출력과의 차이를 작게 유지</p>
-<ul class="b num sp56" style="transform:translate(0, -5px); word-break:keep-all;">
-<li><b>① 표현 범위 여유 진단</b>: bf16 순전파 한 번으로 배포 전에 fp16 오버플로 지점과 상한 초과 정도(최댓값 M)를 식별하고 교정 배수 c 결정. 상실 뒤 원인 층을 찾는 사후 진단과 달리 초과 정도를 측정</li>
-<li><b>② 잔차 재조정</b>(RR): 학습 없이 fp32 함수를 유지하며 잔차 흐름의 크기만 c배 축소 → fp16만으로 실행. 형식 승격의 fp32 경로, 미세조정의 재학습, 모델별 블록·배수 조정이 필요 없음
+<p style="margin:0 0 24px; padding-left:8px; font-size:34px; line-height:1.45; word-break:keep-all;"><b>목적</b>: 오버플로를 배포 전에 진단하고, 학습 없이 fp16만으로 원본 fp32 출력에 가깝게 실행</p>
+<ul class="b num sp32" style="transform:translate(0, -5px); word-break:keep-all;">
+<li><b>① 표현 범위 여유 진단</b>: bf16 순전파 한 번으로 오버플로 지점과 초과 정도(M) 측정 → c 결정
 <ul>
-<li>기존 처방이 다룬 모델에서 같은 조건으로 비교(SDXL VAE와 FP16-Fix, FLUX.1-schnell과 Draw Things), 공식 Qwen·Gemma 4와 A100·Jetson Orin Nano TensorRT fp16 엔진에서 검증</li>
+<li>상실 뒤 원인 층을 찾는 사후 진단과 달리 초과 정도를 측정</li>
 </ul>
 </li>
-<li><b>③ 자동 구성 도구</b>: 진단이 식별한 연산에서 연산 그래프를 따라 편집할 층을 탐색 → 편집할 층을 모델마다 직접 지정하지 않음, 구조가 다른 다섯 대상에 적용</li>
+<li><b>② 잔차 재조정</b>(RR): 학습 없이 fp32 함수 유지, 잔차 흐름만 c배 축소 → fp16만으로 실행
+<ul>
+<li>형식 승격의 fp32 경로, 미세조정의 재학습, 모델별 블록·배수 조정이 필요 없음</li>
+<li>SDXL VAE·FLUX.1-schnell에서 기존 처방과 비교, 공식 VLM과 TensorRT fp16 엔진에서 검증</li>
+</ul>
+</li>
+<li><b>③ 자동 구성 도구</b>: 연산 그래프에서 편집할 층을 탐색 → 모델마다 직접 지정하지 않음
+<ul>
+<li>구조가 다른 다섯 대상에 적용</li>
+</ul>
+</li>
 </ul>
 </div>
 <img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">

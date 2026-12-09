@@ -213,6 +213,45 @@ tbody tr:last-child td{{border-bottom:1.6px solid #000}} code{{font-family:'Deja
 # 2026-12-02 사용자 「일반적인 본문 폭」: 같은 학교 졸업생 논문(석사학위논문_성시호_제출용.pdf, A4)의 본문이 x = 120~496pt,
 # 폭 376pt = 13.3cm. 표 PNG를 그 폭(300 dpi 1571px)으로 맞춰, 붙여 넣어 100%로 두면 쪽 폭과 같고 글자는 TABLE_FONT 크기 그대로다.
 TEXT_CM = 13.0                    # 2026-12-03 사용자 「표, 그림 figure 너비는 130mm」 → 권장안 반영 (이전 13.3cm)
+# 2026-12-09 사용자 「표에도 한 칸에 한 줄이 넘어가지 않도록」(발표): TABLE_SLIDE=1이면 발표용 — 글자 크기는 그대로, 폭만 17.4cm
+# (발표 화면 1700px에서 원고판 1272px과 같은 글자 크기), 결과는 figures/tables/slide/. 원고 표는 그대로다.
+SLIDE = os.environ.get("TABLE_SLIDE") == "1"
+if SLIDE:
+    TEXT_CM = 17.4
+    OUT = OUT / "slide"
+
+# 발표용 칸 글(원고 표는 그대로): 한 칸 한 줄이 되도록 줄인 것. 표 1~4는 행 전체, 나머지는 머리글만 바꾼다.
+SLIDE_ROWS = {
+    1: [["", "형식 승격", "미세조정", "고정 배수 축소", "잔차 재조정"],
+        ["사례", "Gemma 4 공식 구현", "SDXL-VAE-FP16-Fix", "Draw Things", "본 논문"],
+        ["변경하는 것", "연산을 fp32로 계산", "가중치 재학습", "블록 축소, 잔차 fp32", "기록 층·eps·출력부"],
+        ["fp16만으로 실행", "아니오", "예", "아니오", "예"],
+        ["학습 필요", "아니오", "예", "아니오", "아니오"],
+        ["모델마다 정할 것", "승격할 연산", "학습 설정", "블록과 배수", "없음 (진단·도구)"]],
+    2: [["모델", "기록 층 (×c)", "입력 정규화 (eps ×c²)", "출력부 (×1/c)"],
+        ["Qwen2.5-VL-3B", "패치 임베딩, 어텐션·MLP 출력 투영", "블록 RMSNorm, 병합 층 정규화", "없음"],
+        ["Gemma 4", "패치 투영, 위치 임베딩, 사후 정규화, 표준화 편향", "층마다 입력 RMSNorm", "표준화 배율"],
+        ["SDXL decoder", "업샘플·잔차 블록 둘째 합성곱", "잔차 블록·출력 GroupNorm", "없음"],
+        ["SDXL encoder", "다운샘플·잔차 블록 합성곱, 어텐션 출력", "잔차 블록·어텐션·출력 GroupNorm", "없음"],
+        ["FLUX.1-schnell", "입력 임베딩, 어텐션·MLP 출력 투영", "블록·출력 LayerNorm", "없음"]],
+    3: [["모델", "체크포인트", "형식 변경 범위", "비교 구성"],
+        ["Qwen2.5-VL-3B", "`Qwen/Qwen2.5-VL-3B-Instruct`", "비전 인코더, 모델 전체", "bf16, fp16, fp16+RR"],
+        ["Gemma 4", "`google/gemma-4-{26B-A4B,31B}-it`", "비전 인코더", "bf16, fp16, fp16+RR"],
+        ["SDXL VAE", "`stabilityai/sdxl-vae`, FP16-Fix", "인코더·디코더", "bf16, fp16, FP16-Fix, fp16+RR"],
+        ["FLUX.1-schnell", "`black-forest-labs/FLUX.1-schnell`", "transformer", "bf16, fp16, Draw Things, fp16+RR"]],
+    4: [["모델", "평가", "진단 (c)", "후보 집합"],
+        ["Qwen2.5-VL-3B, Gemma 4", "DriveLM val, 799", "DriveLM train, 100", "DriveLM train, 500"],
+        ["SDXL VAE (재구성)", "COCO val2017, 5,000", "COCO train2017, 100", "COCO train2017, 500"],
+        ["SDXL VAE (생성 잠재)", "DriveLM val 장면, 149", "DriveLM train 장면, 100", "DriveLM train 장면, 500"],
+        ["FLUX.1-schnell", "DriveLM val 장면, 149", "DriveLM train 장면, 100", "DriveLM train 장면, 500"]],
+}
+SLIDE_HEAD = {
+    7: ["Configuration", "Loss", "Rel. err. median (max)", "PSNR median (min), dB"],
+    10: ["Model, tokens", "fp16 loss", "bf16 rel. err. (max)", "bf16 cos. min", "RR loss", "RR rel. err. (max)", "RR cos. min"],
+    13: ["Target", "Start", "Region", "Writers/eps/exits", "n", "fp32 cosine min", "RR fp16 loss"],
+    14: ["Target", "Max ÷ M", "> M (/500)", "N=10", "N=25", "N=50", "N=100", "N=200"],
+    15: ["Target (n)", "c (1× · 2× · 4×)", "Loss", "Difference (1× · 2× · 4×)"],
+}
 INNER_CM = TEXT_CM - 0.6          # standalone 테두리 8pt × 2 ≈ 0.56cm
 TABLE_FONT = r"\footnotesize"     # 8pt — 9pt(\small)는 13.3cm에서 표 10개가 넘쳐(표 13은 91pt) 모든 표를 함께 한 단계 낮춤
 CANVAS = round(TEXT_CM / 2.54 * 300)   # 1535px
@@ -244,6 +283,11 @@ if __name__ == "__main__":
     for num, cap, rows in tabs:
         stem = f"table_{num:02d}" if isinstance(num, int) else f"table_{num}"   # 부록 표: table_A1
         rows, notes, bold_cols = polish(num, rows) if isinstance(num, int) else (rows, [], set())   # 부록 표는 설명 표처럼 원고 글 그대로
+        if SLIDE and num in SLIDE_ROWS:
+            rows = [list(r) for r in SLIDE_ROWS[num]]
+        if SLIDE and num in SLIDE_HEAD:
+            assert len(SLIDE_HEAD[num]) == len(rows[0]), num
+            rows = [list(SLIDE_HEAD[num])] + rows[1:]
         rows = [rows[0]] + [[(f"**{c}**" if k in bold_cols and c and not c.startswith("**") and c != "—" else c)
                              for k, c in enumerate(r)] for r in rows[1:]]
         png = OUT / f"{stem}.png"

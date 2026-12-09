@@ -1,13 +1,15 @@
 <section id="data">
 <div class="band"></div>
 <h2 class="ttl">IV. 실험 구성 — 데이터와 지표</h2>
+<div style="display:flex; flex-direction:column; justify-content:center; height:800px;">
 <p class="cap" style="margin:0 0 8px;">&lt;표 4&gt; 평가 데이터, 진단 집합, 후보 집합</p>
-<div class="fig"><img src="/_blob/77bd5abcef119d462be5b4aa2110729b" alt="표 4. 평가 데이터, 진단 집합, 후보 집합" style="width:1272px; height:477px;"></div>
+<div class="fig"><img src="/_blob/7a6dfb17cb866ebdf9ea79222b18b17d" alt="표 4. 평가 데이터, 진단 집합, 후보 집합" style="width:1700px; height:283px;"></div>
 <ul class="b gap">
-<li>확산 모델 프롬프트: nuScenes 장면 설명 + 고정 접두어 「A dashcam photo of a driving scene: …」 (평가 = DriveLM 검증 149개 장면)</li>
+<li>확산 모델 프롬프트: 장면 설명 + 고정 접두어 「A dashcam photo of a driving scene: …」</li>
 <li>출력 상실: 출력에 비유한 값이 있는 입력 수 (k/n). 모든 비교의 기준은 <b>원본 모델의 fp32 출력</b></li>
 <li>차이: 상대 오차 ‖y − y₃₂‖ / ‖y₃₂‖, PSNR, 코사인 (이미지별 중앙값과 최악값)</li>
 </ul>
+</div>
 <img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
 <img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>

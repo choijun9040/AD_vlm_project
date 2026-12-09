@@ -1,12 +1,15 @@
 <section id="coco">
 <div class="band"></div>
 <h2 class="ttl">V. 결과 — COCO val2017 재구성 (FP16-Fix 원문 조건)</h2>
+<div style="display:flex; flex-direction:column; justify-content:center; height:800px;">
 <p class="cap" style="margin:0 0 8px;">&lt;표 6&gt; COCO val2017 재구성 상실과 지표 (5,000장, FP16-Fix 원문 조건)</p>
-<div class="fig"><img src="/_blob/604267ccb6d85bcbd87778ea6e15e7df" alt="표 6. COCO val2017 재구성 상실과 지표: 5,000장, FP16-Fix 원문 조건, LPIPS·SSIM·MSE와 원본 fp32 출력 대비 PSNR" style="width:1176px; height:554px;"></div>
+<div class="fig"><img src="/_blob/ef2cb6992c4d9c1577d581cb555e9b18" alt="표 6. COCO val2017 재구성 상실과 지표: 5,000장, FP16-Fix 원문 조건, LPIPS·SSIM·MSE와 원본 fp32 출력 대비 PSNR" style="width:1700px; height:438px;"></div>
 <ul class="b sp24 gap">
-<li>원본 VAE fp16은 5,000장 모두 상실 → 인코더·디코더 모두 교정(c = 1/32), fp16 실행에서 LPIPS·SSIM·MSE가 원본 fp32와 표기 자릿수에서 같음</li>
+<li>원본 VAE fp16은 5,000장 모두 상실 → 인코더·디코더 모두 교정(c = 1/32)</li>
+<li>잔차 재조정 fp16의 LPIPS·SSIM·MSE는 원본 fp32와 표기 자릿수에서 같음</li>
 <li>원본 출력 대비 PSNR: 잔차 재조정 45.1 dB, FP16-Fix fp16 38.2 dB (<span class="key"><b>+6.9 dB</b></span>)</li>
 </ul>
+</div>
 <img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
 <img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
