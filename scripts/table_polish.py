@@ -121,8 +121,8 @@ def _polish(num, rows):
             r[k] = f"**{v}**" if b else v
 
     if num == 6:
-        notes.append("† 원문(SDXL-VAE-FP16-Fix 토론 #7) 보고값. RR은 인코더와 디코더를 모두 교정하였다.")
-        rows[-1][0] = rows[-1][0].replace("(encoder–decoder, ", "(")   # 본문 폭 13.3cm — 인코더·디코더는 주석으로
+        notes.append("† 원문(SDXL-VAE-FP16-Fix 토론 #7) 보고값.")
+        rows[-1][0] = rows[-1][0].replace("(encoder–decoder, ", "(")   # 본문 폭 13.3cm — 인코더·디코더는 표 제목(재구성)과 본문이 밝힌다(2026-12-09 주석에서도 뺌)
     if num == 8:
         bold_cols.add(len(head) - 1)
     if num == 10:
