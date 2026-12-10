@@ -1,10 +1,10 @@
 <section id="loss">
 <div class="band"></div>
 <h2 class="ttl">I. 서론 — 부동소수 형식 표현 상한과 fp16 출력 상실</h2>
-<div class="fig"><img src="/_blob/d82b544a6fca37675154fa11856ba7ef" alt="그림 1. (a) fp32·bf16·fp16의 비트 구성과 표현 상한. (b) nuScenes 전방 카메라 이미지에 대한 Qwen2.5-VL-3B 생성 답: 원본 fp32, 무교정 fp16(느낌표만 반복), fp16 + 잔차 재조정" style="width:986px; height:700px;"></div>
+<div class="fig"><img src="/_blob/56e5a9897b208ae0c24c80ab54a1a736" alt="그림 1. (a) fp32·bf16·fp16의 비트 구성과 표현 상한. (b) nuScenes 전방 카메라 이미지에 대한 Qwen2.5-VL-3B 생성 답: 원본 fp32, 무교정 fp16(느낌표만 반복), fp16 + 잔차 재조정" style="width:986px; height:700px;"></div>
 <p class="cap">&lt;그림 1&gt; 부동소수 형식 표현 상한과 fp16 출력 상실</p>
-<img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
-<img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
+<img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
+<img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
 <aside>(약 40초) 위의 (a)는 세 형식의 비트 구성과 표현 상한입니다. bf16은 지수 비트가 fp32와 동일한 8개라 범위가 동일하고, 가수 비트는 7개입니다. fp16은 지수 비트가 5개라 상한이 65,504입니다. 아래 (b)는 nuScenes 전방 카메라 이미지와 질문에 대한 Qwen2.5-VL-3B의 생성 답입니다. 무교정 fp16은 출력 상실로 느낌표만 반복하고, 잔차 재조정을 적용한 fp16은 원본 fp32와 동일한 답을 생성합니다. — 누적 2분 10초</aside>
 </section>

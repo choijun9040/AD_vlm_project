@@ -2,15 +2,15 @@
 <div class="band"></div>
 <h2 class="ttl">V. 결과 — 배포 런타임과 엣지 보드 (Qwen2.5-VL-3B 비전 인코더)</h2>
 <p class="cap" style="margin:0 0 8px;">&lt;표 11&gt; A100 TensorRT 엔진 상실, 지연, 가중치 (Qwen2.5-VL-3B 비전 인코더, 799장)</p>
-<div class="fig"><img src="/_blob/3620abbfb3bbd215e6c48f826cffb7f9" alt="표 11. A100 TensorRT 엔진 상실, 지연, 가중치: fp32 0/799 193.7 ms, bf16 0/799 109.8 ms, fp16 무교정 550/799, fp16 + RR 0/799 102.9 ms" style="width:1700px; height:314px;"></div>
+<div class="fig"><img src="/_blob/02b35cb7397c6471d051d31814692ab4" alt="표 11. A100 TensorRT 엔진 상실, 지연, 가중치: fp32 0/799 193.7 ms, bf16 0/799 109.8 ms, fp16 무교정 550/799, fp16 + RR 0/799 102.9 ms" style="width:1700px; height:314px;"></div>
 <p class="cap" style="margin:12px 0 8px;">&lt;표 12&gt; Jetson Orin Nano TensorRT 엔진 상실, 지연, 메모리 정점 (Qwen2.5-VL-3B 비전 인코더, 799장, 15W 전원 모드)</p>
-<div class="fig"><img src="/_blob/6a7e508f1d244f2a4529495e2f0a8cfc" alt="표 12. Jetson Orin Nano TensorRT 엔진 상실, 지연, 메모리 정점: fp16 무교정 555/799, fp16 + RR 0/799" style="width:1700px; height:208px;"></div>
+<div class="fig"><img src="/_blob/e0d7a663ee12f42071fcaaadf7a11578" alt="표 12. Jetson Orin Nano TensorRT 엔진 상실, 지연, 메모리 정점: fp16 무교정 555/799, fp16 + RR 0/799" style="width:1700px; height:208px;"></div>
 <ul class="b" style="margin-top:12px;">
 <li>A100: 무교정 550장(68.8%) 상실 → RR 0장, 지연 p50 102.9 ms로 bf16(109.8 ms)보다 짧음</li>
 <li>Orin Nano(15W 전원 모드): 무교정 555장(69.5%) 상실 → RR 0장, 지연은 무교정과 같은 수준(+0.4%)</li>
 </ul>
-<img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
-<img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
+<img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
+<img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
 <aside>(약 50초) A100 TensorRT fp16 엔진에서 무교정 엔진은 799장 중 550장에서 출력을 상실하였고, 다섯 번 다시 빌드해도 같은 550장에서 출력을 상실하였습니다. 잔차 재조정 엔진은 상실이 관측되지 않았고 지연은 bf16 엔진보다 짧았으며, fp32 엔진 대비 가중치는 1,348 MiB에서 677 MiB로 축소되었습니다. 같은 ONNX 그래프를 Jetson Orin Nano에서 빌드해 799장을 모두 실행한 결과, 무교정은 555장에서 출력을 상실하였고 잔차 재조정은 상실이 관측되지 않았습니다. — 누적 16분 30초</aside>
 </section>

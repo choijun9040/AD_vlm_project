@@ -3,7 +3,7 @@
 <h2 class="ttl">V. 결과 — 공식 VLM 진단과 fp16 상실</h2>
 <div style="display:flex; flex-direction:column; justify-content:center; height:800px;">
 <p class="cap" style="margin:0 0 8px;">&lt;표 8&gt; 공식 VLM 진단과 fp16 상실 (진단 100장, 평가 799장)</p>
-<div class="fig"><img src="/_blob/5bf5d902d8683e90194cf518569f429e" alt="표 8. 공식 VLM 진단과 fp16 상실: Qwen 최댓값 81,920, c = 1/4, 무교정 571/799; Gemma 4 네 조건 최댓값 91,136~93,696, 승격 없는 fp16 799/799, 잔차 재조정 0/799" style="width:1700px; height:320px;"></div>
+<div class="fig"><img src="/_blob/a5b51b106b113589d788d53c3f5ce270" alt="표 8. 공식 VLM 진단과 fp16 상실: Qwen 최댓값 81,920, c = 1/4, 무교정 571/799; Gemma 4 네 조건 최댓값 91,136~93,696, 승격 없는 fp16 799/799, 잔차 재조정 0/799" style="width:1700px; height:320px;"></div>
 <ul class="b gap">
 <li>Qwen: 최댓값 M = 81,920 (마지막 블록 MLP 출력 투영) → c = 1/4, 무교정 fp16 571/799(71.5%) 상실</li>
 <li>Gemma 4: 마지막 스케일 곱(×√1152)·표준화를 fp32로 승격하는지에 따라 갈림
@@ -14,8 +14,8 @@
 </li>
 </ul>
 </div>
-<img class="logo-l" src="/_blob/0ab82f43a2ab7bf355525ee35ce14c86" alt="충북대학교">
-<img class="logo-r" src="/_blob/3e9fe5b27a2b5eb37f1972fdfd37abbf" alt="AVLAB 자율주행차연구실">
+<img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
+<img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
 <aside>(약 30초) Qwen은 마지막 블록 MLP 출력 투영에서 81,920이 발생하여 c = 1/4이고, 무교정 fp16은 571장, 71.5%에서 출력을 상실합니다. Gemma 4는 비전 인코더 마지막의 스케일 곱과 표준화, 이 두 연산만 fp32로 승격하는지에 따라 결과가 갈립니다. 두 연산을 승격하는 공식 transformers 구현은 상실이 관측되지 않고, 두 연산을 fp16 그대로 계산하는 배포 엔진, 즉 승격 없는 fp16은 네 조건 모두 799장에서 출력을 상실합니다. 표의 무교정 fp16 열이 승격 없는 fp16의 결과입니다. — 누적 12분 40초</aside>
 </section>
