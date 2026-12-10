@@ -253,6 +253,9 @@ def style_chapters(text):
     text = re.sub(r"^## \d+\.(\d+) (.*)$", lambda m: f"## {m.group(1)}. {m.group(2)}", text, flags=re.M)
     # 소절 제목: `### 5.1.2 제목` → `### 1.2 제목` (2026-11-10 — 절이 `1.`인데 소절이 `5.1.2`로 남았다)
     text = re.sub(r"^### \d+\.(\d+)\.(\d+) (.*)$", lambda m: f"### {m.group(1)}.{m.group(2)} {m.group(3)}", text, flags=re.M)
+    # 절 범위: `5.1~5.3절`·`5.1·5.2절` → `Ⅴ장 1~3절`·`Ⅴ장 1·2절` (2026-12-10: 앞쪽에 「절」이 없어 뒤쪽만 바뀌던 문제 — 「5.1~Ⅴ장 3절」)
+    text = re.sub(r"(?<![\d.])(\d+)\.(\d+)([~·])\1\.(\d+)절",
+                  lambda m: f"{ROMAN[int(m.group(1))]}장 {m.group(2)}{m.group(3)}{m.group(4)}절", text)
     # 절 참조: `7.3절` → `Ⅶ장 3절`
     text = re.sub(r"(?<![\d.])(\d+)\.(\d+)절",
                   lambda m: f"{ROMAN[int(m.group(1))]}장 {m.group(2)}절", text)

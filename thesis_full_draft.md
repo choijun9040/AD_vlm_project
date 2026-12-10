@@ -1,10 +1,10 @@
-<!-- 자동 생성: scripts/build_thesis.py (2026-12-09). 직접 고치지 말 것 — 장별 초안을 고치고 다시 생성한다. -->
+<!-- 자동 생성: scripts/build_thesis.py (2026-12-10). 직접 고치지 말 것 — 장별 초안을 고치고 다시 생성한다. -->
 
 # 비전-언어 모델과 확산 모델의 저정밀 배포를 위한 오버플로 진단 및 잔차 재조정
 
 *Overflow Diagnosis and Residual Rescaling for Low-Precision Deployment of Vision-Language and Diffusion Models*
 
-석사학위논문 초안 · 합본 생성 2026-12-09 · 학교 양식 적용 전
+석사학위논문 초안 · 합본 생성 2026-12-10 · 학교 양식 적용 전
 
 ---
 
@@ -642,7 +642,7 @@ Gemma 4의 네 조건(두 체크포인트 × 두 비전 토큰 조건) 모두 �
 
 ### 3.3 원본 출력 대비 오차 종합
 
-5.1~Ⅴ장 3절의 결과를 모으면, 잔차 재조정은 모든 대상에서 비교한 방법(bf16, FP16-Fix, diffusers 기본 클리핑, Draw Things 공개 설정)보다 원본 fp32 출력에
+Ⅴ장 1~3절의 결과를 모으면, 잔차 재조정은 모든 대상에서 비교한 방법(bf16, FP16-Fix, diffusers 기본 클리핑, Draw Things 공개 설정)보다 원본 fp32 출력에
 가까웠다(<그림 10>).
 
 **<그림 10>** 원본 fp32 출력 대비 상대 오차 중앙값. 세로축은 로그 축이다. SDXL VAE 디코더는 생성 잠재 149개, FLUX.1-schnell은 운전 장면 프롬프트 149개(4스텝, 최종 잠재), Qwen2.5-VL-3B와 Gemma 4는 비전 인코더 출력(DriveLM 검증 799장)이다. 잔차 재조정과 FP16-Fix는 fp16, Draw Things는 공개 설정(잔차 fp32, 구현 코드의 fp16 누산 포함)의 재현, 회색 막대는 bf16이다. 막대는 대상마다 bf16, FP16-Fix, Draw Things, 잔차 재조정의 자리에 두고, 해당 비교가 없는 자리는 비웠다. 무교정 fp16은 상실하므로 표시하지 않았다. 범례의 RR은 잔차 재조정이다.
