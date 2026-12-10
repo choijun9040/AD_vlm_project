@@ -249,7 +249,7 @@ SLIDE_ROWS = {
         ["FLUX.1-schnell", "DriveLM val 장면 (149개)", "DriveLM train 장면 (100개)", "DriveLM train 장면 (500개)"]],
 }
 SLIDE_HEAD = {
-    7: ["Configuration", "Loss", "Rel. err. median (max) ↓", "PSNR median (min) (dB) ↑"],
+    7: ["Configuration", "Loss", "Rel. err. median (max) ↓", "PSNR median (min), dB ↑"],
     8: ["Model, tokens", "Max. M", "c", "fp16 loss (no promo.)", "Official loss (fp32 promo.)", "RR fp16 loss"],   # 2026-12-09 경로 이름을 뜻으로
     10: ["Model, tokens", "fp16 loss", "bf16 rel. err. (max) ↓", "bf16 cos. min ↑", "RR loss", "RR rel. err. (max) ↓", "RR cos. min ↑"],
     13: ["Target", "Start", "Region", "Writers/eps/exits", "n", "fp32 cosine min ↑", "RR fp16 loss"],

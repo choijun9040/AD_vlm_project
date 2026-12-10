@@ -11,12 +11,12 @@ import re
 
 # ── 머리글 (결과 표) ─────────────────────────────────────────────────────────────
 HEAD = {
-    "상실": "Loss", "상대 오차 중앙 (최대)": "Rel. err. median (max)", "PSNR 중앙 (최소)": "PSNR median (min) (dB)",
+    "상실": "Loss", "상대 오차 중앙 (최대)": "Rel. err. median (max)", "PSNR 중앙 (최소)": "PSNR median (min), dB",
     "최종 잠재 상대 오차 중앙 (최대)": "Final-latent rel. err. median (max)", "코사인 최소 / 중앙": "Cosine min / median",
-    "지연 p50 / p95": "Latency p50 / p95 (ms)", "가중치": "Weights (MiB)", "메모리 정점": "Peak memory (MiB)",
+    "지연 p50 / p95": "Latency p50 / p95, ms", "가중치": "Weights, MiB", "메모리 정점": "Peak memory, MiB",
     "fp32 엔진 대비 코사인 최소 / 중앙": "Cosine vs. fp32 engine, min / median",
     "fp32 엔진 대비 코사인 중앙 (최소)": "Cosine vs. fp32 engine, median (min)", "코사인 중앙 (최소)": "Cosine median (min)",
-    "원본 fp32 출력 대비 PSNR": "PSNR vs. original fp32 (dB)",
+    "원본 fp32 출력 대비 PSNR": "PSNR vs. original fp32, dB",
     "디코더": "Decoder", "구성": "Configuration", "형식": "Format", "엔진": "Engine",
     "모델 · 비전 토큰": "Model, vision tokens", "최댓값 M": "Max. M", "c": "c",
     "무교정 fp16 상실": "Loss, fp16 (uncorr.)", "무교정 fp16(승격 없음) 상실": "Loss, fp16 (uncorr., no promo.)",
@@ -30,8 +30,9 @@ HEAD = {
     "상실 (세 c 모두)": "Loss (all three c)", "차이 (1배 · 2배 · 4배)": "Difference (1× · 2× · 4×)",
 }
 # 단위를 머리글로 옮긴 열 — 칸의 단위는 지운다
-UNIT_STRIP = {"PSNR median (min) (dB)": " dB", "Latency p50 / p95 (ms)": " ms", "Weights (MiB)": " MiB",
-              "Peak memory (MiB)": " MiB", "PSNR vs. original fp32 (dB)": " dB", "Difference (1× · 2× · 4×)": " dB"}
+UNIT_STRIP = {   # 2026-12-10 단위는 쉼표 뒤로(괄호는 최악값·설명에만)
+              "PSNR median (min), dB": " dB", "Latency p50 / p95, ms": " ms", "Weights, MiB": " MiB",
+              "Peak memory, MiB": " MiB", "PSNR vs. original fp32, dB": " dB", "Difference (1× · 2× · 4×)": " dB"}
 
 # ── 행 이름·칸 (순서대로 적용) ───────────────────────────────────────────────────
 LABEL = [
@@ -136,7 +137,7 @@ def _polish(num, rows):
                     .replace("매개변수 57", "57*").replace("표준화 배율", "1*"))
         notes.append("+1: 편향만 c배 하는 층. * Gemma 4: 기록 층은 c배 하는 매개변수 수, 출력부는 표준화 배율.")
     if num == 15:                                  # 지표 열 → 행 이름, 본 논문의 2× 값 굵게
-        metric = {"상대 오차 중앙 ↓": "", "PSNR 평균 ↑": "PSNR mean (dB) ↑",      # 대부분 상대 오차 중앙 — 다른 지표만 행 이름에
+        metric = {"상대 오차 중앙 ↓": "", "PSNR 평균 ↑": "PSNR mean, dB ↑",      # 대부분 상대 오차 중앙 — 다른 지표만 행 이름에
                   "최종 잠재 상대 오차 중앙 ↓": "final-latent rel. err. ↓"}
         out = [["Target (n)"] + rows[0][2:]]
         notes.append("차이는 상대 오차 중앙(↓)이다(행 이름에 지표를 적은 행 제외).")
