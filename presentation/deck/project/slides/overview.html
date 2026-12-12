@@ -1,0 +1,12 @@
+<section id="overview">
+<div class="band"></div>
+<h2 class="ttl">V. 결과 — 요약</h2>
+<div class="bd full p">
+<div class="two r"><div><div class="fig"><img src="/_blob/3d53e94402c42feb8e3bb47efb06a485" alt="그림 10. 대상별 원본 fp32 대비 상대 오차 중앙값 막대그래프(로그 축). SDXL VAE 디코더 bf16 0.01431, FP16-Fix 0.02220, RR 0.00209. FLUX bf16 0.1533, Draw Things 0.3226, RR 0.0763. Qwen bf16 0.1835, RR 0.0558. Gemma 4 bf16 0.1189~0.1308, RR 0.0380~0.0433" style="width:600px; height:364px;"></div><p class="cap">&lt;그림 10&gt; 원본 fp32 출력 대비 상대 오차 중앙값</p></div><div><p class="tcap">&lt;결과 요약&gt; 표 5·7·9·10에서 발췌</p><table class="tbl lg sum"><tr><th>대상</th><th>무교정 fp16 상실</th><th>RR 상실</th><th>원본 대비 오차</th></tr><tr><td>Qwen2.5-VL-3B</td><td>571/799</td><td class="k">0/799</td><td>bf16의 약 1/3</td></tr><tr><td>Gemma 4 (네 조건)</td><td>799/799</td><td class="k">0/799</td><td>bf16의 약 1/3</td></tr><tr><td>SDXL VAE 디코더</td><td>149/149</td><td class="k">0/149</td><td>FP16-Fix의 약 1/10</td></tr><tr><td>FLUX.1-schnell</td><td>149/149</td><td class="k">0/149</td><td>Draw Things의 약 1/4</td></tr></table></div></div>
+</div>
+<p class="punch fix">모든 대상에서 fp16 상실이 관측되지 않았고, 원본 fp32 출력에 가장 가까움</p>
+<img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
+<img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
+<p class="pno"></p>
+<aside>(약 40초) 결과를 먼저 요약하면, 네 대상 모두 무교정 fp16은 출력을 상실하였고, 잔차 재조정을 적용하면 평가 입력 전부에서 상실이 관측되지 않았습니다. 왼쪽 그림은 원본 fp32 출력 대비 상대 오차 중앙값으로, 잔차 재조정을 적용한 fp16의 오차는 SDXL VAE에서는 FP16-Fix의 약 1/10, FLUX에서는 Draw Things의 약 1/4, 공식 VLM에서는 bf16의 약 1/3입니다. 모든 대상에서 잔차 재조정을 적용한 fp16이 원본 fp32 출력에 가장 가깝습니다. — 누적 8분 5초</aside>
+</section>

@@ -1,6 +1,6 @@
 <section id="data">
 <div class="band"></div>
-<h2 class="ttl">IV. 실험 구성 — 데이터와 지표</h2>
+<h2 class="ttl">부록 — 표 4 평가 데이터, 진단 집합, 후보 집합</h2>
 <div style="display:flex; flex-direction:column; justify-content:center; height:800px;">
 <p class="cap" style="margin:0 0 8px;">&lt;표 4&gt; 평가 데이터, 진단 집합, 후보 집합</p>
 <div class="fig"><img src="/_blob/a647b59702d28b49b14ce4de2374b94f" alt="표 4. 평가 데이터, 진단 집합, 후보 집합" style="width:1700px; height:283px;"></div>
@@ -13,5 +13,5 @@
 <img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
 <img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
-<aside>(약 30초) VLM은 DriveLM 검증 799장으로, 확산 모델은 DriveLM 검증 149개 장면 설명의 프롬프트로 평가하였습니다. 출력 상실은 출력에 유한하지 않은 값이 있는 입력의 수입니다. 차이는 원본 fp32 출력 대비 상대 오차, PSNR, 코사인으로 측정하였습니다. — 누적 8분 50초</aside>
+<aside>VLM은 DriveLM 검증 799장으로, 확산 모델은 DriveLM 검증 149개 장면 설명의 프롬프트로 평가하였습니다. 출력 상실은 출력에 유한하지 않은 값이 있는 입력의 수입니다. 차이는 원본 fp32 출력 대비 상대 오차, PSNR, 코사인으로 측정하였습니다. 8분 50초 - 상대 오차 ‖y − y₃₂‖ / ‖y₃₂‖: 원본 출력 크기에 대한 차이의 크기(비율)입니다. 0에 가까울수록 원본과 같습니다. 예: 0.0558은 차이가 원본 크기의 약 5.6%라는 뜻입니다. - PSNR (dB): 이미지 출력에서, 화소 값 범위 대비 원본과의 평균 제곱 오차를 로그(데시벨)로 나타낸 값입니다. 클수록 원본에 가깝고, 10 dB 차이는 평균 제곱 오차 10배 차이입니다. - 코사인 (유사도): 두 출력을 벡터로 보았을 때 방향이 얼마나 같은지(−1~1)입니다. 1에 가까울수록 같습니다. 본 논문에서는 교정 전후 fp32 출력이 같은지(등가성, 기준 0.99999 이상)와 엔진 출력 비교에 사용합니다.</aside>
 </section>

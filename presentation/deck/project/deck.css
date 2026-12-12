@@ -57,3 +57,83 @@ section { background: var(--paper); padding: 168px 72px 112px; box-sizing: borde
 .toc .tn { margin: 0; font-size: 44px; font-weight: 700; color: #B62552; text-align: right; }
 .toc .tt { margin: 0; font-size: 44px; font-weight: 700; color: var(--ink); }
 .endmsg { position: absolute; left: 120px; top: 440px; width: 1680px; margin: 0; font-size: 88px; font-weight: 700; color: var(--ink); text-align: center; }
+
+/* 2026-12-12 개편(15분, 메시지 제목): 머리띠 = 장·주제, 그 아래 .msg = 그 쪽의 결론 한 문장 */
+.msg { margin: 0 0 30px; font-size: 40px; font-weight: 700; line-height: 1.3; color: var(--ink); word-break: keep-all; }
+.two { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 48px; align-items: center; }
+.two.l { grid-template-columns: minmax(0,1.3fr) minmax(0,1fr); }
+.two.r { grid-template-columns: minmax(0,1fr) minmax(0,1.3fr); }
+.grid3 { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 28px; }
+.grid4 { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 24px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 24px; }
+.stack { display: flex; flex-direction: column; gap: 20px; }
+.card { background: #F2EEF0; border-radius: 18px; padding: 26px 30px; }
+.card.w { background: #FFFFFF; border: 2px solid #E4DADF; }
+.card h3 { margin: 0 0 10px; font-size: 32px; font-weight: 700; color: var(--crimson); line-height: 1.25; word-break: keep-all; }
+.card p { margin: 0; font-size: 27px; line-height: 1.45; color: var(--ink); word-break: keep-all; }
+.card p + p { margin-top: 8px; }
+.card .sub { font-size: 25px; color: var(--muted); }
+.big { margin: 0; font-size: 60px; font-weight: 700; line-height: 1.1; color: var(--crimson); }
+.big span { font-size: 30px; font-weight: 400; color: var(--muted); }
+.lab { margin: 4px 0 0; font-size: 25px; color: var(--muted); line-height: 1.35; word-break: keep-all; }
+.arrow { align-self: center; font-size: 56px; color: var(--grey); text-align: center; }
+.flow3 { display: grid; grid-template-columns: minmax(0,1fr) 60px minmax(0,1fr) 60px minmax(0,1fr); gap: 12px; align-items: stretch; }
+.punch { margin: 30px 0 0; padding: 22px 30px; border-radius: 18px; background: var(--crimson); color: #FFFFFF; font-size: 32px; font-weight: 700; text-align: center; word-break: keep-all; }
+.eq { margin: 0; font-size: 34px; text-align: center; color: var(--ink); }
+.bar { display: grid; grid-template-columns: 250px minmax(0,1fr) 120px; gap: 14px; align-items: center; margin: 12px 0; font-size: 26px; }
+.bar .t { height: 34px; border-radius: 6px; background: #B7B7B7; }
+.bar .t.k { background: var(--crimson); }
+.bar .v { text-align: right; font-weight: 700; }
+.row5 { display: grid; grid-template-columns: minmax(0,1.6fr) repeat(3, minmax(0,1fr)); gap: 10px; align-items: center; padding: 10px 18px; font-size: 27px; border-bottom: 1px solid #E4DADF; }
+.row5.h { font-weight: 700; color: var(--muted); font-size: 25px; }
+.row5 .k { color: var(--crimson); font-weight: 700; }
+
+/* 개편 보정: 카드 안 큰 숫자·식이 .card p에 덮이지 않게, 본문은 제목 아래 영역 가운데 */
+.bd { height: 720px; display: flex; flex-direction: column; justify-content: safe center; }
+.card p.big { font-size: 64px; font-weight: 700; line-height: 1.1; color: var(--crimson); }
+.card p.big span { font-size: 30px; font-weight: 400; color: var(--muted); }
+.card p.lab { font-size: 26px; color: var(--muted); margin-top: 6px; }
+.card p.eq { font-size: 40px; text-align: center; }
+.lg .card { padding: 34px 36px; }
+.lg .card h3 { font-size: 38px; margin-bottom: 16px; }
+.lg .card p { font-size: 31px; }
+.lg .card p + p { margin-top: 14px; }
+.lg .card .sub { font-size: 27px; }
+.tb .row5 { font-size: 32px; padding: 20px 22px; }
+.tb .row5.h { font-size: 28px; }
+
+/* 2026-12-12 메시지 제목 생략: 본문 영역을 머리띠 아래 전체로, 결과 쪽은 아래 강조 띠(.punch)만 */
+.bd.full { height: 800px; }
+.tbl { width: 100%; border-collapse: collapse; font-size: 26px; color: var(--ink); }
+.tbl th { padding: 10px 12px; font-size: 24px; font-weight: 700; color: var(--muted); text-align: center; border-top: 2px solid #1F1F22; border-bottom: 2px solid #1F1F22; word-break: keep-all; }
+.tbl td { padding: 9px 12px; text-align: center; border-bottom: 1px solid #E4DADF; word-break: keep-all; }
+.tbl th:first-child, .tbl td:first-child { text-align: left; }
+.tbl tr:last-child td { border-bottom: 2px solid #1F1F22; }
+.tbl tr.k td { color: var(--crimson); font-weight: 700; }
+.tcap { margin: 0 0 8px; font-size: 24px; color: var(--muted); text-align: center; }
+.tbl.lg { font-size: 30px; }
+.tbl.lg th { font-size: 26px; }
+.tbl.lg td { padding: 12px 12px; }
+.tbl th, .tbl td:not(:first-child) { white-space: nowrap; } /* 표 숫자·머리글은 한 줄 */
+
+/* 2026-12-12 하단 여백: 강조 띠는 모든 쪽에서 로고 바로 위에 고정, 띠가 있는 쪽의 본문 영역은 그 위까지 */
+.punch.fix { position: absolute; left: 72px; width: 1776px; top: 872px; margin: 0; box-sizing: border-box; }
+.bd.full.p { height: 684px; }
+.xl .card { padding: 40px 42px; }
+.xl .card h3 { font-size: 42px; margin-bottom: 20px; }
+.xl .card p { font-size: 34px; line-height: 1.5; }
+.xl .card p + p { margin-top: 16px; }
+.xl .card .sub { font-size: 29px; }
+.tbl.xl { font-size: 33px; }
+.tbl.xl th { font-size: 28px; padding: 14px 14px; }
+.tbl.xl td { padding: 18px 14px; }
+.tb.xl .row5 { font-size: 34px; padding: 26px 24px; }
+.tb.xl .row5.h { font-size: 29px; }
+
+.fill { height: 600px; align-items: stretch; }
+.fill .card { display: flex; flex-direction: column; justify-content: flex-start; }
+.tbl.xl.tall td { padding: 24px 14px; }
+.tbl.md td { padding: 16px 12px; }
+/* 2026-12-12 12·20쪽 표를 <table>로: 칸 강조, 12쪽 열 폭 */
+.tbl td.k { color: var(--crimson); font-weight: 700; }
+.tbl.sum td { padding: 14px 10px; }

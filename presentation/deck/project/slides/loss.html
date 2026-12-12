@@ -1,10 +1,11 @@
 <section id="loss">
 <div class="band"></div>
-<h2 class="ttl">I. 서론 — 부동소수 형식 표현 상한과 fp16 출력 상실</h2>
-<div class="fig"><img src="/_blob/56e5a9897b208ae0c24c80ab54a1a736" alt="그림 1. (a) fp32·bf16·fp16의 비트 구성과 표현 상한. (b) nuScenes 전방 카메라 이미지에 대한 Qwen2.5-VL-3B 생성 답: 원본 fp32, 무교정 fp16(느낌표만 반복), fp16 + 잔차 재조정" style="width:986px; height:700px;"></div>
-<p class="cap">&lt;그림 1&gt; 부동소수 형식 표현 상한과 fp16 출력 상실</p>
+<h2 class="ttl">I. 서론 — fp16 출력 상실</h2>
+<div class="bd full">
+<div class="fig"><img src="/_blob/e8a7f3420bdea48b7c750c1fbc21b588" alt="그림 1(b). Qwen2.5-VL-3B 생성 답: 원본 fp32, 무교정 fp16(느낌표만 반복), fp16 + 잔차 재조정" style="width:1330px; height:537px;"></div><p class="cap">&lt;그림 1(b)&gt; Qwen2.5-VL-3B 생성 답: 무교정 fp16의 출력 상실</p><div class="grid3" style="margin-top:22px;"><div class="card"><p class="big">71.5<span>%</span></p><p class="lab">Qwen2.5-VL-3B 비전 인코더의 무교정 fp16 상실 (571/799장)</p></div><div class="card"><p class="big">100<span>%</span></p><p class="lab">Gemma 4 비전 인코더, fp32 승격 없이 계산한 fp16 상실 (799/799장)</p></div><div class="card"><p class="big">100<span>%</span></p><p class="lab">SDXL VAE 디코더·FLUX.1-schnell(클리핑 끔)의 fp16 상실 (각 149/149개)</p></div></div>
+</div>
 <img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
 <img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
-<aside>(약 40초) 위의 (a)는 세 형식의 비트 구성과 표현 상한입니다. bf16은 지수 비트가 fp32와 동일한 8개라 범위가 동일하고, 가수 비트는 7개입니다. fp16은 지수 비트가 5개라 상한이 65,504입니다. 아래 (b)는 nuScenes 전방 카메라 이미지와 질문에 대한 Qwen2.5-VL-3B의 생성 답입니다. 무교정 fp16은 출력 상실로 느낌표만 반복하고, 잔차 재조정을 적용한 fp16은 원본 fp32와 동일한 답을 생성합니다. — 누적 2분 10초</aside>
+<aside>(약 55초) fp16 상한 65,504를 한 연산이라도 초과하면 그 값이 무한대가 되고 NaN이 전파되어 그 입력의 출력 전체가 무효가 되며, 본 연구에서는 이를 출력 상실이라고 하겠습니다. 위 그림은 nuScenes 전방 카메라 이미지에 대한 Qwen2.5-VL-3B의 생성 답으로, 교정하지 않은 fp16, 즉 무교정 fp16은 느낌표만 반복합니다. 측정한 공개 모델 모두에서 이 현상이 관측되었습니다. Qwen 비전 인코더는 799장 중 571장, 승격이 없는 Gemma 4 비전 인코더는 799장 모두, SDXL VAE 디코더와, fp16 범위를 넘는 값을 잘라 내는 클리핑을 끈 FLUX.1-schnell은 149개 모두에서 출력을 상실하였습니다. — 누적 1분 55초</aside>
 </section>

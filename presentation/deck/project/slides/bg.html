@@ -1,23 +1,13 @@
 <section id="bg">
 <div class="band"></div>
 <h2 class="ttl">I. 서론 — 연구 배경</h2>
-<div style="display:flex; flex-direction:column; justify-content:center; height:800px;">
-<ul class="b">
-<li>자율주행 VLM은 엣지 가속기의 작은 메모리·연산 예산 때문에 <b>16비트 부동소수</b>로 배포</li>
-<li>bf16을 지원하지 않는 가속기(예: Jetson DLA)에서는 16비트 형식이 <b>fp16</b>뿐</li>
-<li>fp16 상한 <span class="key"><b>65,504</b></span>를 한 연산이라도 초과하면 그 값이 무한대 → NaN 전파 → 그 입력의 출력 전체가 무효 (<b>출력 상실</b>)</li>
-<li>측정한 공개 모델에서 무교정 fp16의 출력 상실
-<ul>
-<li>Qwen2.5-VL-3B 비전 인코더: DriveLM 검증 799장 중 <span class="key"><b>571장(71.5%)</b></span></li>
-<li>Gemma 4 비전 인코더: 형식 승격이 없는 배포 경로에서 799장 중 <span class="key"><b>799장</b></span></li>
-<li>SDXL VAE 디코더 149개 중 149개, FLUX.1-schnell(클리핑 끔) 149개 중 149개</li>
-</ul>
-</li>
-<li>fp16 배포 이점(A100 TensorRT): 가중치 1,348 → 677 MiB, 지연 193.7 → 102.9 ms</li>
-</ul>
+<div class="bd full p">
+<div class="flow3 lg xl"><div class="card"><h3>자율주행 인지와 VLM</h3><p>장면을 자연어로 설명해 판단 근거를 사람이 읽을 수 있는 형태로 제시</p><p>실용 성능의 VLM은 수십억 개의 매개변수</p></div><p class="arrow">→</p><div class="card"><h3>엣지 가속기의 제약</h3><p>차량에 탑재되는 가속기의 메모리·연산 예산은 데이터센터 GPU보다 훨씬 작음</p><p>→ 16비트 부동소수로 연산과 메모리를 절감</p></div><p class="arrow">→</p><div class="card"><h3>fp16만 지원하는 대상</h3><p>bf16은 범위가 fp32와 같지만 지원하지 않는 가속기가 있음</p><p>예: Jetson DLA는 fp16과 INT8만 지원 → 16비트는 fp16뿐</p></div></div>
+<div class="grid2" style="margin-top:36px;"><div class="card w"><p class="big">65,504<span></span></p><p class="lab">fp16의 표현 상한 (지수 5비트·가수 10비트)</p></div><div class="card w"><p class="big">≈3.4×10³⁸<span></span></p><p class="lab">bf16·fp32의 표현 상한 (지수 8비트, bf16 가수 7비트)</p></div></div>
 </div>
+<p class="punch fix">fp16 상한(65,504)을 넘는 활성 하나가 그 입력의 출력 전체를 무효로 만들 수 있음</p>
 <img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
 <img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
-<aside>(약 1분) VLM은 장면 이해를 자연어로 설명하므로 자율주행 인지에서 판단 근거를 제시할 수 있습니다. 엣지 가속기에서는 16비트 부동소수 배포가 일반적입니다. bf16은 범위가 fp32와 동일하지만 지원하지 않는 가속기가 있으며, 예를 들어 Jetson DLA는 fp16과 INT8만 지원하므로 사용할 수 있는 16비트 형식은 fp16뿐입니다. fp16 상한 65,504를 한 연산이라도 초과하면 그 값이 무한대가 되고 NaN이 전파되어 그 입력의 출력 전체가 무효가 되며, 이를 출력 상실이라고 합니다. 측정한 공개 모델에서 이 출력 상실이 실제로 관측되었습니다. 예를 들어 Qwen2.5-VL-3B 비전 인코더는 DriveLM 검증 799장 중 571장에서 출력을 상실하였습니다. 한편 A100 TensorRT에서 이 비전 인코더를 fp32 대신 잔차 재조정 fp16으로 실행하면 가중치는 1,348 MiB에서 677 MiB로, 지연은 193.7 ms에서 102.9 ms로 줄어듭니다. — 누적 1분 30초</aside>
+<aside>(약 50초) 비전-언어 모델은 장면 이해를 자연어로 설명함으로써 자율주행 인지에서 판단 근거를 제시할 수 있지만, 수십억 개의 매개변수를 가지고 있어, 차량에 탑재되는 엣지 가속기의 작은 메모리와 연산 예산으로 인해 16비트 부동소수로 배포하는 경우가 많습니다. bf16은 범위가 fp32와 동일하지만 지원하지 않는 가속기가 있으며, 예를 들어 Jetson Deep Learning Accelerator는 fp16과 INT8만 지원하기 때문에 사용할 수 있는 16비트 형식은 fp16뿐입니다. 문제는 fp16의 표현 상한이 65,504로, bf16보다 훨씬 좁다는 점입니다. — 누적 1분</aside>
 </section>

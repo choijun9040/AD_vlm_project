@@ -1,0 +1,12 @@
+<section id="r-auto">
+<div class="band"></div>
+<h2 class="ttl">V. 결과 — 자동 구성 도구</h2>
+<div class="bd full p">
+<p class="tcap">&lt;표 13&gt; 자동 구성 도구 영역 식별과 교정 결과 (다섯 대상)</p><table class="tbl xl tall"><tr><th>대상</th><th>출발점</th><th>영역 연산</th><th>교정 후 fp16 상실</th></tr><tr><td>SDXL VAE 디코더</td><td>10</td><td>11</td><td class="k">0/149</td></tr><tr><td>SDXL VAE 인코더</td><td>16</td><td>24</td><td class="k">0/5,000</td></tr><tr><td>Qwen2.5-VL-3B 비전 인코더</td><td>2</td><td>135</td><td class="k">0/799</td></tr><tr><td>Gemma 4 26B-A4B (280 토큰)</td><td>3</td><td>124</td><td class="k">0/799</td></tr><tr><td>FLUX.1-schnell 트랜스포머</td><td>42</td><td>574</td><td class="k">0/149</td></tr></table>
+</div>
+<p class="punch fix">편집할 층을 대상마다 직접 지정하지 않고, 오버플로 진단이 찾은 연산에서 그래프를 따라 식별</p>
+<img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
+<img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
+<p class="pno"></p>
+<aside>(약 25초) 자동 구성 도구는 구조가 다른 다섯 대상, 즉 SDXL VAE의 디코더와 인코더, Qwen과 Gemma 4의 비전 인코더, FLUX.1-schnell 트랜스포머에서 모두 영역을 찾았고, 교정한 fp16에서 상실이 관측되지 않았습니다. 대상마다 편집할 층을 직접 지정하지 않았습니다. — 누적 13분 20초</aside>
+</section>

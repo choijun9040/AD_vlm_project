@@ -1,0 +1,12 @@
+<section id="r-sdxl">
+<div class="band"></div>
+<h2 class="ttl">V. 결과 — SDXL VAE와 FP16-Fix</h2>
+<div class="bd full p">
+<p class="tcap">&lt;표 5&gt; SDXL VAE 디코더 상실과 원본 fp32 출력 대비 차이 (생성 잠재 149개)</p><table class="tbl xl"><tr><th>디코더</th><th>상실</th><th>상대 오차 중앙 (최대) ↓</th><th>PSNR 중앙 (최소), dB ↑</th></tr><tr><td>원본 VAE bf16</td><td>0/149</td><td>0.01431 (0.03224)</td><td>51.0 (44.1)</td></tr><tr><td>원본 VAE fp16</td><td>149/149</td><td>—</td><td>—</td></tr><tr><td>FP16-Fix fp16</td><td>0/149</td><td>0.02220 (0.05285)</td><td>47.4 (40.8)</td></tr><tr class="k"><td>fp16 + RR (c = 1/64)</td><td>0/149</td><td>0.00209 (0.00462)</td><td>67.8 (61.4)</td></tr></table><div class="grid2" style="margin-top:28px;"><div class="card"><p class="big">1/64<span></span></p><p class="lab">SDXL VAE 디코더의 최댓값 M = 1,351,680 → 교정 배수 c</p></div><div class="card"><p class="big">+6.9<span>dB</span></p><p class="lab">COCO val2017 재구성(FP16-Fix 원문 조건, 5,000장)의 원본 출력 대비 PSNR: 45.1 대 38.2 dB (부록 표 6)</p></div></div>
+</div>
+<p class="punch fix">FP16-Fix보다 원본 fp32 출력에 10배 이상 가까움 (상대 오차 0.00209 대 0.02220)</p>
+<img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
+<img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
+<p class="pno"></p>
+<aside>(약 50초) SDXL VAE 디코더의 최댓값 M은 약 135만으로 c는 1/64입니다. 원본 fp16은 149개 모두에서 출력을 상실하였고, FP16-Fix VAE와 잔차 재조정을 적용한 VAE는 상실이 관측되지 않았습니다. 다만 원본 출력 대비 상대 오차는 FP16-Fix VAE가 잔차 재조정을 적용한 VAE의 10배 이상이며, 원본 VAE를 bf16으로 실행해도 FP16-Fix보다 원본에 가까우므로 이 차이는 미세조정으로 변경된 함수에서 비롯됩니다. FP16-Fix의 원문 조건인 COCO 재구성에서도 잔차 재조정을 적용한 VAE의 PSNR이 6.9 dB 높았습니다. — 누적 8분 55초</aside>
+</section>

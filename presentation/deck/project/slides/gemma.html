@@ -1,6 +1,6 @@
 <section id="gemma">
 <div class="band"></div>
-<h2 class="ttl">V. 결과 — Gemma 4 비전 인코더 (배포 경로)</h2>
+<h2 class="ttl">부록 — 표 10 Gemma 4 비전 인코더 상실과 원본 fp32 출력 대비 차이</h2>
 <div style="display:flex; flex-direction:column; justify-content:center; height:800px;">
 <p class="cap" style="margin:0 0 8px;">&lt;표 10&gt; Gemma 4 비전 인코더 상실과 원본 fp32 출력 대비 차이 (승격 없는 fp16, 799장)</p>
 <div class="fig"><img src="/_blob/bcd9f718cbfce2c669790c6f97190805" alt="표 10. Gemma 4 비전 인코더 상실과 원본 fp32 출력 대비 차이(승격 없는 fp16): 네 조건 모두 무교정 799/799 상실, 잔차 재조정 0/799, 상대 오차 중앙 bf16 0.1189~0.1308 대 잔차 재조정 0.0380~0.0433" style="width:1700px; height:314px;"></div>
@@ -13,5 +13,5 @@
 <img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
 <img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
-<aside>(약 40초) Gemma 4는 26B-A4B와 31B 두 모델에 비전 토큰 280과 1,120을 조합한 네 조건을, 형식 승격이 없는 배포 경로에서 평가하였습니다. 네 조건 모두 무교정 fp16이 799장 모두에서 출력을 상실하고, 잔차 재조정은 상실이 관측되지 않았습니다. 상대 오차 중앙값은 bf16의 약 1/3입니다. 최댓값이 풀링 뒤 스케일 곱에서 발생하므로 그 표준화 배율을 출력부로 편집하였습니다. — 누적 15분</aside>
+<aside>Gemma 4는 26B-A4B와 31B 두 모델에 비전 토큰 280과 1,120을 조합한 네 조건을, 형식 승격이 없는 배포 경로에서 평가하였습니다. 네 조건 모두 무교정 fp16이 799장 모두에서 출력을 상실하고, 잔차 재조정을 적용한 fp16은 상실이 관측되지 않았습니다. 상대 오차 중앙값은 bf16의 약 1/3입니다.</aside>
 </section>

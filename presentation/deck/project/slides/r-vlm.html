@@ -1,0 +1,12 @@
+<section id="r-vlm">
+<div class="band"></div>
+<h2 class="ttl">V. 결과 — 공식 VLM (Qwen2.5-VL-3B, Gemma 4)</h2>
+<div class="bd full p">
+<p class="tcap">&lt;표 9&gt; Qwen2.5-VL-3B 비전 인코더 상실과 원본 fp32 출력 대비 차이 (799장)</p><table class="tbl"><tr><th>형식</th><th>상실</th><th>상대 오차 중앙 (최대) ↓</th><th>코사인 중앙 (최소) ↑</th></tr><tr><td>bf16</td><td>0/799</td><td>0.1835 (0.3030)</td><td>0.9832 (0.9546)</td></tr><tr><td>fp16 무교정</td><td>571/799</td><td>—</td><td>—</td></tr><tr class="k"><td>fp16 + RR (c = 1/4)</td><td>0/799</td><td>0.0558 (0.2070)</td><td>0.9984 (0.9783)</td></tr></table><p class="lab" style="margin:8px 0 14px;">생성 답이 fp32 생성과 일치한 문항: fp16 + RR 73.1%, bf16 40.9%, 무교정 fp16 22.7%</p><p class="tcap">&lt;표 10&gt; Gemma 4 비전 인코더 상실과 원본 fp32 출력 대비 차이 (승격 없는 fp16, 799장)</p><table class="tbl"><tr><th>모델 · 비전 토큰</th><th>무교정 fp16 상실</th><th>bf16 상대 오차 중앙 (최대) ↓</th><th>bf16 코사인 최소 ↑</th><th>RR 상실</th><th>RR 상대 오차 중앙 (최대) ↓</th><th>RR 코사인 최소 ↑</th></tr><tr><td>26B-A4B · 280 토큰</td><td>799/799</td><td>0.1189 (0.2478)</td><td>0.9693</td><td>0/799</td><td>0.0381 (0.0929)</td><td>0.9957</td></tr><tr><td>26B-A4B · 1,120 토큰</td><td>799/799</td><td>0.1305 (0.1941)</td><td>0.9811</td><td>0/799</td><td>0.0432 (0.0778)</td><td>0.9970</td></tr><tr><td>31B · 280 토큰</td><td>799/799</td><td>0.1191 (0.2189)</td><td>0.9760</td><td>0/799</td><td>0.0380 (0.0904)</td><td>0.9959</td></tr><tr><td>31B · 1,120 토큰</td><td>799/799</td><td>0.1308 (0.1933)</td><td>0.9813</td><td>0/799</td><td>0.0433 (0.0764)</td><td>0.9971</td></tr></table>
+</div>
+<p class="punch fix">두 모델 모두 fp16 상실이 관측되지 않았고, 원본 대비 오차는 bf16의 약 1/3</p>
+<img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
+<img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
+<p class="pno"></p>
+<aside>(약 55초) 공식 VLM에서도 같은 결과입니다. Qwen 비전 인코더는 무교정 fp16에서 799장 중 571장이 출력을 상실하였고, 잔차 재조정을 적용한 fp16은 상실이 관측되지 않았으며, 원본 대비 상대 오차 중앙값은 bf16의 약 1/3입니다. 생성 답이 fp32 생성과 일치한 문항 비율도 잔차 재조정을 적용한 fp16이 73.1%로 bf16의 40.9%보다 높았습니다. Gemma 4는 비전 인코더 마지막의 스케일 곱과 표준화, 이 두 연산을 fp32로 승격하는 공식 구현에서는 상실이 관측되지 않지만, 승격 없는 fp16에서는 네 조건 모두 799장 전부에서 출력을 상실합니다. 여기에 잔차 재조정을 적용한 fp16은 상실이 관측되지 않았고, 상대 오차는 bf16의 약 1/3입니다. — 누적 11분 15초</aside>
+</section>

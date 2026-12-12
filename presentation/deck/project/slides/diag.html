@@ -1,18 +1,11 @@
 <section id="diag">
 <div class="band"></div>
-<h2 class="ttl">III. 진단 및 교정 방법 — 진단과 배수 c</h2>
-<ul class="b">
-<li>bf16은 범위가 fp32와 같아 넘치지 않음 → fp16에서 상한을 얼마나 초과할지 그대로 측정</li>
-<li>진단 집합 최댓값 M으로 배수 c 결정 (목표 32,752 = 상한의 절반)</li>
-</ul>
-<p class="formula">c = min(1, 2<sup>⌊log₂(32,752 / M)⌋</sup>)</p>
-<ul class="b">
-<li>c를 2의 거듭제곱으로 → 가중치 편집에서 지수만 바뀌어 반올림 오차 없음</li>
-</ul>
-<div class="fig gap"><img src="/_blob/b12d47138c456f45ef094194bbede9ce" alt="그림 4. Qwen2.5-VL-3B 비전 인코더 블록 출력 최댓값. 교정 전 마지막 블록이 81,920으로 fp16 상한을 넘고, 잔차 재조정(c = 1/4) 후에는 모든 블록이 목표 아래" style="width:996px; height:369px;"></div>
-<p class="cap">&lt;그림 4&gt; Qwen2.5-VL-3B 비전 인코더 블록 출력 최댓값 (교정 전후)</p>
+<h2 class="ttl">III. 진단 및 교정 방법 — 오버플로 진단과 교정 배수 c</h2>
+<div class="bd full">
+<div class="two"><div class="stack lg"><div class="card"><h3>bf16으로 측정</h3><p>범위가 fp32와 같아 넘치지 않음 → fp16이었다면 상한을 얼마나 넘을지 그대로 측정</p></div><div class="card w"><p class="eq">c = min(1, 2<sup>⌊log₂(32,752 ÷ M)⌋</sup>)</p><p class="lab" style="text-align:center;">목표 32,752 = fp16 상한의 절반 (진단 집합 밖 입력에 대한 여유)</p></div><div class="card"><h3>2의 거듭제곱</h3><p>가중치 편집에서 지수만 바뀌어 반올림 오차가 없음</p><p><span class="sub">예: Qwen M = 81,920 → c = 1/4</span></p></div></div><div><div class="fig"><img src="/_blob/b12d47138c456f45ef094194bbede9ce" alt="그림 4. Qwen2.5-VL-3B 비전 인코더 블록 출력 최댓값. 교정 전 마지막 블록이 81,920으로 fp16 상한을 넘고, 잔차 재조정(c = 1/4) 후에는 모든 블록이 목표 아래" style="width:900px; height:333px;"></div><p class="cap">&lt;그림 4&gt; Qwen2.5-VL-3B 비전 인코더 블록 출력 최댓값 (교정 전후)</p></div></div>
+</div>
 <img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
 <img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
-<aside>(약 1분) 진단은 bf16으로 실행합니다. bf16은 범위가 fp32와 동일해 오버플로가 발생하지 않으므로, fp16이었다면 상한을 얼마나 초과하였을지 그대로 측정할 수 있습니다. c는 32,752를 M으로 나눈 값을 초과하지 않는 가장 큰 2의 거듭제곱입니다. 예를 들어 Qwen은 M이 81,920이므로 32,752를 81,920으로 나눈 값은 약 0.4이고, c는 1/4입니다. 목표 32,752는 상한의 절반으로, 진단 집합 밖 입력에 대비한 여유입니다. c를 2의 거듭제곱으로 두면 가중치 편집에서 지수만 변경되어 반올림 오차가 발생하지 않습니다. 아래 그림 4에서 잔차 재조정 뒤에는 모든 블록이 목표 아래에 있습니다. — 누적 5분 50초</aside>
+<aside>(약 55초) 오버플로 진단은 bf16으로 실행합니다. bf16은 범위가 fp32와 동일해 오버플로가 발생하지 않으므로, fp16이었다면 상한을 얼마나 초과하였을지 그대로 측정할 수 있습니다. c는 32,752를 M으로 나눈 값을 초과하지 않는 가장 큰 2의 거듭제곱입니다. 예를 들어 Qwen은 M이 81,920이므로 32,752를 81,920으로 나눈 값은 약 0.4이고, c는 1/4입니다. 목표 32,752는 상한의 절반으로, 진단 집합 밖 입력에 대비한 여유입니다. c를 2의 거듭제곱으로 두면 가중치 편집에서 지수만 변경되어 반올림 오차가 발생하지 않습니다. 오른쪽 그림 4에서 잔차 재조정 뒤에는 모든 블록이 목표 아래에 있습니다. — 누적 5분 5초</aside>
 </section>

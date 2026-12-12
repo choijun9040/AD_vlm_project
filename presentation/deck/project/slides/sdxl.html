@@ -1,6 +1,6 @@
 <section id="sdxl">
 <div class="band"></div>
-<h2 class="ttl">V. 결과 — SDXL VAE 잔차 재조정과 FP16-Fix 비교</h2>
+<h2 class="ttl">부록 — 표 5 SDXL VAE 디코더 상실과 원본 fp32 출력 대비 차이</h2>
 <div style="display:flex; flex-direction:column; justify-content:center; height:800px;">
 <p class="cap" style="margin:0 0 8px;">&lt;표 5&gt; SDXL VAE 디코더 상실과 원본 fp32 출력 대비 차이 (생성 잠재 149개)</p>
 <div class="fig"><img src="/_blob/f03163a36885436d927a004d68eccb14" alt="표 5. SDXL VAE 디코더 상실과 원본 fp32 출력 대비 차이: 원본 VAE fp16 149/149 상실, FP16-Fix와 잔차 재조정 0/149, PSNR 중앙 47.4 대 67.8 dB" style="width:1700px; height:283px;"></div>
@@ -13,5 +13,5 @@
 <img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
 <img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
-<aside>(약 50초) SDXL VAE 디코더의 최댓값 M은 약 135만으로, 마지막 업 블록 셋째 잔차 블록의 덧셈에서 발생하였고, c는 1/64입니다. 원본 VAE fp16은 149개 모두에서 출력을 상실하고, FP16-Fix와 잔차 재조정은 모두 상실이 관측되지 않았습니다. 다만 원본 출력 대비 상대 오차는 FP16-Fix가 잔차 재조정의 10배 이상입니다. 원본 VAE를 bf16으로 실행해도 FP16-Fix보다 원본에 가까우므로, FP16-Fix의 차이는 형식이 아니라 미세조정으로 변경된 함수에서 비롯됩니다. — 누적 9분 40초</aside>
+<aside>SDXL VAE 디코더의 최댓값 M은 약 135만으로, 마지막 업 블록 셋째 잔차 블록의 덧셈에서 발생하였고, c는 1/64입니다. 원본 VAE fp16은 149개 모두에서 출력을 상실하고, FP16-Fix VAE와 잔차 재조정을 적용한 VAE는 모두 상실이 관측되지 않았습니다. 다만 원본 출력 대비 상대 오차는 FP16-Fix VAE가 잔차 재조정을 적용한 VAE의 10배 이상입니다. 원본 VAE를 bf16으로 실행해도 FP16-Fix보다 원본에 가까우므로, FP16-Fix의 차이는 형식이 아니라 미세조정으로 변경된 함수에서 비롯됩니다.</aside>
 </section>

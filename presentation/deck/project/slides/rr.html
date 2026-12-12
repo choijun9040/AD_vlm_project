@@ -1,14 +1,11 @@
 <section id="rr">
 <div class="band"></div>
 <h2 class="ttl">III. 진단 및 교정 방법 — 잔차 재조정</h2>
-<div class="fig"><img src="/_blob/b05a73f73ab2718116c3764f4193753c" alt="그림 3. 잔차 재조정 구조. entry(입력부)와 writer(기록 층)는 ×c, norm(입력 정규화)은 eps ×c², exit(출력부)는 ×1/c, 블록 내부 f는 편집하지 않음" style="width:1300px; height:479px;"></div>
-<p class="cap">&lt;그림 3&gt; 잔차 재조정 구조</p>
-<ul class="b gap" style="word-break:keep-all;">
-<li>정규화: norm(h; eps) = h / √(mean(h²) + eps), <b>eps</b> = 0으로 나누지 않게 더하는 작은 상수</li>
-<li>입력 c배 → mean(h²) c²배 → eps도 c²배 하면 norm(c·h; eps·c²) = norm(h)</li>
-</ul>
+<div class="bd full">
+<div class="fig"><img src="/_blob/b05a73f73ab2718116c3764f4193753c" alt="그림 3. 잔차 재조정 구조. entry(입력부)와 writer(기록 층)는 ×c, norm(입력 정규화)은 eps ×c², exit(출력부)는 ×1/c, 블록 내부 f는 편집하지 않음" style="width:1413px; height:520px;"></div><p class="cap">&lt;그림 3&gt; 잔차 재조정 구조</p><div class="grid3" style="margin-top:22px;"><div class="card"><h3>입력부(entry)·기록 층(writer) × c</h3><p>흐름을 시작하는 임베딩과, 블록 출력을 잔차 흐름에 더하는 층</p></div><div class="card"><h3>입력 정규화(norm) eps × c²</h3><p>잔차 흐름을 읽어 블록에 넣는 정규화 → norm(c·h; eps·c²) = norm(h)</p></div><div class="card"><h3>출력부(exit) × 1/c</h3><p>마지막에 흐름을 읽는 정규화가 아닌 층 → 크기를 복원</p></div></div>
+</div>
 <img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
 <img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
-<aside>(약 1분) 그림 3은 잔차 재조정의 구조이며, 파란 가로선이 잔차 흐름입니다. 흐름을 시작하는 입력부인 임베딩을 c배 하고, 블록마다 잔차 흐름에 값을 더하는 기록 층을 c배 합니다. 블록 입력의 정규화는 eps를 c²배 하고, 점선으로 표시한 블록 내부 f는 편집하지 않습니다. 마지막에 흐름을 읽는 정규화가 아닌 층, 즉 출력부를 1/c배 합니다. eps는 0으로 나누지 않도록 정규화의 분모에 더하는 작은 상수로(식은 RMSNorm의 예이며, LayerNorm과 GroupNorm은 제곱 평균 대신 분산을 씁니다), 입력이 c배가 되면 제곱 평균이 c²배가 되므로 eps도 c²배 합니다. 그러면 c배 한 입력의 정규화 결과가 원래와 동일합니다. 따라서 블록의 계산은 그대로이고 잔차 흐름의 크기만 c배가 되며, fp32에서는 원래 함수와 동일합니다. — 누적 6분 50초</aside>
+<aside>(약 1분) 그림 3은 잔차 재조정의 구조이며, 파란 가로선이 잔차 흐름입니다. 흐름을 시작하는 입력부인 임베딩에 c를 곱하고, 블록마다 잔차 흐름에 값을 더하는 기록 층에도 마찬가지로 c를 곱합니다. 블록 입력의 정규화, 즉 입력 정규화는 eps에 c²을 곱하고, 점선으로 표시한 블록 내부 f는 편집하지 않습니다. 마지막으로 흐름을 읽는 정규화가 아닌 층, 즉 출력부에는 1/c을 곱합니다. eps는 0으로 나누지 않도록 정규화의 분모에 더하는 작은 상수로, 입력에 c를 곱하면 제곱 평균이 c²배가 되므로, eps에도 c²을 곱하면 c를 곱한 입력을 정규화한 결과가 교정 전 입력을 정규화한 결과와 같습니다. 따라서 블록의 계산은 그대로이고 잔차 흐름의 크기만 축소되며, fp32에서 모델의 출력은 교정 전과 같습니다. — 누적 6분 5초</aside>
 </section>

@@ -1,6 +1,6 @@
 <section id="coco">
 <div class="band"></div>
-<h2 class="ttl">V. 결과 — COCO val2017 재구성 (FP16-Fix 원문 조건)</h2>
+<h2 class="ttl">부록 — 표 6 COCO val2017 재구성 상실과 지표</h2>
 <div style="display:flex; flex-direction:column; justify-content:center; height:800px;">
 <p class="cap" style="margin:0 0 8px;">&lt;표 6&gt; COCO val2017 재구성 상실과 지표 (5,000장, FP16-Fix 원문 조건)</p>
 <div class="fig"><img src="/_blob/93d97ce8e2f128d0fb312ff3ada64081" alt="표 6. COCO val2017 재구성 상실과 지표: 5,000장, FP16-Fix 원문 조건, LPIPS·SSIM·MSE와 원본 fp32 출력 대비 PSNR" style="width:1700px; height:438px;"></div>
@@ -13,5 +13,5 @@
 <img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
 <img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
-<aside>(약 40초) FP16-Fix 원문 조건인 COCO val2017 5,000장 재구성에서도 비교하였습니다. 원본 VAE fp16은 5,000장 모두에서 출력을 상실하므로 인코더와 디코더를 모두 c = 1/32로 교정하였습니다. 잔차 재조정의 fp16 실행은 LPIPS, SSIM, MSE가 원본 fp32와 표기 자릿수에서 같았고, 원본 출력 대비 PSNR은 45.1 dB로 FP16-Fix fp16의 38.2 dB보다 6.9 dB 높습니다. — 누적 10분 50초</aside>
+<aside>FP16-Fix 원문 조건인 COCO val2017 5,000장 재구성에서도 비교하였습니다. 원본 VAE fp16은 5,000장 모두에서 출력을 상실하였고 인코더와 디코더를 모두 교정하였습니다. 잔차 재조정을 적용한 VAE를 fp16으로 실행하면 LPIPS, SSIM, MSE가 원본 fp32와 표기 자릿수에서 같았고, 원본 출력 대비 PSNR은 45.1 dB로 FP16-Fix fp16의 38.2 dB보다 6.9 dB 높습니다. 10분 50초 - LPIPS (엘핍스) (학습 기반 지각 유사도): 미리 학습된 신경망(AlexNet)이 두 이미지에서 뽑은 특징을 비교한 지각 거리입니다. 낮을수록 사람 눈에 비슷해 보입니다. - SSIM (에스심) (구조적 유사도): 밝기, 대비, 구조를 함께 비교한 유사도로, 최대 1입니다. 높을수록(1에 가까울수록) 좋습니다. - MSE (평균 제곱 오차): 화소마다 차이를 제곱해 평균한 값입니다(이미지는 [0,1] 범위). 낮을수록 좋습니다.</aside>
 </section>

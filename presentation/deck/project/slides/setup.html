@@ -1,0 +1,11 @@
+<section id="setup">
+<div class="band"></div>
+<h2 class="ttl">IV. 실험 구성 — 대상과 비교 기준</h2>
+<div class="bd full">
+<div class="grid4 lg xl"><div class="card"><h3>Qwen2.5-VL-3B</h3><p>비전 인코더 (공식)</p><p>DriveLM 검증 799장</p><p><span class="sub">비교: bf16</span></p></div><div class="card"><h3>Gemma 4</h3><p>26B-A4B·31B 비전 인코더 (공식)</p><p>비전 토큰 280·1,120, 799장</p><p><span class="sub">비교: 공식 구현(fp32 승격), bf16</span></p></div><div class="card"><h3>SDXL VAE</h3><p>디코더·인코더</p><p>생성 잠재 149개, COCO val2017 5,000장</p><p><span class="sub">비교: FP16-Fix, bf16</span></p></div><div class="card"><h3>FLUX.1-schnell</h3><p>트랜스포머</p><p>운전 장면 프롬프트 149개, 4스텝</p><p><span class="sub">비교: Draw Things, diffusers 클리핑, bf16</span></p></div></div><div class="card w" style="margin-top:30px; padding:34px 40px;"><h3 style="font-size:38px;">비교 기준: 원본 모델의 fp32 출력</h3><p style="font-size:32px;">상대 오차 ‖y − y₃₂‖ / ‖y₃₂‖, PSNR, 코사인 (중앙값과 최악값)</p></div>
+</div>
+<img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
+<img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
+<p class="pno"></p>
+<aside>(약 35초) 대상은 공식 VLM 두 계열과, 기존 처방이 제안된 확산 모델 두 개입니다. Qwen2.5-VL-3B와 Gemma 4는 비전 인코더를 DriveLM 검증 799장으로 평가하였고, SDXL VAE는 FP16-Fix와, FLUX.1-schnell은 Draw Things와 같은 입력에서 비교하였습니다. 교정 배수 c는 평가와 겹치지 않는 학습 분할 100개로 정하였고, 모든 비교의 기준은 원본 모델의 fp32 출력입니다. — 누적 7분 25초</aside>
+</section>

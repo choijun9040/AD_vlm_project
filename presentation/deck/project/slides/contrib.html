@@ -1,29 +1,12 @@
 <section id="contrib">
 <div class="band"></div>
 <h2 class="ttl">I. 서론 — 연구 목적 및 기여</h2>
-<div style="display:flex; flex-direction:column; justify-content:center; height:800px;">
-<p style="margin:0 0 24px; padding-left:8px; font-size:34px; line-height:1.45; word-break:keep-all;"><b>목적</b>: 오버플로를 배포 전에 진단하고, 학습 없이 fp16만으로 원본 fp32 출력에 가깝게 실행</p>
-<ul class="b num" style="transform:translate(0, -5px); word-break:keep-all;">
-<li><b>① 표현 범위 여유 진단</b>: bf16 순전파 한 번으로 오버플로 지점과 초과 정도(M) 측정 → c 결정
-<ul>
-<li>상실 뒤 원인 층을 찾는 사후 진단과 달리 초과 정도를 측정</li>
-</ul>
-</li>
-<li><b>② 잔차 재조정</b>(RR): 학습 없이 fp32 함수 유지, 잔차 흐름만 c배 축소 → fp16만으로 실행
-<ul>
-<li>형식 승격의 fp32 경로, 미세조정의 재학습, 모델별 블록·배수 조정이 필요 없음</li>
-<li>SDXL VAE·FLUX.1-schnell에서 기존 처방과 비교, 공식 VLM과 TensorRT fp16 엔진에서 검증</li>
-</ul>
-</li>
-<li><b>③ 자동 구성 도구</b>: 연산 그래프에서 편집할 층을 탐색 → 모델마다 직접 지정하지 않음
-<ul>
-<li>구조가 다른 다섯 대상에 적용</li>
-</ul>
-</li>
-</ul>
+<div class="bd full p">
+<div class="card w" style="margin-bottom:26px; padding:28px 40px;"><p style="font-size:36px;"><b>연구 목적</b>: 오버플로를 배포 전에 진단하고, 학습 없이 fp16만으로 원본 fp32 출력에 가깝게 실행</p></div><div class="grid3 lg xl fill" style="height:470px;"><div class="card"><h3>① 표현 범위 여유 진단</h3><p>bf16 순전파 한 번으로 오버플로 지점과 최댓값 M(상한을 넘는 정도) 측정</p><p>→ 교정 배수 c (0 &lt; c &lt; 1) 결정</p><p><span class="sub">상실 뒤 원인 층을 찾는 사후 진단과 달리 초과 정도를 측정</span></p></div><div class="card"><h3>② 잔차 재조정 (RR)</h3><p>학습 없이 fp32 함수를 유지하고 잔차 흐름만 c배</p><p>→ fp16만으로 실행</p><p><span class="sub">fp32 경로·재학습·모델별 블록과 배수 조정이 필요 없음</span></p></div><div class="card"><h3>③ 자동 구성 도구</h3><p>연산 그래프에서 편집할 층을 탐색</p><p>→ 모델마다 직접 지정하지 않음</p><p><span class="sub">구조가 다른 다섯 대상에 적용</span></p></div></div>
 </div>
+<p class="punch fix">검증: SDXL VAE·FLUX.1-schnell에서 기존 처방과 비교, 공식 VLM과 TensorRT fp16 엔진에서 확인</p>
 <img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
 <img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
 <p class="pno"></p>
-<aside>(약 1분 20초) 본 논문의 목적은 fp16 배포에서 출력 상실을 일으키는 오버플로를 배포 전에 진단하고, 학습 없이 fp16만으로 실행하면서 원본 fp32 출력과의 차이를 작게 유지하는 것입니다. 기여는 세 가지입니다. 첫째, 표현 범위 여유 진단은 모델을 bf16으로 한 번 순전파하여, 배포 전에 fp16 오버플로 지점과 상한을 초과하는 정도를 식별하고 교정 배수 c를 결정합니다. 상실이 일어난 뒤 원인 층을 찾는 사후 진단과 달리 초과의 정도를 측정하므로 배수를 바로 정할 수 있습니다. 둘째, 잔차 재조정은 학습 없이 fp32 함수를 유지하면서 잔차 흐름의 크기만 c배로 축소하여 fp16만으로 실행합니다. 형식 승격의 fp32 경로, 미세조정의 재학습, 모델별 블록과 배수 조정이 필요하지 않습니다. 기존 처방이 다룬 SDXL VAE와 FLUX.1-schnell에서 같은 조건으로 비교하였고, 공식 Qwen과 Gemma 4, TensorRT fp16 엔진에서 검증하였습니다. 셋째, 자동 구성 도구는 진단이 식별한 연산에서 연산 그래프를 따라 편집할 층을 찾으므로, 모델마다 편집할 층을 직접 지정할 필요가 없습니다. 과제 정확도나 화질 지표의 향상은 주장하지 않으며, 모든 비교의 기준은 원본 모델의 fp32 출력입니다. — 누적 3분 30초</aside>
+<aside>(약 55초) 본 논문의 목적은 fp16 배포에서 출력 상실을 일으키는 오버플로를 배포 전에 진단하고, 학습 없이 fp16만으로 실행하면서 원본 fp32 출력과의 차이를 작게 유지하는 것입니다. 기여는 세 가지입니다. 첫 번째로 표현 범위 여유 진단은 모델을 bf16으로 한 번 순전파하여, 배포 전에 fp16 오버플로 지점과 상한을 초과하는 정도를 식별하고 교정 배수 c를 결정합니다. 두 번째로 잔차 재조정은 학습 없이 fp32 함수를 유지하면서, 블록 사이를 잇는 잔차 연결의 값, 즉 잔차 흐름의 크기만 축소하여 fp16만으로 실행합니다. 세 번째로 자동 구성 도구는 오버플로 진단을 통해 식별한 연산에서 연산 그래프를 따라 편집할 층을 찾으므로, 모델마다 편집할 층을 직접 지정할 필요가 없습니다. — 누적 2분 50초</aside>
 </section>

@@ -1,0 +1,12 @@
+<section id="prior">
+<div class="band"></div>
+<h2 class="ttl">II. 관련 연구 — 기존 fp16 오버플로 처방</h2>
+<div class="bd full p">
+<p class="tcap">&lt;표 1&gt; fp16 오버플로 처방 비교</p><table class="tbl xl tall"><tr><th></th><th>형식 승격</th><th>미세조정</th><th>고정 배수 축소</th><th>잔차 재조정</th></tr><tr><td>사례</td><td>Gemma 4 공식 구현</td><td>SDXL-VAE-FP16-Fix</td><td>Draw Things</td><td>본 논문</td></tr><tr><td>변경하는 것</td><td>연산을 fp32로 계산</td><td>가중치 재학습</td><td>블록 축소, 잔차 fp32</td><td>일부 층의 가중치·eps 값</td></tr><tr><td>fp16만으로 실행</td><td>아니오</td><td>예</td><td>아니오</td><td>예</td></tr><tr><td>학습 필요</td><td>아니오</td><td>예</td><td>아니오</td><td>아니오</td></tr><tr><td>모델마다 정할 것</td><td>승격할 연산</td><td>학습 설정</td><td>블록과 배수</td><td>없음 (진단·도구)</td></tr></table>
+</div>
+<p class="punch fix">기존 처방은 fp32 경로, 재학습, 모델별 결정 중 하나가 필요 — 잔차 재조정은 fp16만으로, 학습 없이</p>
+<img class="logo-l" src="/_blob/f9fd58d0f0036202f8940f2f4f58e1ab" alt="충북대학교">
+<img class="logo-r" src="/_blob/981020eabb322f76c548e9f5bfbb1bdb" alt="AVLAB 자율주행차연구실">
+<p class="pno"></p>
+<aside>(약 40초) 기존 처방은 세 갈래입니다. 형식 승격은 오버플로가 일어나는 연산만 fp32로 계산하므로, fp32 경로가 남아 fp16만 지원하는 가속기에서는 사용할 수 없습니다. 미세조정은 활성이 작아지도록 모델을 다시 학습하므로 학습 비용이 들고, 함수가 바뀌어 출력이 원본과 달라집니다. 고정 배수 축소는 특정 블록을 정해진 배수로 줄이므로, 어느 블록을 몇 배 줄일지를 모델마다 정해야 하고 그 배수가 충분한지 배포 전에 확인하는 절차가 없습니다. 본 논문은 이 처방들이 제안된 모델에서 같은 입력으로 비교합니다. — 누적 3분 30초</aside>
+</section>
